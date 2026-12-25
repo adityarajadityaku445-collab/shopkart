@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#E85D04">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
@@ -758,7 +759,7 @@ function installBar(){
   return `<div class="inst"><span>📲 ${T('Install the Miskart app on your phone', 'Miskart ऐप अपने फ़ोन में इंस्टॉल करें')}</span><button data-action="installapp">${T('Install', 'इंस्टॉल')}</button><button class="x" data-action="dismissinstall" aria-label="Close">✕</button></div>`;
 }
 function homeView(){
-  return `<div class="hdr"><div class="logo"><img src="icon-192.png" alt="">Miskart${langBtn()}<button class="hfav ${S.cat === 'Favourite' ? 'on' : ''}" data-action="favtop" aria-label="Favourite"><em>${S.wish.length ? '❤️' : '🤍'}</em><span>Favourite</span>${S.wish.length ? `<i class="badge">${S.wish.length}</i>` : ''}</button></div>
+  return `<div class="hdr"><div class="logo"><img src="bag-192.png" alt="">Miskart${langBtn()}<button class="hfav ${S.cat === 'Favourite' ? 'on' : ''}" data-action="favtop" aria-label="Favourite"><em>${S.wish.length ? '❤️' : '🤍'}</em><span>Favourite</span>${S.wish.length ? `<i class="badge">${S.wish.length}</i>` : ''}</button></div>
     <div class="sb"><span class="si">🔍</span><input id="q" placeholder="${T('Search for kurtis, sarees, earbuds...', 'कुर्ती, साड़ी, ईयरबड खोजें...')}" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"><button class="sx" id="qx" data-action="qclear" aria-label="Clear" ${S.q ? '' : 'hidden'}>✕</button>${SR ? `<button class="mic ${S.listening ? 'on' : ''}" id="mic" data-action="mic" aria-label="Voice search">🎤</button>` : ''}</div><div class="sug" id="sug" hidden></div></div>
     ${newArrivals()}
     <div class="hero"><h2>Shop Smart. Live Better.</h2><p>Best prices, seedha ghar tak.</p>
@@ -975,7 +976,7 @@ function botReply(q){
 
 function helpView(){
   const msgs = S.chat.length ? S.chat : [{ me: false, t: T('Hello! 👋 I am Miskart Help. Pick a question below or type your own.', 'नमस्ते! 👋 मैं Miskart मदद हूँ। नीचे से सवाल चुनें या खुद लिखें।') }];
-  return `<div class="hdr"><button class="back" data-action="nav" data-view="orders">← Wapas</button><div class="logo" style="margin:8px 0 0"><img src="icon-192.png" alt="">Miskart Help${langBtn()}</div></div>
+  return `<div class="hdr"><button class="back" data-action="nav" data-view="orders">← Wapas</button><div class="logo" style="margin:8px 0 0"><img src="bag-192.png" alt="">Miskart Help${langBtn()}</div></div>
   <div class="chat">
     ${msgs.map(m => `<div class="bub ${m.me ? 'me' : ''}">${esc(m.t)}${(m.b || []).map(b => `<button class="chip" data-action="nav" data-view="${b.view}">${esc(b.label)}</button>`).join('')}${m.wa ? `<a class="chip" href="https://wa.me/${SUPPORT_WA}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}</div>`).join('')}
     <div class="qchips">${QUICK().map(q => `<button class="chip" data-action="ask" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
