@@ -1,0 +1,1462 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#E85D04">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<title>Miskart - Shop Smart. Live Better. | Online Shopping</title>
+<meta name="description" content="Miskart: Shop Smart. Live Better. Kurtis, sarees, men, kids, home, beauty aur electronics ke best prices, Free Delivery aur Cash on Delivery ke saath.">
+<meta name="keywords" content="Miskart, Miskart online shopping, Miskart app, kurti, saree, online shopping India">
+<link rel="canonical" href="https://adityarajadityaku445-collab.github.io/shopkart/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Miskart">
+<meta property="og:title" content="Miskart - Shop Smart. Live Better.">
+<meta property="og:description" content="Miskart: Shop Smart. Live Better. Kurtis, sarees, men, kids, home, beauty aur electronics ke best prices, Free Delivery aur Cash on Delivery ke saath.">
+<meta property="og:url" content="https://adityarajadityaku445-collab.github.io/shopkart/">
+<meta property="og:image" content="https://adityarajadityaku445-collab.github.io/shopkart/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Miskart","alternateName":"Miskart Online Shopping","url":"https://adityarajadityaku445-collab.github.io/shopkart/","description":"Miskart: Shop Smart. Live Better. Kurtis, sarees, men, kids, home, beauty aur electronics ke best prices, Free Delivery aur Cash on Delivery ke saath.","image":"https://adityarajadityaku445-collab.github.io/shopkart/icon-512.png"}</script>
+<style>
+:root{--p:#E85D04;--bg:#F6F4F7;--t:#1F1F1F;--m:#757575;--b:#E6E1E8;--g:#1E9E5A;--r:#D93025}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--t);font-size:15px}
+main{padding-bottom:76px;min-height:100vh}
+input,select,textarea,button{font:inherit}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--b);border-radius:8px;background:#fff;margin-bottom:10px}
+textarea{min-height:80px;resize:vertical}
+button{cursor:pointer;border:0}
+.btn{width:100%;background:var(--p);color:#fff;padding:13px;border-radius:8px;font-weight:700;margin-top:4px}
+.btn:disabled{opacity:.6}
+.btn.green{background:#25D366}
+.btn.ghost{background:#fff;color:var(--p);border:1px solid var(--p)}
+.hdr{background:var(--p);color:#fff;padding:12px;position:sticky;top:0;z-index:5}
+.hdr .logo{font-size:22px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.hdr .logo img{width:36px;height:36px}
+.hdr input{margin:0}
+.title{background:#fff;padding:14px;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:space-between}
+.title small{display:block;font-size:12px;color:var(--m);font-weight:400}
+.cats{display:flex;overflow-x:auto;padding:10px 8px;gap:8px}
+.chip{flex:none;padding:6px 14px;border-radius:20px;border:1px solid var(--b);background:#fff;font-size:13px}
+.chip.on{background:var(--p);border-color:var(--p);color:#fff;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 10px 10px}
+.card{background:#fff;border:1px solid var(--b);border-radius:10px;overflow:hidden;cursor:pointer}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;background:#eee;display:block}
+.card .bd{padding:8px}
+.card .nm{font-size:13px;min-height:34px}
+.price{font-size:16px;font-weight:700}
+.mrp{font-size:12px;color:var(--m);text-decoration:line-through;margin-left:6px}
+.off{font-size:12px;color:var(--g);font-weight:600}
+.sm{font-size:11px;color:var(--m)}
+.empty{text-align:center;color:var(--m);padding:50px 20px;grid-column:1/-1}
+.box{background:#fff;padding:14px;margin-top:8px}
+.box h3{margin:0 0 6px;font-size:15px}
+.pimg{width:100%;aspect-ratio:1;object-fit:cover;background:#eee;display:block}
+.hint{color:var(--m);font-size:12px;margin:0 0 8px}
+.earn{color:var(--g);font-weight:700;margin:2px 0 10px}
+.back{background:none;color:#fff;font-size:16px;padding:0;font-weight:600}
+.item{display:flex;gap:10px;background:#fff;border:1px solid var(--b);border-radius:10px;padding:10px;margin:10px}
+.item img{width:80px;height:80px;border-radius:8px;object-fit:cover;background:#eee}
+.item .in{flex:1;min-width:0}
+.qty{display:flex;align-items:center;gap:12px;margin-top:6px}
+.qb{width:28px;height:28px;border-radius:14px;border:1px solid var(--p);background:#fff;color:var(--p);font-size:18px;line-height:1}
+.lnk{color:var(--r);background:none;margin-left:auto;font-size:13px}
+.sum{background:#fff;padding:14px;margin-top:8px;border-top:1px solid var(--b)}
+.row{display:flex;justify-content:space-between;margin-bottom:4px}
+.ord{background:#fff;border:1px solid var(--b);border-radius:10px;padding:12px;margin:10px}
+.st{color:var(--p);font-weight:700}
+.st.d{color:var(--g)}
+.stats{display:flex;background:#fff;padding-bottom:12px}
+.stats div{flex:1;text-align:center;font-size:12px;color:var(--m)}
+.stats b{display:block;font-size:18px;color:var(--p)}
+.tabs{display:flex;gap:8px;padding:10px}
+.tabs button{flex:1;padding:10px;border-radius:8px;border:1px solid var(--p);background:#fff;color:var(--p);font-weight:600}
+.tabs button.on{background:var(--p);color:#fff}
+.pad{padding:12px}
+.two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.prow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--b);border-radius:10px;padding:10px;margin-bottom:8px}
+.prow img{width:50px;height:50px;border-radius:6px;object-fit:cover;background:#eee}
+.sample{background:#fff;border:1px dashed var(--p);color:var(--p);font-weight:700;border-radius:8px;padding:12px;width:100%;margin-bottom:12px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--b);display:flex;z-index:10}
+nav button{flex:1;background:none;padding:8px 0 10px;font-size:11px;color:var(--m);position:relative}
+nav button span{display:block;font-size:20px}
+nav button.on{color:var(--p);font-weight:700}
+.badge{position:absolute;top:2px;left:55%;background:var(--r);color:#fff;border-radius:9px;font-size:10px;min-width:18px;padding:1px 4px}
+.login{max-width:420px;margin:0 auto;padding:30px 24px}
+.login .lg{display:block;width:200px;height:200px;margin:0 auto 4px;}
+.tag{text-align:center;color:var(--m);margin:0 0 24px}
+.err{color:var(--r);margin:0 0 8px}
+.about{margin-top:28px;padding-top:18px;border-top:1px solid var(--b);color:var(--m);font-size:13px;line-height:1.55;text-align:center}
+.about h1{font-size:16px;color:var(--t);margin:0 0 6px}
+.about ul{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.about li{background:#fff;border:1px solid var(--b);border-radius:14px;padding:3px 10px;font-size:12px}
+.link{text-align:center;color:var(--p);margin-top:16px;cursor:pointer}
+.warn{background:#FFF4E5;color:#8A5300;padding:10px;border-radius:8px;font-size:13px;margin-bottom:12px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:85%;text-align:center}
+#toast.on{opacity:1}
+.center{display:flex;align-items:center;justify-content:center;min-height:100vh;color:var(--m)}
+
+button,.card,.pm{transition:transform .12s,box-shadow .15s,border-color .15s,background .15s}
+button:active,.card:active,.pm:active{transform:scale(.97)}
+.card{box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.hdr{background:linear-gradient(135deg,#FF8A00,#E85D04 70%,#C2410C);box-shadow:0 2px 8px rgba(232,93,4,.3)}
+.btn{background:linear-gradient(135deg,#FF7A00,#E85D04);box-shadow:0 4px 12px rgba(232,93,4,.25)}
+.btn.green{background:#25D366;box-shadow:0 4px 12px rgba(37,211,102,.25)}
+.btn.ghost{background:#fff;box-shadow:none}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-14px)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes dot{0%,80%,100%{transform:scale(.5);opacity:.4}40%{transform:scale(1);opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.anim main{animation:fadeUp .3s both}
+.anim .grid .card{animation:fadeUp .4s both;animation-delay:calc(var(--d,0) * 45ms)}
+.splash{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#fff}
+.splash img{width:120px;height:120px;animation:float 1.8s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(232,93,4,.25))}
+.splash .brand{font-size:42px;font-weight:800;display:flex;letter-spacing:.5px}
+.splash .brand span{display:inline-block;animation:bounce 1.3s infinite;animation-delay:calc(var(--i) * .09s)}
+.splash .brand .o{color:var(--p)}
+.splash .dots{display:flex;gap:7px}
+.splash .dots i{width:9px;height:9px;border-radius:50%;background:var(--p);animation:dot 1.2s infinite}
+.splash .dots i:nth-child(2){animation-delay:.15s}
+.splash .dots i:nth-child(3){animation-delay:.3s}
+.splash small{color:var(--m)}
+.hero{margin:10px;border-radius:16px;padding:16px;color:#fff;background:linear-gradient(135deg,#FF8A00,#E85D04 60%,#B93A03);position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.14)}
+.hero::before{content:'';position:absolute;right:40px;bottom:-50px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.1)}
+.hero h2{margin:0 0 4px;font-size:20px;position:relative}
+.hero p{margin:0 0 10px;font-size:13px;opacity:.95;position:relative}
+.hero .pills{display:flex;gap:6px;flex-wrap:wrap;position:relative}
+.hero .pills span{background:rgba(255,255,255,.22);padding:4px 10px;border-radius:14px;font-size:12px}
+.skel{height:240px;border-radius:10px;background:linear-gradient(90deg,#eee 25%,#f8f8f8 50%,#eee 75%);background-size:200% 100%;animation:shimmer 1.2s infinite}
+.pm{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--b);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer}
+.pm.on{border-color:var(--p);background:#FFF4EC}
+.pm.off{opacity:.5;cursor:default}
+.pm .ic{font-size:22px}
+.pm .tx{flex:1}
+.pm .tx b{display:block}
+.pm .tx small{color:var(--m)}
+.pm .rd{width:18px;height:18px;border-radius:50%;border:2px solid var(--b)}
+.pm.on .rd{border-color:var(--p);background:radial-gradient(var(--p) 45%,#fff 50%)}
+.upi{background:#fff;border:1px dashed var(--p);border-radius:10px;padding:12px;margin-bottom:10px}
+.upi a{display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-bottom:10px}
+.upi .id{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 10px;font-weight:700}
+.upi .id button{background:#fff;border:1px solid var(--p);color:var(--p);border-radius:6px;padding:4px 10px;font-size:12px}
+.trust{display:flex;justify-content:space-around;font-size:12px;color:var(--m);padding:12px 4px 0;text-align:center}
+#okov{position:fixed;inset:0;background:rgba(255,255,255,.97);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;animation:fadeUp .25s both}
+#okov svg{width:110px;height:110px}
+#okov circle{fill:none;stroke:var(--g);stroke-width:5;stroke-dasharray:300;stroke-dashoffset:300;animation:draw .6s ease forwards}
+#okov path{fill:none;stroke:var(--g);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80;animation:draw .4s .5s ease forwards}
+#okov h3{margin:0;font-size:20px}
+#okov small{color:var(--m)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.card{position:relative}
+.heart{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.92);font-size:16px;box-shadow:0 1px 4px rgba(0,0,0,.18);padding:0}
+.heart2{background:#fff;border:1px solid var(--b);border-radius:50%;width:38px;height:38px;font-size:18px;flex:none;padding:0}
+.tabs2{display:flex;background:#fff;border:1px solid var(--b);border-radius:10px;padding:3px;margin-bottom:14px}
+.tabs2 button{flex:1;padding:10px;border-radius:8px;background:none;color:var(--m);font-weight:600}
+.tabs2 button.on{background:var(--p);color:#fff}
+.sortrow{display:flex;align-items:center;gap:8px;padding:0 10px 8px}
+.sortrow select{width:auto;margin:0;padding:6px 8px;font-size:13px}
+.tl{display:flex;margin:10px 0 6px}
+.tp{flex:1;text-align:center;position:relative;font-size:11px;color:var(--m)}
+.tp i{display:block;width:14px;height:14px;border-radius:50%;background:var(--b);margin:0 auto 4px;position:relative;z-index:1}
+.tp::before{content:'';position:absolute;top:6px;left:-50%;width:100%;height:3px;background:var(--b)}
+.tp:first-child::before{display:none}
+.tp.on{color:var(--g);font-weight:600}
+.tp.on i,.tp.on::before{background:var(--g)}
+.note{background:#F1F5FF;color:#264A9C;padding:8px 10px;border-radius:8px;font-size:12.5px;margin:8px 0}
+.note.x{background:#FDECEA;color:#9B1C12}
+.note.w{background:#FFF4E5;color:#8A5300}
+.st.x{color:var(--r)}
+.st.w{color:#C77700}
+.ad{background:#fff;border:1.5px solid var(--b);border-radius:10px;padding:11px;margin-bottom:8px;font-size:13.5px;line-height:1.45}
+.ad.on{border-color:var(--p);background:#FFF4EC}
+.ad.new{text-align:center;color:var(--p);font-weight:700;border-style:dashed;cursor:pointer}
+.ah{margin-bottom:3px}
+.vb{background:#E6F6EE;color:var(--g);border-radius:10px;padding:2px 8px;font-size:11px;font-weight:600}
+.arow{display:flex;gap:14px;margin-top:6px;align-items:center}
+.lnk2{background:none;color:var(--p);font-size:13px;padding:0;font-weight:600}
+.lnk2.red{color:var(--r)}
+.addrbox{background:#EEF8F2;border:1px solid #BFE3CE;border-radius:10px;padding:10px;font-size:13px;margin:8px 0}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:8px 0}
+.chk input{width:auto;margin:3px 0 0}
+.chk.big{background:#FFF4E5;border-radius:8px;padding:10px;font-weight:600}
+.af{margin-bottom:6px}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pinmsg{font-size:12px;margin:-4px 0 8px;color:var(--m)}
+.pinmsg.ok{color:var(--g)}
+.pinmsg.bad{color:var(--r)}
+.btn.ghost.red{color:var(--r);border-color:var(--r)}
+.stats div{font-size:11px}
+.fab{position:fixed;right:14px;bottom:84px;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#FF8A00,#E85D04);color:#fff;font-size:24px;box-shadow:0 4px 14px rgba(232,93,4,.45);z-index:9;padding:0}
+.chat{padding:12px 12px 130px;display:flex;flex-direction:column;gap:8px}
+.bub{background:#fff;border:1px solid var(--b);border-radius:14px 14px 14px 4px;padding:10px 12px;max-width:85%;font-size:14px;line-height:1.45;align-self:flex-start}
+.bub.me{background:var(--p);color:#fff;border-color:var(--p);border-radius:14px 14px 4px 14px;align-self:flex-end}
+.bub .chip{display:inline-block;margin:8px 6px 0 0;text-decoration:none;color:var(--p);cursor:pointer}
+.qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.qchips .chip{color:var(--t);cursor:pointer}
+.chatin{position:fixed;left:0;right:0;bottom:56px;background:#fff;border-top:1px solid var(--b);display:flex;gap:8px;padding:8px;z-index:9}
+.chatin input{margin:0;flex:1}
+.chatin .send{width:46px;border-radius:8px;background:var(--p);color:#fff;font-size:18px}
+.fab{width:auto;height:auto;border-radius:30px;background:#fff;padding:6px 14px 6px 6px;display:flex;align-items:center;gap:8px;border:1.5px solid var(--p);box-shadow:0 4px 14px rgba(0,0,0,.2);color:var(--p);font-size:13px;font-weight:700;position:fixed}
+.fab img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.fab i{position:absolute;left:34px;top:30px;width:11px;height:11px;border-radius:50%;background:#25D366;border:2px solid #fff}
+.hdr .logo{position:relative}
+.hfav{margin-left:auto;background:rgba(255,255,255,.22);color:#fff;border-radius:20px;padding:6px 12px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:5px;position:relative}
+.hfav span{font-size:12px}
+.hfav.on{background:#fff;color:var(--p)}
+.hfav .badge{top:-4px;left:auto;right:-4px}
+.hdr .logo .back{margin:0}
+.lang{background:rgba(255,255,255,.25);color:#fff;border-radius:16px;padding:5px 11px;font-size:13px;font-weight:700;margin-left:auto}
+.hfav{margin-left:8px}
+.hdr .logo .lang+.hfav{margin-left:8px}
+.langrow{text-align:right;margin-bottom:6px}
+.langrow .lang{background:#fff;color:var(--p);border:1px solid var(--p)}
+.rvh{padding:6px 12px 2px;font-weight:700;font-size:14px}
+.rv{display:flex;gap:8px;overflow-x:auto;padding:6px 10px 10px}
+.rvc{flex:none;width:92px;background:#fff;border:1px solid var(--b);border-radius:10px;overflow:hidden;font-size:11px;cursor:pointer}
+.rvc img{width:100%;aspect-ratio:1;object-fit:cover;background:#eee;display:block}
+.rvc div{padding:3px 6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rvc b{display:block;padding:0 6px 6px;font-size:12px}
+.inst{margin:10px 10px 0;background:#FFF4E5;border:1px solid #FFD9A8;border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:13px}
+.inst span{flex:1}
+.inst button{background:var(--p);color:#fff;border-radius:8px;padding:6px 12px;font-weight:700}
+.inst button.x{background:none;color:var(--m);padding:4px 6px}
+.sb{position:relative;background:#fff;border-radius:26px;display:flex;align-items:center;padding:0 10px 0 14px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.sb .si{font-size:16px;opacity:.65}
+.sb input{border:0;margin:0;background:transparent;padding:13px 8px;flex:1;outline:none;font-size:15px}
+.sb .sx{background:none;color:var(--m);font-size:16px;padding:6px 8px}
+.sug{position:absolute;left:12px;right:12px;top:100%;margin-top:-4px;background:#fff;color:var(--t);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.25);max-height:62vh;overflow:auto;z-index:20}
+.sgh{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 4px;font-size:11px;color:var(--m);font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.sgh button{background:none;color:var(--p);font-size:12px;font-weight:700}
+.sgr{padding:10px 12px;border-top:1px solid #f0eef2;cursor:pointer;display:flex;align-items:center;gap:10px}
+.sgr.p img{width:40px;height:40px;border-radius:6px;object-fit:cover;background:#eee}
+.sgr .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgc{display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px 12px}
+.hfav{padding:8px 14px;font-size:15px;gap:6px}
+.hfav em{font-style:normal;font-size:21px;line-height:1}
+.hfav span{font-size:14px;font-weight:700}
+.newb{position:absolute;top:6px;left:6px;background:#E85D04;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:4px;z-index:1}
+.rt{font-size:12px;color:var(--m);margin:2px 0}
+.rt span{background:var(--g);color:#fff;border-radius:4px;padding:1px 6px;font-weight:700}
+.rsum{display:flex;align-items:center;gap:8px;margin:6px 0}
+.rsum .big{font-size:30px;font-weight:800}
+.st5{color:#F5A623;letter-spacing:1px}
+.st5.s{font-size:13px}
+.rv1{border-top:1px solid var(--b);padding:10px 0;font-size:14px}
+.rvh1{display:flex;align-items:center;gap:8px}
+.rvh1 .lnk2{margin-left:auto}
+.rvimg{width:120px;height:120px;object-fit:cover;border-radius:8px;margin-top:6px;display:block}
+.rvf{border-top:1px solid var(--b);margin-top:10px;padding-top:10px}
+.stars button{background:none;font-size:32px;color:#ccc;padding:0 3px}
+.stars button.on{color:#F5A623}
+.upl{display:block;text-align:center;border:1.5px dashed var(--p);color:var(--p);border-radius:8px;padding:11px;font-weight:700;margin:6px 0 10px;cursor:pointer}
+.upv{width:120px;height:120px;object-fit:cover;border-radius:8px;display:block;margin-bottom:6px}
+.rvp{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.rvp img{width:80px;height:80px;object-fit:cover;border-radius:8px}
+[hidden]{display:none!important}
+.nah{padding:10px 12px 4px;font-weight:800;font-size:15px}
+.na{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:0;scrollbar-width:none;margin:0 10px;border-radius:14px}
+.na::-webkit-scrollbar{display:none}
+.nas{flex:0 0 100%;scroll-snap-align:start;display:flex;background:linear-gradient(135deg,#1c1c1e,#3a2a1e);color:#fff;border-radius:14px;overflow:hidden;cursor:pointer;min-height:130px}
+.nas img{width:42%;object-fit:cover;background:#333;flex:none}
+.nat{padding:12px 14px;display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0}
+.nb{align-self:flex-start;background:#E85D04;font-size:10px;font-weight:800;padding:2px 8px;border-radius:4px;letter-spacing:.5px}
+.nn{font-weight:700;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.np{font-size:18px;font-weight:800}
+.np s{font-size:12px;font-weight:400;opacity:.6}
+.nbtn{margin-top:4px;color:#FFB074;font-weight:700;font-size:13px}
+.nad{display:flex;justify-content:center;gap:5px;margin:6px 0 2px}
+.nad i{width:6px;height:6px;border-radius:50%;background:#ccc}
+.nad i.on{width:16px;border-radius:4px;background:var(--p)}
+.sortrow{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="app"><main style="padding:40px 24px;text-align:center;font-family:system-ui,sans-serif"><h1 style="color:#E85D04;margin:0 0 8px">Miskart</h1><p>Shop Smart. Live Better.</p><p>Kurtis, sarees, men, kids, home, beauty aur electronics: best prices, Free Delivery aur Cash on Delivery.</p></main></div>
+<div id="toast"></div>
+<div id="rc"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, RecaptchaVerifier, signInWithPhoneNumber, getAdditionalUserInfo } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, query, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCU2fmcQyLx-vOk-J7RlOuAejtk2x5Xlgs",
+  authDomain: "shopkart-7c2ac.firebaseapp.com",
+  projectId: "shopkart-7c2ac",
+  storageBucket: "shopkart-7c2ac.firebasestorage.app",
+  messagingSenderId: "914194544407",
+  appId: "1:914194544407:web:15c083eba382eaf6d9a952"
+};
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+
+/* ---------- constants & helpers ---------- */
+const CATS = ['Sab','Favourite','Kurtis','Sarees','Men','Kids','Home','Beauty','Electronics'];
+const PCATS = CATS.filter(c => c !== 'Sab' && c !== 'Favourite');
+const STATUS = ['Placed','Shipped','Delivered'];
+const RETURN_DAYS = 7;                 // delivery ke baad itne din tak return maang sakte hain
+const SUPPORT_WA = '';                 // WhatsApp number country code ke saath, jaise '917362859403'. Khaali ho toh button nahi dikhega.
+const SITE_URL = 'https://adityarajadityaku445-collab.github.io/shopkart/';
+// Order aate hi seller ko email: EmailJS (free) ki 3 cheezein yahan bharo. Khaali ho to email nahi jaayega.
+const EMAILJS = { service: 'service_b7mwydv', template: 'template_i4e8cub', key: 'teSbas1NvdJT8-yeZ' };
+const PHONE_DOMAIN = 'phone.miskart.in';
+const STATES = ['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Delhi','Jammu and Kashmir','Ladakh','Chandigarh','Puducherry','Andaman and Nicobar Islands','Dadra and Nagar Haveli and Daman and Diu','Lakshadweep'];
+const SEED = [
+  ['Women Cotton Straight Kurti (Block Print)',349,899,'Kurtis',40,'Fabric: 100% cotton. Fit: straight, knee-length with 3/4 sleeves. Sizes: M, L, XL, XXL. Colour: Indigo blue. Care: machine wash cold, dry in shade. Colour may vary slightly from photo.'],
+  ['Anarkali Kurti with Dupatta Set',699,1799,'Kurtis',25,'Set of kurti + dupatta. Fabric: rayon with embroidered neckline. Sizes: S to XXL. Ideal for festive and family functions. Dry clean recommended for first wash.'],
+  ['Kurti Pant Set (Cotton Blend)',599,1499,'Kurtis',30,'3-piece set: kurti, pant and dupatta. Fabric: cotton blend, comfortable all-day wear. Sizes: M to XXL. Wash separately for first 2 washes.'],
+  ['Banarasi Silk Saree with Blouse Piece',999,2999,'Sarees',15,'Length: 5.5 m saree + 0.8 m unstitched blouse piece. Fabric: art silk with zari border. Dry clean only. Note: Pico and fall are not included.'],
+  ['Georgette Party Wear Saree',749,1999,'Sarees',20,'Lightweight georgette with sequin border, 5.5 m + blouse piece. Easy to drape. Hand wash gently or dry clean.'],
+  ['Cotton Printed Saree (Daily Wear)',449,1199,'Sarees',35,'Soft cotton saree with printed pallu, 5.5 m + blouse piece. Machine washable, gets softer with every wash.'],
+  ['Men Regular Fit Cotton Shirt (Full Sleeve)',449,1199,'Men',50,'Fabric: cotton blend. Fit: regular. Sizes: M, L, XL, XXL (check size chart in description before ordering). Machine wash, iron on medium heat.'],
+  ['Men Stretchable Track Pants',399,999,'Men',60,'Fabric: polyester-lycra with 4-way stretch. 2 zip pockets, elastic waist with drawstring. Sizes: M to XXL. Good for gym and daily wear.'],
+  ['Men Round Neck Cotton T-shirt (Pack of 2)',399,999,'Men',45,'Pack of 2 plain t-shirts, 180 GSM cotton. Sizes: M to XXL. Does not shrink much after wash.'],
+  ['Kids Cotton T-shirt Pack of 2 (3 to 8 yrs)',299,699,'Kids',35,'Soft combed cotton, skin friendly. Age: 3 to 8 years. Please order one size up if child is between sizes.'],
+  ['Girls Party Frock (2 to 7 yrs)',399,1099,'Kids',18,'Net frock with satin lining and bow detail. Age: 2 to 7 years. Hand wash recommended.'],
+  ['Cotton Double Bedsheet with 2 Pillow Covers',479,1299,'Home',30,'Size: 90 x 100 inches (double bed). Fabric: 144 TC cotton. Fast-colour printed, machine washable.'],
+  ['Airtight Kitchen Containers (Set of 6)',299,799,'Home',45,'BPA-free plastic, airtight lid. Set of 6 in different sizes (300 ml to 1.2 L). Not microwave safe. Dishwasher safe.'],
+  ['Non-stick Cookware Set (3 pcs)',899,2199,'Home',20,'Includes tawa, kadhai with lid and fry pan. Induction and gas stove compatible. Use wooden or silicone spoon only.'],
+  ['Vitamin C Face Serum (30 ml)',229,599,'Beauty',70,'With Vitamin C and hyaluronic acid. Apply 2-3 drops at night on clean face. Do a patch test first. Not for sensitive skin without advice.'],
+  ['Hair Oil Onion and Bhringraj (200 ml)',199,499,'Beauty',65,'Herbal hair oil for hair fall care. Massage gently into scalp, leave for 1 hour or overnight, then wash. For external use only.'],
+  ['Bluetooth Wireless Earbuds with Charging Case',699,2499,'Electronics',22,'Bluetooth 5.3, up to 20 hours total playtime with case, touch controls, USB-C charging. Warranty: 6 months (seller warranty).'],
+  ['Fast Charger 20W with Type-C Cable',299,899,'Electronics',50,'20W PD fast charger with 1 m Type-C cable. Works with most Android phones. Use compatible cable for iPhone.'],
+  ['Smart Watch with Calling (1.83 inch)',999,3999,'Electronics',15,'Bluetooth calling, heart-rate and SpO2 tracker, multiple sports modes, up to 5 days battery. Not for medical use.']
+];
+const UPI_ID = '7362859403@fam';
+const CK = 'shopkart_web_cart_v1';
+const WK = 'miskart_wish_v1';
+const rupee = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $id = id => document.getElementById(id);
+const phoneEmail = n => `91${n}@${PHONE_DOMAIN}`;
+const validPhone = n => /^[6-9]\d{9}$/.test(n);
+const validPin = p => /^[1-9]\d{5}$/.test(p);
+const addrText = a => [a.house, a.area, a.landmark ? 'Landmark: ' + a.landmark : '', `${a.city}, ${a.state} - ${a.pincode}`].filter(Boolean).join(', ');
+const payTxt = s => ({ 'Verify pending': 'Verify ho raha hai', 'Paid': 'Paid ✓', 'COD': 'Delivery par dena hai' }[s] || s || '');
+const stCls = s => (s === 'Delivered' || s === 'Returned') ? 'd' : (s === 'Cancelled' || s === 'Return rejected') ? 'x' : (s === 'Return requested' ? 'w' : '');
+
+function toast(m){
+  const t = $id('toast'); t.textContent = m; t.classList.add('on');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2800);
+}
+function celebrate(no){
+  const d = document.createElement('div'); d.id = 'okov';
+  d.innerHTML = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><path d="M30 52 L45 67 L72 36"/></svg><h3>Order place ho gaya!</h3><small>' + esc(no) + '</small>';
+  document.body.appendChild(d);
+  setTimeout(() => { d.style.transition = 'opacity .3s'; d.style.opacity = 0; setTimeout(() => d.remove(), 320); }, 1900);
+}
+function splash(){
+  return '<div class="splash"><img src="icon-512.png" alt=""><div class="brand">' +
+    'Miskart'.split('').map((c, i) => `<span class="${i > 2 ? 'o' : ''}" style="--i:${i}">${c}</span>`).join('') +
+    '</div><div class="dots"><i></i><i></i><i></i></div><small>Shop Smart. Live Better.</small></div>';
+}
+function loadCart(){ try { return JSON.parse(localStorage.getItem(CK)) || []; } catch(e){ return []; } }
+const RK = 'miskart_recent_v1';
+function loadRecent(){ try { return JSON.parse(localStorage.getItem(RK)) || []; } catch (e) { return []; } }
+function parseDeep(){
+  try { const h = new URLSearchParams(location.hash.replace(/^#/, '')); const id = h.get('p'); if (id) return { id, m: Math.max(0, parseInt(h.get('m'), 10) || 0) }; } catch (e) {}
+  return null;
+}
+function addRecent(id){ S.recent = [id].concat(S.recent.filter(x => x !== id)).slice(0, 10); try { localStorage.setItem(RK, JSON.stringify(S.recent)); } catch (e) {} }
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; try { if (S.view === 'home' && S.user) render(); } catch (x) {} });
+window.addEventListener('appinstalled', () => { deferredInstall = null; });
+
+/* ---------- photo compress (Firebase Storage ke bina, chhoti photo seedha database me) ---------- */
+function compressImage(file, maxDim, maxBytes){
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onerror = () => reject(new Error('read'));
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('img'));
+      img.onload = () => {
+        let w = img.width, h = img.height; const k = Math.min(1, maxDim / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+        let q = 0.8, out = c.toDataURL('image/jpeg', q);
+        while (out.length * 0.75 > maxBytes && q > 0.3) { q -= 0.1; out = c.toDataURL('image/jpeg', q); }
+        resolve(out);
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+const RSK = 'miskart_recent_search_v1';
+function loadRS(){ try { return JSON.parse(localStorage.getItem(RSK)) || []; } catch (e) { return []; } }
+function saveRS(q){
+  q = (q || '').trim(); if (q.length < 2) return;
+  const l = [q].concat(loadRS().filter(x => x.toLowerCase() !== q.toLowerCase())).slice(0, 6);
+  try { localStorage.setItem(RSK, JSON.stringify(l)); } catch (e) {}
+}
+function ratingOf(pid){
+  const r = S.reviews.filter(x => x.pid === pid); if (!r.length) return { n: 0, avg: 0 };
+  return { n: r.length, avg: r.reduce((a, x) => a + (x.rating || 0), 0) / r.length };
+}
+const starStr = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+function canReview(p){ return S.orders.some(o => o.uid === S.user.uid && o.status === 'Delivered' && (o.items || []).some(i => i.id === p.id)); }
+function myReview(pid){ return S.reviews.find(x => x.pid === pid && x.uid === S.user.uid); }
+function resetRv(pid){ const m = pid && myReview(pid); S.rv = m ? { rating: m.rating, photo: m.photo || null, text: m.text || '' } : { rating: 0, photo: null, text: '' }; }
+function reviewsHtml(p){
+  const rt = ratingOf(p.id), list = S.reviews.filter(x => x.pid === p.id).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 15);
+  const mine = myReview(p.id), can = canReview(p) || !!mine;
+  const form = can ? `<div class="rvf"><b>${mine ? T('Edit your review', 'अपना रिव्यू बदलें') : T('Rate this product', 'इस प्रोडक्ट को रेट करें')}</b>
+      <div class="stars">${[1, 2, 3, 4, 5].map(n => `<button class="${S.rv.rating >= n ? 'on' : ''}" data-action="rvstar" data-n="${n}" aria-label="${n}">★</button>`).join('')}</div>
+      <textarea id="rv_text" maxlength="500" placeholder="${T('Share your experience (quality, size, delivery)...', 'अपना अनुभव लिखें (क्वालिटी, साइज़, डिलीवरी)...')}">${esc(S.rv.text || '')}</textarea>
+      ${S.rv.photo ? `<div class="rvp"><img src="${esc(S.rv.photo)}" alt=""><button class="lnk2 red" data-action="rvphotodel">${T('Remove photo', 'फोटो हटाएँ')}</button></div>` : ''}
+      <label class="upl">📷 ${S.rv.photo ? T('Change photo', 'फोटो बदलें') : T('Add a photo (optional)', 'फोटो जोड़ें (वैकल्पिक)')}<input type="file" id="rv_file" accept="image/*" hidden></label>
+      <button class="btn" data-action="rvsubmit" ${S.busy ? 'disabled' : ''}>${mine ? T('Update review', 'रिव्यू अपडेट करें') : T('Submit review', 'रिव्यू भेजें')}</button></div>`
+    : `<div class="sm" style="margin-top:8px">${T('Only customers who received this product can write a review.', 'सिर्फ वही ग्राहक रिव्यू लिख सकते हैं जिन्हें यह प्रोडक्ट मिल चुका है।')}</div>`;
+  return `<div class="box"><h3>${T('Ratings & Reviews', 'रेटिंग और रिव्यू')}</h3>
+    ${rt.n ? `<div class="rsum"><span class="big">${rt.avg.toFixed(1)}</span><span class="st5">${starStr(rt.avg)}</span><span class="sm">${T(rt.n + ' review' + (rt.n > 1 ? 's' : ''), rt.n + ' रिव्यू')}</span></div>` : `<div class="sm">${T('No reviews yet.', 'अभी कोई रिव्यू नहीं।')}</div>`}
+    ${list.map(r => `<div class="rv1"><div class="rvh1"><b>${esc(r.name || T('Customer', 'ग्राहक'))}</b><span class="st5 s">${starStr(r.rating)}</span>${isSeller() || r.uid === S.user.uid ? `<button class="lnk2 red" data-action="rvdel" data-id="${esc(r.id)}">${T('Delete', 'हटाएँ')}</button>` : ''}</div>
+      <div class="sm">${r.verified ? '✔ ' + T('Verified purchase', 'सत्यापित खरीद') + ' · ' : ''}${new Date(r.createdAt || Date.now()).toLocaleDateString('en-IN')}</div>
+      ${r.text ? `<div>${esc(r.text)}</div>` : ''}${r.photo ? `<img class="rvimg" src="${esc(r.photo)}" alt="">` : ''}</div>`).join('')}
+    ${form}</div>`;
+}
+function sugHtml(){
+  const q = S.q.trim().toLowerCase();
+  if (!q) {
+    const rs = loadRS();
+    return (rs.length ? `<div class="sgh">${T('Recent searches', 'हाल की खोजें')}<button data-action="rsclear">${T('Clear', 'साफ़ करें')}</button></div>` + rs.map(x => `<div class="sgr" data-action="rspick" data-q="${esc(x)}">🕘 ${esc(x)}</div>`).join('') : '')
+      + `<div class="sgh">${T('Popular categories', 'लोकप्रिय कैटेगरी')}</div><div class="sgc">${PCATS.map(c => `<button class="chip" data-action="catpick" data-c="${c}">${c}</button>`).join('')}</div>`;
+  }
+  const m = S.products.filter(p => (p.name + ' ' + p.category).toLowerCase().includes(q)).sort((a, b) => (b.name.toLowerCase().startsWith(q) ? 1 : 0) - (a.name.toLowerCase().startsWith(q) ? 1 : 0)).slice(0, 6);
+  if (!m.length) return `<div class="sgh">${T('No results for', 'कोई नतीजा नहीं')} "${esc(S.q.trim())}"</div><div class="sgc">${PCATS.map(c => `<button class="chip" data-action="catpick" data-c="${c}">${c}</button>`).join('')}</div>`;
+  return m.map(p => `<div class="sgr p" data-action="sugopen" data-id="${esc(p.id)}"><img src="${esc(p.image)}" alt=""><span class="n">${esc(p.name)}</span><b>${rupee(p.price)}</b></div>`).join('');
+}
+function updateSug(show){
+  const el = $id('sug'); if (!el) return;
+  if (show === false) { el.hidden = true; return; }
+  el.innerHTML = sugHtml(); el.hidden = false;
+  const x = $id('qx'); if (x) x.hidden = !S.q;
+}
+
+function saveCart(){ try { localStorage.setItem(CK, JSON.stringify(S.cart)); } catch(e){} syncUser(); }
+function loadWish(){ try { return JSON.parse(localStorage.getItem(WK)) || []; } catch(e){ return []; } }
+function saveWish(){ try { localStorage.setItem(WK, JSON.stringify(S.wish)); } catch(e){} syncUser(); }
+/* cart, favourites aur language account me bhi save hote hain (app delete/reinstall ke baad wapas aate hain) */
+let syncT = null, hydratedFor = null;
+function syncUser(){
+  if (!S.user || hydratedFor !== S.user.uid) return;
+  clearTimeout(syncT);
+  syncT = setTimeout(() => {
+    updateDoc(doc(db, 'users', S.user.uid), { cart: S.cart.map(c => ({ id: c.id, qty: c.qty, margin: c.margin || 0 })), wish: S.wish.slice(), lang: LANG }).catch(() => {});
+  }, 1500);
+}
+function hydrate(){
+  if (!S.user || hydratedFor === S.user.uid) return;
+  hydratedFor = S.user.uid;
+  const p = S.profile || {};
+  if (Array.isArray(p.wish)) p.wish.forEach(id => { if (!S.wish.includes(id)) S.wish.push(id); });
+  if (Array.isArray(p.cart)) p.cart.forEach(c => { if (c && c.id && !S.cart.find(x => x.id === c.id)) S.cart.push({ id: c.id, qty: Math.max(1, Number(c.qty) || 1), margin: Number(c.margin) || 0 }); });
+  let hasLang = false; try { hasLang = !!localStorage.getItem(LK); } catch (e) {}
+  if (!hasLang && (p.lang === 'hi' || p.lang === 'en') && p.lang !== LANG) { LANG = p.lang; document.documentElement.lang = LANG; S.chat = []; }
+  try { localStorage.setItem(CK, JSON.stringify(S.cart)); localStorage.setItem(WK, JSON.stringify(S.wish)); } catch (e) {}
+  syncUser();
+}
+
+/* ---------- state ---------- */
+const S = {
+  user: null, profile: null, authReady: false, profileReady: false,
+  products: [], orders: [], cart: loadCart(), wish: loadWish(),
+  view: 'home', pid: null, cat: 'Sab', q: '', sort: 'new',
+  authMode: 'login', lt: 'phone', otp: { step: 'num', phone: '', name: '' }, chat: [], recent: loadRecent(), pr: '', naIdx: 0, reviews: [], rv: { rating: 0, photo: null, text: '' }, imgData: null, editId: null, prefM: 0, deep: parseDeep(), installDismissed: false, err: '', busy: false, sTab: 'products', pay: 'cod', productsLoaded: false,
+  addrSel: null, acctForm: null, pin: {}
+};
+/* ---------- language (English / Hindi) ---------- */
+const LK = 'miskart_lang';
+let LANG = 'en';
+try { LANG = localStorage.getItem(LK) === 'hi' ? 'hi' : 'en'; } catch (e) {}
+document.documentElement.lang = LANG;
+const T = (en, hi) => LANG === 'hi' ? hi : en;
+const DICT = {"📱 Mobile (OTP)": ["📱 Mobile (OTP)", "📱 मोबाइल (OTP)"], "✉️ Email": ["✉️ Email", "✉️ ईमेल"], "Aapka naam (naye customer ke liye)": ["Your name (for new customers)", "आपका नाम (नए ग्राहक के लिए)"], "Mobile number (10 digit)": ["Mobile number (10 digits)", "मोबाइल नंबर (10 अंक)"], "Aapke number par OTP aayega. Naya aur purana dono customer isi se login karte hain.": ["An OTP will be sent to your number. New and existing customers both log in this way.", "आपके नंबर पर OTP आएगा। नए और पुराने दोनों ग्राहक इसी से लॉगिन करते हैं।"], "OTP bhejo": ["Send OTP", "OTP भेजें"], "Ruko...": ["Please wait...", "रुकिए..."], "Verify karo": ["Verify", "वेरिफाई करें"], "OTP daalo": ["Enter OTP", "OTP डालें"], "OTP dobara bhejo": ["Resend OTP", "OTP दोबारा भेजें"], "Number badlo": ["Change number", "नंबर बदलें"], "Aapka naam": ["Your name", "आपका नाम"], "Email": ["Email", "ईमेल"], "Password (6+ characters)": ["Password (6+ characters)", "पासवर्ड (6+ अक्षर)"], "Account banao": ["Create account", "अकाउंट बनाएँ"], "Login": ["Login", "लॉगिन"], "Password bhool gaye?": ["Forgot password?", "पासवर्ड भूल गए?"], "Pehle se account hai? Login": ["Already have an account? Login", "पहले से अकाउंट है? लॉगिन करें"], "Naya account banana hai? Sign up": ["New here? Sign up", "नया अकाउंट बनाना है? साइन अप"], "Miskart: Shop Smart. Live Better.": ["Miskart: Shop Smart. Live Better.", "Miskart: Shop Smart. Live Better."], "Shop Smart. Live Better.": ["Shop Smart. Live Better.", "Shop Smart. Live Better."], "6 digit ka OTP daalo.": ["Enter the 6-digit OTP.", "6 अंकों का OTP डालें।"], "OTP bhej diya": ["OTP sent", "OTP भेज दिया"], "OTP dobara bhejo.": ["Please resend the OTP.", "कृपया OTP दोबारा भेजें।"], "Apna naam likho.": ["Please enter your name.", "कृपया अपना नाम लिखें।"], "Sahi 10 digit mobile number likho (6, 7, 8 ya 9 se shuru).": ["Enter a valid 10-digit mobile number (starting with 6, 7, 8 or 9).", "सही 10 अंकों का मोबाइल नंबर लिखें (6, 7, 8 या 9 से शुरू)।"], "Sahi 10 digit mobile number likho (6, 7, 8 ya 9 se shuru)": ["Enter a valid 10-digit mobile number (starting with 6, 7, 8 or 9)", "सही 10 अंकों का मोबाइल नंबर लिखें (6, 7, 8 या 9 से शुरू)"], "Saari details bharo (password 6+ characters).": ["Please fill in all details (password 6+ characters).", "सारी जानकारी भरें (पासवर्ड 6+ अक्षर)।"], "Email sahi nahi hai.": ["Email is not valid.", "ईमेल सही नहीं है।"], "Password kam se kam 6 characters ka rakho.": ["Password must be at least 6 characters.", "पासवर्ड कम से कम 6 अक्षर का रखें।"], "Yeh email pehle se registered hai. Login karo.": ["This email is already registered. Please log in.", "यह ईमेल पहले से रजिस्टर्ड है। लॉगिन करें।"], "OTP galat hai. Dobara check karo.": ["Wrong OTP. Please check again.", "OTP गलत है। दोबारा जाँचें।"], "OTP expire ho gaya. Dobara bhejo.": ["The OTP has expired. Please resend.", "OTP की समय-सीमा खत्म हो गई। दोबारा भेजें।"], "Email ya password galat hai.": ["Email or password is wrong.", "ईमेल या पासवर्ड गलत है।"], "OTP bhejne ke liye Firebase ka Blaze (billing) plan on hona chahiye. Tab tak Email se login karo.": ["Sending OTP needs the Firebase Blaze (billing) plan. Until then, please log in with Email.", "OTP भेजने के लिए Firebase का Blaze (बिलिंग) प्लान चालू होना चाहिए। तब तक ईमेल से लॉगिन करें।"], "Phone login Firebase me abhi on nahi hai. Tab tak Email se login karo.": ["Phone login is not enabled yet. Until then, please log in with Email.", "फ़ोन लॉगिन अभी चालू नहीं है। तब तक ईमेल से लॉगिन करें।"], "Mobile number sahi nahi hai.": ["Mobile number is not valid.", "मोबाइल नंबर सही नहीं है।"], "Aaj ke OTP ki limit khatam ho gayi. Email se login karo.": ["Today's OTP limit is over. Please log in with Email.", "आज की OTP सीमा खत्म हो गई। ईमेल से लॉगिन करें।"], "Security check fail hua. Page refresh karke dobara try karo.": ["Security check failed. Refresh the page and try again.", "सुरक्षा जाँच विफल रही। पेज रीफ्रेश करके दोबारा कोशिश करें।"], "Bahut koshish ho gayi. Thodi der baad try karo.": ["Too many attempts. Please try again later.", "बहुत कोशिशें हो गईं। थोड़ी देर बाद कोशिश करें।"], "Internet check karo.": ["Please check your internet.", "इंटरनेट जाँचें।"], "Is website ka domain Firebase mein authorize nahi hai.": ["This website domain is not authorized in Firebase.", "इस वेबसाइट का डोमेन Firebase में अधिकृत नहीं है।"], "Kuch gadbad hui. Dobara try karo.": ["Something went wrong. Please try again.", "कुछ गड़बड़ हुई। दोबारा कोशिश करें।"], "Password reset ka link email par bhej diya": ["Password reset link sent to your email", "पासवर्ड रीसेट का लिंक ईमेल पर भेज दिया"], "Pehle apna email upar likho, phir \"Password bhool gaye\" dabao.": ["First type your email above, then tap \"Forgot password\".", "पहले ऊपर अपना ईमेल लिखें, फिर \"पासवर्ड भूल गए\" दबाएँ।"], "Home": ["Home", "होम"], "Cart": ["Cart", "कार्ट"], "Orders": ["Orders", "ऑर्डर"], "Account": ["Account", "अकाउंट"], "Seller": ["Seller", "सेलर"], "Help": ["Help", "मदद"], "Madad": ["Help", "मदद"], "Cancel": ["Cancel", "रद्द करें"], "Delete": ["Delete", "हटाएँ"], "Copy": ["Copy", "कॉपी"], "Details": ["Details", "विवरण"], "Default": ["Default", "डिफ़ॉल्ट"], "Badlo": ["Change", "बदलें"], "Hatao": ["Remove", "हटाएँ"], "← Wapas": ["← Back", "← वापस"], "← Cart": ["← Cart", "← कार्ट"], "Sab": ["All", "सभी"], "Favourite": ["Favourite", "पसंदीदा"], "❤️ Favourite": ["❤️ Favourite", "❤️ पसंदीदा"], "Kurtis": ["Kurtis", "कुर्तियाँ"], "Sarees": ["Sarees", "साड़ियाँ"], "Men": ["Men", "पुरुष"], "Kids": ["Kids", "बच्चे"], "Beauty": ["Beauty", "ब्यूटी"], "Electronics": ["Electronics", "इलेक्ट्रॉनिक्स"], "Products search karo...": ["Search products...", "प्रोडक्ट खोजें..."], "Best prices, seedha ghar tak.": ["Best prices, delivered to your home.", "सबसे अच्छे दाम, सीधे घर तक।"], "🚚 Free Delivery": ["🚚 Free Delivery", "🚚 फ्री डिलीवरी"], "Free Delivery": ["Free Delivery", "फ्री डिलीवरी"], "💵 Cash on Delivery": ["💵 Cash on Delivery", "💵 कैश ऑन डिलीवरी"], "Cash on Delivery": ["Cash on Delivery", "कैश ऑन डिलीवरी"], "📲 UPI": ["📲 UPI", "📲 UPI"], "UPI Payment": ["UPI Payment", "UPI पेमेंट"], "Sort:": ["Sort:", "क्रम:"], "Naye pehle": ["Newest first", "नए पहले"], "Daam: kam se zyada": ["Price: low to high", "दाम: कम से ज़्यादा"], "Daam: zyada se kam": ["Price: high to low", "दाम: ज़्यादा से कम"], "Abhi koi Favourite nahi hai. Kisi bhi product par 🤍 dabaiye.": ["No favourites yet. Tap 🤍 on any product.", "अभी कोई पसंदीदा नहीं है। किसी भी प्रोडक्ट पर 🤍 दबाएँ।"], "Koi product nahi mila": ["No products found", "कोई प्रोडक्ट नहीं मिला"], "Save ho gaya ❤️": ["Saved to Favourites ❤️", "पसंदीदा में जोड़ा ❤️"], "Out of stock": ["Out of stock", "स्टॉक खत्म"], "Product nahi mila": ["Product not found", "प्रोडक्ट नहीं मिला"], "Reselling: apna margin lagao": ["Reselling: add your margin", "रीसेलिंग: अपना मार्जिन लगाएँ"], "Margin ₹ (jaise 50)": ["Margin ₹ (e.g. 50)", "मार्जिन ₹ (जैसे 50)"], "Aapki kamai per piece:": ["Your earning per piece:", "आपकी कमाई प्रति पीस:"], "Aapki kamai": ["Your earning", "आपकी कमाई"], "WhatsApp / Share karo": ["Share on WhatsApp", "WhatsApp पर शेयर करें"], "Add to cart": ["Add to cart", "कार्ट में डालें"], "Cart mein daal diya": ["Added to cart", "कार्ट में डाल दिया"], "Yeh products ab available nahi hain": ["These products are no longer available", "ये प्रोडक्ट अब उपलब्ध नहीं हैं"], "Mera Cart": ["My Cart", "मेरा कार्ट"], "Cart khaali hai": ["Your cart is empty", "आपका कार्ट खाली है"], "Checkout karo": ["Checkout", "चेकआउट करें"], "Shopping karo": ["Start shopping", "शॉपिंग करें"], "Total": ["Total", "कुल"], "Total (Free delivery)": ["Total (Free delivery)", "कुल (फ्री डिलीवरी)"], "Order summary": ["Order summary", "ऑर्डर का सार"], "Delivery address": ["Delivery address", "डिलीवरी का पता"], "Payment ka tareeka": ["Payment method", "पेमेंट का तरीका"], "Saaman milne par paisa do": ["Pay when you receive the order", "सामान मिलने पर पैसे दें"], "UPI (GPay, PhonePe, Paytm)": ["UPI (GPay, PhonePe, Paytm)", "UPI (GPay, PhonePe, Paytm)"], "Abhi pay karo, transaction ID daalo": ["Pay now, enter the transaction ID", "अभी पेमेंट करें, ट्रांज़ैक्शन ID डालें"], "Card / Netbanking": ["Card / Netbanking", "कार्ड / नेटबैंकिंग"], "Jald aa raha hai": ["Coming soon", "जल्द आ रहा है"], "UPI app kholo": ["Open UPI app", "UPI ऐप खोलें"], "UPI ID copy ho gaya": ["UPI ID copied", "UPI ID कॉपी हो गई"], "UPI transaction ID (12 digit)": ["UPI transaction ID (12 digits)", "UPI ट्रांज़ैक्शन ID (12 अंक)"], "UPI transaction ID (12 digit) daalo": ["Enter the UPI transaction ID (12 digits)", "UPI ट्रांज़ैक्शन ID (12 अंक) डालें"], "is UPI ID par bhejo:": ["to this UPI ID:", "इस UPI ID पर भेजें:"], "Seller paisa check karke order confirm karega.": ["The seller will confirm the order after checking the payment.", "सेलर पेमेंट जाँचकर ऑर्डर कन्फर्म करेगा।"], "Order place karo": ["Place order", "ऑर्डर करें"], "Ho raha hai...": ["Please wait...", "हो रहा है..."], "Maine address aur mobile number dobara check kar liya, sab sahi hai": ["I have re-checked the address and mobile number, everything is correct", "मैंने पता और मोबाइल नंबर दोबारा जाँच लिया है, सब सही है"], "📍 Delivery yahan hogi:": ["📍 Delivery will be made here:", "📍 डिलीवरी यहाँ होगी:"], "Is address ko save karo (agli baar aasani)": ["Save this address (easier next time)", "यह पता सेव करें (अगली बार आसानी)"], "➕ Naya address jodo": ["➕ Add new address", "➕ नया पता जोड़ें"], "Pehle delivery address chuno": ["Please choose a delivery address first", "पहले डिलीवरी का पता चुनें"], "Address check karke \"sab sahi hai\" par tick karo": ["Please check the address and tick \"everything is correct\"", "पता जाँचकर \"सब सही है\" पर टिक करें"], "Order nahi ho paya. Internet check karo.": ["Could not place the order. Check your internet.", "ऑर्डर नहीं हो पाया। इंटरनेट जाँचें।"], "Order place ho gaya!": ["Order placed!", "ऑर्डर हो गया!"], "Poora naam": ["Full name", "पूरा नाम"], "Mobile (10 digit)": ["Mobile (10 digits)", "मोबाइल (10 अंक)"], "Pincode (6 digit)": ["Pincode (6 digits)", "पिनकोड (6 अंक)"], "House / Flat / Building no.": ["House / Flat / Building no.", "मकान / फ्लैट / बिल्डिंग नं."], "Gali / Mohalla / Area / Colony": ["Street / Locality / Area / Colony", "गली / मोहल्ला / एरिया / कॉलोनी"], "Landmark (optional), jaise school ke paas": ["Landmark (optional), e.g. near school", "लैंडमार्क (वैकल्पिक), जैसे स्कूल के पास"], "City / District": ["City / District", "शहर / ज़िला"], "State": ["State", "राज्य"], "✓ Pincode verified": ["✓ Pincode verified", "✓ पिनकोड सत्यापित"], "Poora naam likho": ["Enter your full name", "पूरा नाम लिखें"], "Sahi 6 digit pincode likho": ["Enter a valid 6-digit pincode", "सही 6 अंकों का पिनकोड लिखें"], "House / Flat number likho": ["Enter house / flat number", "मकान / फ्लैट नंबर लिखें"], "Area / Mohalla likho": ["Enter area / locality", "एरिया / मोहल्ला लिखें"], "City aur State bharo": ["Fill in city and state", "शहर और राज्य भरें"], "Yeh pincode sahi nahi hai, dobara check karo": ["This pincode is not valid, please check again", "यह पिनकोड सही नहीं है, दोबारा जाँचें"], "⏳ Pincode check ho raha hai...": ["⏳ Checking pincode...", "⏳ पिनकोड जाँचा जा रहा है..."], "Pincode auto-check nahi ho paya. City aur state khud bharo.": ["Could not auto-check the pincode. Please fill city and state yourself.", "पिनकोड अपने आप नहीं जाँचा जा सका। शहर और राज्य खुद भरें।"], "Yeh pincode India Post mein nahi mila. Dobara check karo.": ["This pincode was not found in India Post. Please check again.", "यह पिनकोड India Post में नहीं मिला। दोबारा जाँचें।"], "Mere addresses": ["My addresses", "मेरे पते"], "Abhi koi address save nahi hai.": ["No saved addresses yet.", "अभी कोई पता सेव नहीं है।"], "Default banao": ["Make default", "डिफ़ॉल्ट बनाएँ"], "Address save karo": ["Save address", "पता सेव करें"], "Address save ho gaya": ["Address saved", "पता सेव हो गया"], "Address hat gaya": ["Address removed", "पता हट गया"], "Default address set ho gaya": ["Default address set", "डिफ़ॉल्ट पता सेट हो गया"], "Save nahi hua. Internet check karo.": ["Could not save. Check your internet.", "सेव नहीं हुआ। इंटरनेट जाँचें।"], "Yeh address hataana hai?": ["Remove this address?", "यह पता हटाना है?"], "Address badlo": ["Edit address", "पता बदलें"], "Naya address": ["New address", "नया पता"], "Mere Orders": ["My Orders", "मेरे ऑर्डर"], "Abhi koi order nahi": ["No orders yet", "अभी कोई ऑर्डर नहीं"], "Abhi koi nahi": ["Nothing yet", "अभी कुछ नहीं"], "Placed": ["Placed", "ऑर्डर हुआ"], "Shipped": ["Shipped", "भेज दिया"], "Delivered": ["Delivered", "डिलीवर हुआ"], "Cancelled": ["Cancelled", "रद्द"], "Return requested": ["Return requested", "रिटर्न माँगा"], "Return approved": ["Return approved", "रिटर्न मंज़ूर"], "Return rejected": ["Return rejected", "रिटर्न अस्वीकृत"], "Returned": ["Returned", "रिटर्न हुआ"], "Verify ho raha hai": ["Being verified", "जाँच हो रही है"], "Paid ✓": ["Paid ✓", "भुगतान हुआ ✓"], "Delivery par dena hai": ["Pay on delivery", "डिलीवरी पर देना है"], "🚚 Courier / Tracking:": ["🚚 Courier / Tracking:", "🚚 कूरियर / ट्रैकिंग:"], "Order cancel karo": ["Cancel order", "ऑर्डर रद्द करें"], "Order cancel kyun kar rahe ho? (chhota karan likho)": ["Why are you cancelling? (write a short reason)", "ऑर्डर क्यों रद्द कर रहे हैं? (छोटा कारण लिखें)"], "Order cancel ho gaya": ["Order cancelled", "ऑर्डर रद्द हो गया"], "Cancel nahi hua. Shayad order ship ho chuka hai.": ["Could not cancel. The order may already be shipped.", "रद्द नहीं हुआ। शायद ऑर्डर भेजा जा चुका है।"], "Customer ne cancel kiya": ["Cancelled by customer", "ग्राहक ने रद्द किया"], "Seller ne cancel kiya": ["Cancelled by seller", "सेलर ने रद्द किया"], "Return ka time khatam ho gaya": ["Return period is over", "रिटर्न का समय खत्म हो गया"], "Return / Replace kyun chahiye? (zaroori, jaise size galat, kharab nikla)": ["Why do you want a return / replacement? (required, e.g. wrong size, defective)", "रिटर्न / रिप्लेसमेंट क्यों चाहिए? (ज़रूरी, जैसे साइज़ गलत, खराब निकला)"], "Karan likhna zaroori hai": ["A reason is required", "कारण लिखना ज़रूरी है"], "Return request bhej di": ["Return request sent", "रिटर्न रिक्वेस्ट भेज दी"], "Request nahi gayi. Dobara try karo.": ["Request failed. Please try again.", "रिक्वेस्ट नहीं गई। दोबारा कोशिश करें।"], "🔁 Dubara order karo": ["🔁 Order again", "🔁 दोबारा ऑर्डर करें"], "Mera Account": ["My Account", "मेरा अकाउंट"], "➕ Naya address jodo ": ["➕ Add new address", "➕ नया पता जोड़ें"], "📲 Miskart dosto ko bhejo": ["📲 Share Miskart with friends", "📲 Miskart दोस्तों को भेजें"], "💬 Madad chahiye? WhatsApp": ["💬 Need help? WhatsApp", "💬 मदद चाहिए? WhatsApp"], "Logout": ["Logout", "लॉगआउट"], "Miskart par shopping karo": ["Shop on Miskart", "Miskart पर शॉपिंग करें"], "Miskart Madad": ["Miskart Help", "Miskart मदद"], "Apna sawal likhiye...": ["Type your question...", "अपना सवाल लिखें..."], "Saare orders dekho": ["View all orders", "सभी ऑर्डर देखें"], "Mere orders": ["My orders", "मेरे ऑर्डर"], "Account kholo": ["Open account", "अकाउंट खोलें"], "💬 WhatsApp": ["💬 WhatsApp", "💬 WhatsApp"], "Seller Dashboard": ["Seller Dashboard", "सेलर डैशबोर्ड"], "Products": ["Products", "प्रोडक्ट"], "Sales": ["Sales", "बिक्री"], "Action baaki": ["Action pending", "काम बाकी"], "Product add": ["Add product", "प्रोडक्ट जोड़ें"], "Store khaali hai: 12 sample products daalo": ["Store is empty: add sample products", "स्टोर खाली है: सैंपल प्रोडक्ट डालें"], "Product ka naam": ["Product name", "प्रोडक्ट का नाम"], "Price ₹": ["Price ₹", "दाम ₹"], "MRP ₹": ["MRP ₹", "MRP ₹"], "Image link (https://...)": ["Image link (https://...)", "इमेज लिंक (https://...)"], "Description": ["Description", "विवरण"], "✨ Description apne aap likho": ["✨ Write description automatically", "✨ विवरण अपने आप लिखें"], "Product add karo": ["Add product", "प्रोडक्ट जोड़ें"], "Mere add kiye hue products": ["Products I added", "मेरे जोड़े हुए प्रोडक्ट"], "Naam aur price zaroori hai": ["Name and price are required", "नाम और दाम ज़रूरी हैं"], "Product add ho gaya": ["Product added", "प्रोडक्ट जुड़ गया"], "Add nahi hua. Aapka account seller hai?": ["Could not add. Is your account a seller?", "जुड़ा नहीं। क्या आपका अकाउंट सेलर है?"], "Delete karna hai?": ["Delete this?", "हटाना है?"], "Delete nahi hua": ["Could not delete", "हटाया नहीं जा सका"], "Pehle product ka naam likho": ["Enter the product name first", "पहले प्रोडक्ट का नाम लिखें"], "Purana description hata kar naya likhun?": ["Replace the old description with a new one?", "पुराना विवरण हटाकर नया लिखूँ?"], "Description likh diya, chaaho to badal lo": ["Description written, you can edit it", "विवरण लिख दिया, चाहें तो बदल लें"], "Sample products add ho gaye. Photos apni asli lagao.": ["Sample products added. Replace the photos with your real ones.", "सैंपल प्रोडक्ट जुड़ गए। फोटो अपनी असली लगाएँ।"], "Nahi hua. Aap seller ho?": ["Failed. Are you a seller?", "नहीं हुआ। क्या आप सेलर हैं?"], "Nahi hua": ["Failed", "नहीं हुआ"], "Nahi hua. Dobara try karo.": ["Failed. Please try again.", "नहीं हुआ। दोबारा कोशिश करें।"], "📋 Aaj ka summary": ["📋 Today's summary", "📋 आज का सारांश"], "✅ Sab kaam ho chuka hai, kuch baaki nahi.": ["✅ All done, nothing pending.", "✅ सब काम हो चुका है, कुछ बाकी नहीं।"], "📤 Saare naye orders supplier ko bhejo": ["📤 Send all new orders to supplier", "📤 सभी नए ऑर्डर सप्लायर को भेजें"], "📤 Order details bhejo (supplier ko)": ["📤 Send order details (to supplier)", "📤 ऑर्डर की जानकारी भेजें (सप्लायर को)"], "Payment mil gaya (Paid)": ["Payment received (Paid)", "पेमेंट मिल गया (Paid)"], "Paid mark ho gaya": ["Marked as paid", "पेड मार्क हो गया"], "Mark as Shipped": ["Mark as Shipped", "भेजा हुआ मार्क करें"], "Mark as Delivered": ["Mark as Delivered", "डिलीवर हुआ मार्क करें"], "Courier ka naam / tracking ID (optional, customer ko dikhega)": ["Courier name / tracking ID (optional, shown to customer)", "कूरियर का नाम / ट्रैकिंग ID (वैकल्पिक, ग्राहक को दिखेगा)"], "Cancel ka karan (customer ko dikhega)": ["Reason for cancelling (shown to customer)", "रद्द करने का कारण (ग्राहक को दिखेगा)"], "Return manzoor karo": ["Approve return", "रिटर्न मंज़ूर करें"], "Return mana karo": ["Reject return", "रिटर्न अस्वीकार करें"], "Return mana karne ka karan (customer ko dikhega)": ["Reason for rejecting the return (shown to customer)", "रिटर्न अस्वीकार करने का कारण (ग्राहक को दिखेगा)"], "Return poora hua, refund / replacement ho gaya ✓": ["Return complete, refund / replacement done ✓", "रिटर्न पूरा हुआ, रिफंड / रिप्लेसमेंट हो गया ✓"], "Refund / Replacement ho gaya": ["Refund / Replacement done", "रिफंड / रिप्लेसमेंट हो गया"], "Refund mark ho gaya": ["Refund marked", "रिफंड मार्क हो गया"], "Return manzoor kiya": ["Return approved", "रिटर्न मंज़ूर किया"], "Return mana kiya": ["Return rejected", "रिटर्न अस्वीकार किया"], "Return poora hua": ["Return completed", "रिटर्न पूरा हुआ"], "Status badal gaya": ["Status updated", "स्टेटस बदल गया"], "Status nahi badla": ["Status not updated", "स्टेटस नहीं बदला"], "Pehle": ["Send", "पहले"], "Yeh order cancel ho chuka hai.": ["This order has been cancelled.", "यह ऑर्डर रद्द हो चुका है।"], "Cart mein daalo": ["Add to cart", "कार्ट में डालें"], "Jitna margin daloge utna extra kamaoge. Customer ko": ["The more margin you add, the more you earn. The customer will see", "जितना मार्जिन डालेंगे उतनी ज़्यादा कमाई होगी। ग्राहक को"], "ka price dikhega.": ["as the price.", "का दाम दिखेगा।"], "Aapki kamai: ": ["Your earning: ", "आपकी कमाई: "]};
+const PAT = [
+  [/^\+91 (\d+) par 6 digit ka OTP bheja gaya hai\.$/, m => ['A 6-digit OTP has been sent to +91 ' + m[1] + '.', '+91 ' + m[1] + ' पर 6 अंकों का OTP भेजा गया है।']],
+  [/^Aaj (\d+) order, (.+)$/, m => ['Today: ' + m[1] + ' orders, ' + m[2], 'आज: ' + m[1] + ' ऑर्डर, ' + m[2]]],
+  [/^(\d+) din return$/, m => [m[1] + '-day return', m[1] + ' दिन में रिटर्न']],
+  [/^Return \/ Replace maango \((\d+) din bache\)$/, m => ['Request return / replace (' + m[1] + ' days left)', 'रिटर्न / रिप्लेस माँगें (' + m[1] + ' दिन बाकी)']],
+  [/^Return ka time \((\d+) din\) khatam ho gaya\.$/, m => ['The return period (' + m[1] + ' days) is over.', 'रिटर्न का समय (' + m[1] + ' दिन) खत्म हो गया।']],
+  [/^Order cancel hua\. Karan: (.*?)(\. Aapka UPI payment seller wapas bhejega\.|\. Refund ho gaya ✓)?$/, m => ['Order cancelled. Reason: ' + m[1] + (m[2] ? (m[2].includes('Refund') ? '. Refund done ✓' : '. The seller will refund your UPI payment.') : ''), 'ऑर्डर रद्द हुआ। कारण: ' + m[1] + (m[2] ? (m[2].includes('Refund') ? '। रिफंड हो गया ✓' : '। सेलर आपका UPI पेमेंट वापस भेजेगा।') : '')]],
+  [/^Return maanga gaya\. Karan: (.*?)(\. Seller jald sampark karega\.)?$/, m => ['Return requested. Reason: ' + m[1] + (m[2] ? '. The seller will contact you soon.' : ''), 'रिटर्न माँगा गया। कारण: ' + m[1] + (m[2] ? '। सेलर जल्द संपर्क करेगा।' : '')]],
+  [/^Return manzoor ho gaya\.( Seller aapse sampark karega\.)?$/, m => ['Return approved.' + (m[1] ? ' The seller will contact you.' : ''), 'रिटर्न मंज़ूर हो गया।' + (m[1] ? ' सेलर आपसे संपर्क करेगा।' : '')]],
+  [/^Return mana kiya gaya\.( Karan: (.*))?$/, m => ['Return rejected.' + (m[2] ? ' Reason: ' + m[2] : ''), 'रिटर्न अस्वीकार किया गया।' + (m[2] ? ' कारण: ' + m[2] : '')]],
+  [/^UPI refund de diya \((.+)\)$/, m => ['UPI refund given (' + m[1] + ')', 'UPI रिफंड दे दिया (' + m[1] + ')']],
+  [/^Payment: (.+?) ·$/, m => ['Payment: ' + m[1] + ' ·', 'पेमेंट: ' + m[1] + ' ·']],
+  [/^Orders \((\d+)\)$/, m => ['Orders (' + m[1] + ')', 'ऑर्डर (' + m[1] + ')']],
+  [/^✓ Pincode sahi hai: (.+)$/, m => ['✓ Pincode is valid: ' + m[1], '✓ पिनकोड सही है: ' + m[1]]],
+  [/^Miskart ek online shopping app hai/, () => ['Miskart is an online shopping app where you get everyday essentials at great prices, delivered to your home, with Free Delivery and Cash on Delivery.', 'Miskart एक ऑनलाइन शॉपिंग ऐप है जहाँ आपको रोज़ की ज़रूरत का सामान अच्छे दामों पर मिलता है, सीधे घर तक, फ्री डिलीवरी और कैश ऑन डिलीवरी के साथ।']],
+];
+function tr(s){
+  const k = String(s).trim();
+  if (!k) return s;
+  let r = DICT[k];
+  if (!r) for (const [re, f] of PAT) { const m = k.match(re); if (m) { r = f(m); break; } }
+  if (!r || !r[0] && !r[1]) return s;
+  const out = r[LANG === 'hi' ? 1 : 0];
+  return String(s).replace(k, () => out);
+}
+function trNode(n){
+  if (n.nodeType === 3) { const v = tr(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; return; }
+  if (n.nodeType !== 1 || n.tagName === 'SCRIPT' || n.tagName === 'STYLE') return;
+  ['placeholder', 'aria-label', 'title'].forEach(a => { if (n.hasAttribute(a)) { const v = tr(n.getAttribute(a)); if (v !== n.getAttribute(a)) n.setAttribute(a, v); } });
+  n.childNodes.forEach(trNode);
+}
+const trObs = new MutationObserver(ms => {
+  trObs.disconnect();
+  ms.forEach(m => { if (m.type === 'childList') m.addedNodes.forEach(trNode); else trNode(m.target); });
+  trObs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label'] });
+});
+trObs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label'] });
+const _confirm = window.confirm.bind(window), _prompt = window.prompt.bind(window);
+window.confirm = m => _confirm(tr(m));
+window.prompt = (m, d) => _prompt(tr(m), d);
+const langBtn = () => `<button class="lang" data-action="setlang" aria-label="Language">${LANG === 'hi' ? 'EN' : 'हिं'}</button>`;
+const isSeller = () => S.profile && S.profile.role === 'seller';
+const getP = id => S.products.find(p => p.id === id);
+const myAddrs = () => (S.profile && S.profile.addresses) || [];
+function curAddrSel(){
+  const list = myAddrs(); let sel = S.addrSel;
+  if (sel && (sel === 'new' || list.find(a => a.id === sel))) return sel;
+  if (!list.length) return 'new';
+  const d = list.find(a => a.id === S.profile.defaultAddress);
+  return (d || list[0]).id;
+}
+function cartItems(){
+  return S.cart.map(c => {
+    const p = getP(c.id); if (!p) return null;
+    const unit = p.price + (c.margin || 0);
+    return { ...c, p, unit, line: unit * c.qty };
+  }).filter(Boolean);
+}
+const cartCount = () => S.cart.reduce((s, c) => s + c.qty, 0);
+
+/* ---------- address helpers ---------- */
+function pinMsg(){
+  const s = S.pin || {};
+  if (s.status === 'ok') return ['✓ Pincode sahi hai: ' + s.city + ', ' + s.state, 'ok'];
+  if (s.status === 'bad') return ['Yeh pincode India Post mein nahi mila. Dobara check karo.', 'bad'];
+  if (s.status === 'unknown') return ['Pincode auto-check nahi ho paya. City aur state khud bharo.', ''];
+  if (s.status === 'loading') return ['⏳ Pincode check ho raha hai...', ''];
+  return ['', ''];
+}
+function setPinMsg(p, text, cls){ const el = $id(p + '_pinmsg'); if (el) { el.textContent = text; el.className = 'pinmsg ' + (cls || ''); } }
+async function lookupPin(p, pin){
+  S.pin = { pin, status: 'loading', areas: [] };
+  setPinMsg(p, ...pinMsg());
+  try {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 7000);
+    const r = await fetch('https://api.postalpincode.in/pincode/' + pin, { signal: ctl.signal });
+    clearTimeout(to);
+    const j = await r.json(); const d = j && j[0];
+    if (S.pin.pin !== pin) return;
+    if (d && d.Status === 'Success' && d.PostOffice && d.PostOffice.length) {
+      const po = d.PostOffice;
+      S.pin = { pin, status: 'ok', areas: po.map(x => x.Name), city: po[0].District, state: po[0].State };
+      if ($id(p + '_city')) $id(p + '_city').value = S.pin.city;
+      if ($id(p + '_state')) $id(p + '_state').value = S.pin.state;
+      const dl = $id(p + '_areas'); if (dl) dl.innerHTML = S.pin.areas.map(a => `<option value="${esc(a)}">`).join('');
+    } else if (d && /no records/i.test(String(d.Message || ''))) S.pin = { pin, status: 'bad' };
+    else S.pin = { pin, status: 'unknown' };
+  } catch (e) { if (S.pin.pin === pin) S.pin = { pin, status: 'unknown' }; }
+  setPinMsg(p, ...pinMsg());
+}
+function addrForm(p, a){
+  a = a || {};
+  const [m, c] = pinMsg();
+  return `<div class="af">
+    <div class="two2"><input id="${p}_name" placeholder="Poora naam" value="${esc(a.name || S.profile?.name || '')}"><input id="${p}_phone" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile (10 digit)" value="${esc(a.phone || S.profile?.phone || '')}"></div>
+    <input id="${p}_pin" inputmode="numeric" maxlength="6" placeholder="Pincode (6 digit)" value="${esc(a.pincode || '')}">
+    <div class="pinmsg ${c}" id="${p}_pinmsg">${esc(m)}</div>
+    <input id="${p}_house" placeholder="House / Flat / Building no." value="${esc(a.house || '')}">
+    <input id="${p}_area" list="${p}_areas" placeholder="Gali / Mohalla / Area / Colony" value="${esc(a.area || '')}">
+    <datalist id="${p}_areas">${(S.pin.areas || []).map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+    <input id="${p}_land" placeholder="Landmark (optional), jaise school ke paas" value="${esc(a.landmark || '')}">
+    <div class="two2"><input id="${p}_city" placeholder="City / District" value="${esc(a.city || '')}"><input id="${p}_state" list="states" placeholder="State" value="${esc(a.state || '')}"></div>
+    <select id="${p}_label">${['Home','Work','Other'].map(l => `<option value="${l}" ${a.label === l ? 'selected' : ''}>${l}</option>`).join('')}</select>
+  </div>`;
+}
+function readAddrForm(p){
+  const pin = val(p + '_pin');
+  const a = { id: 'a' + Date.now(), label: val(p + '_label') || 'Home', name: val(p + '_name'), phone: val(p + '_phone').replace(/\D/g, ''),
+    pincode: pin, house: val(p + '_house'), area: val(p + '_area'), landmark: val(p + '_land'), city: val(p + '_city'), state: val(p + '_state'),
+    pinOk: S.pin.status === 'ok' && S.pin.pin === pin };
+  if (a.name.length < 2) return { err: 'Poora naam likho' };
+  if (!validPhone(a.phone)) return { err: 'Sahi 10 digit mobile number likho (6, 7, 8 ya 9 se shuru)' };
+  if (!validPin(pin)) return { err: 'Sahi 6 digit pincode likho' };
+  if (S.pin.status === 'bad' && S.pin.pin === pin) return { err: 'Yeh pincode sahi nahi hai, dobara check karo' };
+  if (a.house.length < 2) return { err: 'House / Flat number likho' };
+  if (a.area.length < 3) return { err: 'Area / Mohalla likho' };
+  if (a.city.length < 2 || a.state.length < 2) return { err: 'City aur State bharo' };
+  return { a };
+}
+async function persistAddrs(list, def){
+  await updateDoc(doc(db, 'users', S.user.uid), { addresses: list, defaultAddress: def || (list[0] ? list[0].id : '') });
+}
+function addrCard(a, sel, extra){
+  return `<div class="ad ${sel ? 'on' : ''}" ${extra || ''}>
+    <div class="ah"><b>${esc(a.label)}</b> ${a.pinOk ? '<span class="vb">✓ Pincode verified</span>' : ''}</div>
+    <div>${esc(a.name)} | ${esc(a.phone)}</div><div class="sm">${esc(addrText(a))}</div></div>`;
+}
+
+/* ---------- views ---------- */
+function loginView(){
+  const su = S.authMode === 'signup', ph = S.lt === 'phone', step = S.otp.step;
+  const tabs = `<div class="tabs2"><button class="${ph ? 'on' : ''}" data-action="ltab" data-t="phone">📱 Mobile (OTP)</button><button class="${ph ? '' : 'on'}" data-action="ltab" data-t="email">✉️ Email</button></div>`;
+  const head = `<div class="langrow">${langBtn()}</div><img class="lg" src="icon-512.png" alt="Miskart"><p class="tag">Shop Smart. Live Better.</p>${tabs}`;
+  const err = S.err ? `<p class="err">${esc(S.err)}</p>` : '';
+  let form;
+  if (ph && step === 'code') {
+    form = `<p class="sm" style="margin:0 0 10px">+91 ${esc(S.otp.phone)} par 6 digit ka OTP bheja gaya hai.</p>
+      <input id="l_otp" type="tel" inputmode="numeric" maxlength="6" placeholder="OTP daalo" autocomplete="one-time-code">
+      ${err}
+      <button class="btn" data-action="verifyotp" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Ruko...' : 'Verify karo'}</button>
+      <p class="link" data-action="sendotp">OTP dobara bhejo</p>
+      <p class="link" data-action="otpback" style="margin-top:6px">Number badlo</p>`;
+  } else if (ph) {
+    form = `<input id="l_name" placeholder="Aapka naam (naye customer ke liye)" value="${esc(S.otp.name || '')}">
+      <input id="l_phone" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile number (10 digit)" autocomplete="tel-national" value="${esc(lastPhone())}">
+      <p class="sm" style="margin:-4px 0 10px">Aapke number par OTP aayega. Naya aur purana dono customer isi se login karte hain.</p>
+      ${err}
+      <button class="btn" data-action="sendotp" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Ruko...' : 'OTP bhejo'}</button>`;
+  } else {
+    form = `${su ? '<input id="l_name" placeholder="Aapka naam">' : ''}
+      <input id="l_email" type="email" placeholder="Email" autocapitalize="none" autocomplete="email">
+      <input id="l_pass" type="password" placeholder="Password (6+ characters)" autocomplete="${su ? 'new-password' : 'current-password'}">
+      ${err}
+      <button class="btn" data-action="auth" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Ruko...' : (su ? 'Account banao' : 'Login')}</button>
+      ${!su ? '<p class="link" style="margin-top:12px" data-action="forgot">Password bhool gaye?</p>' : ''}
+      <p class="link" data-action="switchmode">${su ? 'Pehle se account hai? Login' : 'Naya account banana hai? Sign up'}</p>`;
+  }
+  return `<div class="login">
+    ${head}
+    ${form}
+    <section class="about"><h1>Miskart: Shop Smart. Live Better.</h1>
+      <p>Miskart ek online shopping app hai jahan aapko achhe daam par roz ke zaroori saaman milte hain, seedha ghar tak, Free Delivery aur Cash on Delivery ke saath.</p>
+      <ul><li>Kurtis</li><li>Sarees</li><li>Men</li><li>Kids</li><li>Home</li><li>Beauty</li><li>Electronics</li></ul></section>
+  </div>`;
+}
+
+function card(p, i){
+  const off = p.mrp > p.price ? Math.round((p.mrp - p.price) / p.mrp * 100) : 0;
+  const w = S.wish.includes(p.id);
+  return `<div class="card" style="--d:${i || 0}" data-action="open" data-id="${esc(p.id)}">
+    <button class="heart ${w ? 'on' : ''}" data-action="wish" data-id="${esc(p.id)}" aria-label="Save">${w ? '❤️' : '🤍'}</button>
+    <img src="${esc(p.image)}" alt="" loading="lazy">
+    ${(Date.now() - (p.createdAt || 0)) < 7 * 864e5 ? '<span class="newb">NEW</span>' : ''}
+    <div class="bd"><div class="nm">${esc(p.name)}</div>
+    ${ratingOf(p.id).n ? `<div class="rt"><span>★ ${ratingOf(p.id).avg.toFixed(1)}</span> (${ratingOf(p.id).n})</div>` : ''}
+    <div><span class="price">${rupee(p.price)}</span>${p.mrp > p.price ? `<span class="mrp">${rupee(p.mrp)}</span>` : ''}</div>
+    ${off ? `<div class="off">${off}% off</div>` : ''}
+    <div class="sm">Free Delivery</div>
+    ${p.stock > 0 && p.stock <= 5 ? `<div class="sm" style="color:#C77700;font-weight:600">${T('Only ' + p.stock + ' left', 'सिर्फ ' + p.stock + ' बचे')}</div>` : ''}
+    ${p.stock <= 0 ? '<div class="sm" style="color:var(--r);font-weight:600">Out of stock</div>' : ''}</div></div>`;
+}
+function gridHtml(){
+  if (!S.productsLoaded) return Array(6).fill('<div class="skel"></div>').join('');
+  const q = S.q.trim().toLowerCase();
+  let list = S.products.filter(p =>
+    (S.cat === 'Sab' || (S.cat === 'Favourite' ? S.wish.includes(p.id) : p.category === S.cat)) &&
+    (!q || p.name.toLowerCase().includes(q) || String(p.category).toLowerCase().includes(q)));
+  if (S.pr) { const [lo, hi] = S.pr.split('-').map(Number); list = list.filter(p => p.price >= lo && p.price <= hi); }
+  if (S.sort === 'rating') list = list.slice().sort((a, b) => ratingOf(b.id).avg - ratingOf(a.id).avg || ratingOf(b.id).n - ratingOf(a.id).n);
+  else if (S.sort === 'low') list = list.slice().sort((a, b) => a.price - b.price);
+  else if (S.sort === 'high') list = list.slice().sort((a, b) => b.price - a.price);
+  if (!list.length) return `<div class="empty">${S.cat === 'Favourite' ? 'Abhi koi Favourite nahi hai. Kisi bhi product par 🤍 dabaiye.' : (S.products.length ? 'Koi product nahi mila' : 'Abhi store mein products nahi hain')}</div>`;
+  return list.map(card).join('');
+}
+function newArrivals(){
+  if (S.q || S.cat !== 'Sab') return '';
+  const list = S.products.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 6);
+  if (!list.length) return '';
+  return `<div class="nah">${T('✨ New Arrivals', '✨ नए प्रोडक्ट')}</div><div class="na" id="na">${list.map(p => `<div class="nas" data-action="open" data-id="${esc(p.id)}"><img src="${esc(p.image)}" alt=""><div class="nat"><span class="nb">NEW</span><div class="nn">${esc(p.name)}</div><div class="np">${rupee(p.price)} <s>${rupee(p.mrp)}</s></div><span class="nbtn">${T('Shop now', 'अभी खरीदें')} ›</span></div></div>`).join('')}</div><div class="nad" id="nad">${list.map((p, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div>`;
+}
+let naPause = 0;
+setInterval(() => {
+  const el = document.getElementById('na'); if (!el || Date.now() < naPause) return;
+  const n = el.children.length; if (n < 2) return;
+  const w = el.clientWidth; const cur = Math.round(el.scrollLeft / w);
+  el.scrollTo({ left: ((cur + 1) % n) * w, behavior: 'smooth' });
+}, 3500);
+document.addEventListener('scroll', e => {
+  const el = e.target;
+  if (el && el.id === 'na') { const i = Math.round(el.scrollLeft / el.clientWidth); document.querySelectorAll('#nad i').forEach((d, k) => d.classList.toggle('on', k === i)); }
+}, true);
+document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('#na')) naPause = Date.now() + 7000; }, { passive: true });
+function installBar(){
+  if (!deferredInstall || S.installDismissed) return '';
+  return `<div class="inst"><span>📲 ${T('Install the Miskart app on your phone', 'Miskart ऐप अपने फ़ोन में इंस्टॉल करें')}</span><button data-action="installapp">${T('Install', 'इंस्टॉल')}</button><button class="x" data-action="dismissinstall" aria-label="Close">✕</button></div>`;
+}
+function homeView(){
+  return `<div class="hdr"><div class="logo"><img src="icon-192.png" alt="">Miskart${langBtn()}<button class="hfav ${S.cat === 'Favourite' ? 'on' : ''}" data-action="favtop" aria-label="Favourite"><em>${S.wish.length ? '❤️' : '🤍'}</em><span>Favourite</span>${S.wish.length ? `<i class="badge">${S.wish.length}</i>` : ''}</button></div>
+    <div class="sb"><span class="si">🔍</span><input id="q" placeholder="${T('Search for kurtis, sarees, earbuds...', 'कुर्ती, साड़ी, ईयरबड खोजें...')}" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"><button class="sx" id="qx" data-action="qclear" aria-label="Clear" ${S.q ? '' : 'hidden'}>✕</button></div><div class="sug" id="sug" hidden></div></div>
+    ${newArrivals()}
+    <div class="hero"><h2>Shop Smart. Live Better.</h2><p>Best prices, seedha ghar tak.</p>
+      <div class="pills"><span>🚚 Free Delivery</span><span>💵 Cash on Delivery</span>${UPI_ID ? '<span>📲 UPI</span>' : ''}</div></div>
+    ${installBar()}
+    ${recentHtml()}
+    <div class="cats">${CATS.filter(c => c !== 'Favourite').map(c => `<button class="chip ${S.cat === c ? 'on' : ''}" data-action="cat" data-c="${c}">${c}</button>`).join('')}</div>
+    <div class="sortrow"><span class="sm">Sort:</span><select id="sortsel"><option value="new" ${S.sort === 'new' ? 'selected' : ''}>Naye pehle</option><option value="rating" ${S.sort === 'rating' ? 'selected' : ''}>${T('Top rated', 'सबसे अच्छी रेटिंग')}</option><option value="low" ${S.sort === 'low' ? 'selected' : ''}>Daam: kam se zyada</option><option value="high" ${S.sort === 'high' ? 'selected' : ''}>Daam: zyada se kam</option></select>
+      <select id="prsel">${[['', T('All prices', 'सभी दाम')], ['0-299', T('Under ₹299', '₹299 से कम')], ['300-599', '₹300 - ₹599'], ['600-999', '₹600 - ₹999'], ['1000-99999999', T('₹1000 & above', '₹1000 से ऊपर')]].map(([v, l]) => `<option value="${v}" ${S.pr === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div class="grid" id="grid">${gridHtml()}</div>`;
+}
+
+function productView(){
+  const p = getP(S.pid);
+  if (!p) return `<div class="hdr"><button class="back" data-action="back">← Wapas</button></div><div class="empty">Product nahi mila</div>`;
+  const out = p.stock <= 0, w = S.wish.includes(p.id);
+  return `<div class="hdr"><button class="back" data-action="back">← Wapas</button></div>
+    <img class="pimg" src="${esc(p.image)}" alt="">
+    <div class="box"><div style="display:flex;gap:10px;justify-content:space-between"><div style="font-size:17px;font-weight:600">${esc(p.name)}</div><button class="heart2" data-action="wish" data-id="${esc(p.id)}">${w ? '❤️' : '🤍'}</button></div>
+      <div style="margin-top:6px"><span class="price" style="font-size:24px">${rupee(p.price + (isSeller() ? 0 : (S.prefM || 0)))}</span><span class="mrp">${rupee(p.mrp)}</span></div>
+      ${ratingOf(p.id).n ? `<div class="rt" style="margin-top:4px"><span>★ ${ratingOf(p.id).avg.toFixed(1)}</span> (${T(ratingOf(p.id).n + ' reviews', ratingOf(p.id).n + ' रिव्यू')})</div>` : ''}
+      <div class="sm" style="margin-top:6px">Category: ${esc(p.category)} | Stock: ${esc(p.stock)}</div>
+      ${p.stock > 0 && p.stock <= 5 ? `<div style="color:#C77700;font-weight:700;margin-top:6px">${T('⚡ Hurry! Only ' + p.stock + ' left', '⚡ जल्दी करें! सिर्फ ' + p.stock + ' बचे')}</div>` : ''}</div>
+    <div class="box"><h3>Details</h3><div>${esc(p.description)}</div></div>
+    ${reviewsHtml(p)}
+    ${isSeller() ? `<div class="box"><h3>Reselling: apna margin lagao</h3>
+      <p class="hint">Jitna margin daloge utna extra kamaoge. Customer ko <b id="sell">${rupee(p.price + (S.prefM || 0))}</b> ka price dikhega.</p>
+      <input id="margin" type="number" inputmode="numeric" min="0" placeholder="Margin ₹ (jaise 50)" value="${S.prefM || ''}">
+      <div class="earn">Aapki kamai per piece: <span id="earn">${rupee(S.prefM || 0)}</span></div>
+      <button class="btn green" data-action="share">WhatsApp / Share karo</button></div>` : `<div class="box"><button class="btn green" data-action="share">WhatsApp / Share karo</button></div>`}
+    <div class="box"><button class="btn" data-action="addcart" ${out ? 'disabled' : ''}>${out ? 'Out of stock' : 'Cart mein daalo'}</button>
+      <div class="trust"><span>🚚<br>Free Delivery</span><span>💵<br>Cash on Delivery</span>${UPI_ID ? '<span>📲<br>UPI Payment</span>' : ''}<span>↩️<br>${RETURN_DAYS} din return</span></div></div>
+    ${similarHtml(p)}`;
+}
+function similarHtml(p){
+  const list = S.products.filter(x => x.category === p.category && x.id !== p.id).slice(0, 4);
+  if (!list.length) return '';
+  return `<div class="box"><h3>${T('You may also like', 'आपको ये भी पसंद आ सकते हैं')}</h3></div><div class="grid">${list.map(card).join('')}</div>`;
+}
+function recentHtml(){
+  const list = S.recent.map(getP).filter(Boolean).slice(0, 8);
+  if (!list.length || S.q || S.cat !== 'Sab') return '';
+  return `<div class="rvh">${T('Recently viewed', 'हाल ही में देखे')}</div><div class="rv">${list.map(p => `<div class="rvc" data-action="open" data-id="${esc(p.id)}"><img src="${esc(p.image)}" alt=""><div>${esc(p.name)}</div><b>${rupee(p.price)}</b></div>`).join('')}</div>`;
+}
+
+function cartView(){
+  const items = cartItems();
+  const total = items.reduce((s, c) => s + c.line, 0);
+  const margin = items.reduce((s, c) => s + (c.margin || 0) * c.qty, 0);
+  const saved = items.reduce((s, c) => s + Math.max(0, (c.p.mrp || 0) - c.p.price) * c.qty, 0);
+  return `<div class="title">Mera Cart</div>
+  ${items.length ? items.map(c => `<div class="item"><img src="${esc(c.p.image)}" alt="">
+    <div class="in"><div>${esc(c.p.name)}</div><div class="price">${rupee(c.unit)}</div>
+    ${c.margin > 0 && isSeller() ? `<div class="off">Margin: ${rupee(c.margin)} / piece</div>` : ''}
+    <div class="qty"><button class="qb" data-action="qty" data-id="${esc(c.id)}" data-d="-1">-</button><b>${c.qty}</b>
+    <button class="qb" data-action="qty" data-id="${esc(c.id)}" data-d="1">+</button>
+    <button class="lnk" data-action="remove" data-id="${esc(c.id)}">Hatao</button></div></div></div>`).join('')
+    + `<div class="sum"><div class="row"><span>Total</span><b>${rupee(total)}</b></div>
+       ${saved > 0 ? `<div class="row" style="color:var(--g)"><span>${T('🎉 You save on MRP', '🎉 MRP पर आपकी बचत')}</span><b>${rupee(saved)}</b></div>` : ''}
+       ${margin > 0 && isSeller() ? `<div class="row" style="color:var(--g)"><span>Aapki kamai</span><b>${rupee(margin)}</b></div>` : ''}
+       <button class="btn" data-action="checkout">Checkout karo</button></div>`
+    : '<div class="empty">Cart khaali hai</div>'}`;
+}
+
+function checkoutView(){
+  const items = cartItems();
+  const total = items.reduce((s, c) => s + c.line, 0);
+  const list = myAddrs(), sel = curAddrSel();
+  const chosen = list.find(a => a.id === sel);
+  return `<div class="hdr"><button class="back" data-action="nav" data-view="cart">← Cart</button></div>
+  <div class="pad"><h3>Delivery address</h3>
+    ${list.map(a => addrCard(a, a.id === sel, `data-action="seladdr" data-id="${esc(a.id)}"`)).join('')}
+    ${list.length ? `<div class="ad new ${sel === 'new' ? 'on' : ''}" data-action="seladdr" data-id="new">➕ Naya address jodo</div>` : ''}
+    ${sel === 'new' ? addrForm('c') + `<label class="chk"><input type="checkbox" id="c_save" checked> Is address ko save karo (agli baar aasani)</label>` : ''}
+    ${chosen ? `<div class="addrbox"><b>📍 Delivery yahan hogi:</b><div>${esc(chosen.name)} | ${esc(chosen.phone)}</div><div>${esc(addrText(chosen))}</div></div>` : ''}
+    <label class="chk big"><input type="checkbox" id="c_confirm"> Maine address aur mobile number dobara check kar liya, sab sahi hai</label>
+    <h3>Order summary</h3>
+    <div class="box" style="margin:0 0 10px">${items.map(c => `<div class="row"><span>${esc(c.p.name)} x ${c.qty}</span><span>${rupee(c.line)}</span></div>`).join('')}
+      <div class="row" style="border-top:1px solid var(--b);padding-top:8px;margin-top:6px"><b>Total (Free delivery)</b><b>${rupee(total)}</b></div></div>
+    <h3>Payment ka tareeka</h3>
+    <div class="pm ${S.pay === 'cod' || !UPI_ID ? 'on' : ''}" data-action="pay" data-m="cod"><span class="ic">💵</span><span class="tx"><b>Cash on Delivery</b><small>Saaman milne par paisa do</small></span><span class="rd"></span></div>
+    <div class="pm ${UPI_ID ? (S.pay === 'upi' ? 'on' : '') : 'off'}" ${UPI_ID ? 'data-action="pay" data-m="upi"' : ''}><span class="ic">📲</span><span class="tx"><b>UPI (GPay, PhonePe, Paytm)</b><small>${UPI_ID ? 'Abhi pay karo, transaction ID daalo' : 'Jald aa raha hai'}</small></span><span class="rd"></span></div>
+    <div class="pm off"><span class="ic">💳</span><span class="tx"><b>Card / Netbanking</b><small>Jald aa raha hai</small></span><span class="rd"></span></div>
+    ${UPI_ID && S.pay === 'upi' ? `<div class="upi">
+      <div class="sm" style="margin-bottom:8px">${T('Pay <b>' + rupee(total) + '</b> with the button below, then enter the transaction ID.', 'नीचे दिए बटन से <b>' + rupee(total) + '</b> का पेमेंट करें, फिर ट्रांज़ैक्शन ID डालें।')}</div>
+      <a class="btn" href="${esc('upi://pay?pa=' + encodeURIComponent(UPI_ID) + '&pn=Miskart&am=' + total + '&cu=INR&tn=Miskart%20order')}">UPI app kholo</a>
+      <input id="c_utr" inputmode="numeric" maxlength="12" placeholder="UPI transaction ID (12 digit)" style="margin-bottom:0">
+      <div class="sm" style="margin-top:6px">Seller paisa check karke order confirm karega.</div></div>` : ''}
+    <button class="btn" data-action="place" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Ho raha hai...' : 'Order place karo'}</button></div>`;
+}
+
+function timeline(o){
+  const idx = STATUS.indexOf(o.status); if (idx < 0) return '';
+  return `<div class="tl">${STATUS.map((s, i) => `<div class="tp ${i <= idx ? 'on' : ''}"><i></i><span>${s}</span></div>`).join('')}</div>`;
+}
+function returnLeft(o){
+  const base = o.deliveredAt || o.createdAt || 0;
+  return Math.ceil((base + RETURN_DAYS * 864e5 - Date.now()) / 864e5);
+}
+function orderCard(o, admin){
+  const st = o.status;
+  const btns = [];
+  if (!admin) {
+    if (st === 'Placed') btns.push(`<button class="btn ghost" data-action="cancel" data-id="${esc(o.docId)}">Order cancel karo</button>`);
+    if (st === 'Delivered') {
+      const left = returnLeft(o);
+      btns.push(left > 0 ? `<button class="btn ghost" data-action="retreq" data-id="${esc(o.docId)}">Return / Replace maango (${left} din bache)</button>` : '<div class="sm">Return ka time (' + RETURN_DAYS + ' din) khatam ho gaya.</div>');
+    }
+    if (st === 'Delivered' || st === 'Cancelled' || st === 'Returned') btns.push(`<button class="btn ghost" data-action="reorder" data-id="${esc(o.docId)}">🔁 Dubara order karo</button>`);
+    if (SUPPORT_WA) btns.push(`<a class="btn ghost" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/${SUPPORT_WA}?text=${encodeURIComponent('Order ' + o.orderNo + ' ke baare mein madad chahiye')}">💬 Madad chahiye? WhatsApp</a>`);
+  } else {
+    if (o.payStatus === 'Verify pending' && st !== 'Cancelled') btns.push(`<button class="btn ghost" data-action="markpaid" data-id="${esc(o.docId)}">Payment mil gaya (Paid)</button>`);
+    if (st === 'Placed') btns.push(`<button class="btn" data-action="advance" data-id="${esc(o.docId)}">Mark as Shipped</button>`);
+    if (st === 'Shipped') btns.push(`<button class="btn" data-action="advance" data-id="${esc(o.docId)}">Mark as Delivered</button>`);
+    if (st === 'Placed' || st === 'Shipped') btns.push(`<button class="btn ghost red" data-action="scancel" data-id="${esc(o.docId)}">Order cancel karo</button>`);
+    if (st === 'Return requested') btns.push(`<button class="btn" data-action="retok" data-id="${esc(o.docId)}">Return manzoor karo</button><button class="btn ghost red" data-action="retno" data-id="${esc(o.docId)}">Return mana karo</button>`);
+    if (st === 'Return approved') btns.push(`<button class="btn" data-action="retdone" data-id="${esc(o.docId)}">Refund / Replacement ho gaya</button>`);
+    if (o.refund === 'pending') btns.push(`<button class="btn ghost" data-action="refunded" data-id="${esc(o.docId)}">UPI refund de diya (${rupee(o.total)})</button>`);
+    btns.push(`<button class="btn ghost" data-action="sharesup" data-id="${esc(o.docId)}">📤 Order details bhejo (supplier ko)</button>`);
+  }
+  return `<div class="ord"><div class="row"><b>${esc(o.orderNo)}</b><span class="st ${stCls(st)}">${esc(st)}</span></div>
+    <div class="sm" style="margin-bottom:6px">${new Date(o.createdAt).toLocaleDateString('en-IN')}</div>
+    ${timeline(o)}
+    ${o.tracking ? `<div class="sm" style="margin-bottom:6px">🚚 Courier / Tracking: <b>${esc(o.tracking)}</b></div>` : ''}
+    ${admin ? `<div>${esc(o.name)} | <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>` : ''}
+    <div class="sm">${admin ? '' : '📍 '}${esc(o.address)}</div>
+    ${(o.items || []).map(i => `<div style="font-size:13px;margin-top:2px">${esc(i.name)} x ${esc(i.qty)}</div>`).join('')}
+    <div style="font-weight:700;margin-top:6px">Total: ${rupee(o.total)}</div>
+    ${o.payMethod ? `<div class="sm" style="margin-top:4px">Payment: ${esc(o.payMethod)} · <b>${esc(payTxt(o.payStatus))}</b>${admin && o.payUtr ? ' · UTR ' + esc(o.payUtr) : ''}</div>` : ''}
+    ${st === 'Cancelled' ? `<div class="note x">Order cancel hua. Karan: ${esc(o.cancelReason || '-')}${o.refund === 'pending' ? (admin ? '' : '. Aapka UPI payment seller wapas bhejega.') : o.refund === 'done' ? '. Refund ho gaya ✓' : ''}</div>` : ''}
+    ${st === 'Return requested' ? `<div class="note w">Return maanga gaya. Karan: ${esc(o.returnReason || '-')}${admin ? '' : '. Seller jald sampark karega.'}</div>` : ''}
+    ${st === 'Return approved' ? `<div class="note w">Return manzoor ho gaya.${admin ? '' : ' Seller aapse sampark karega.'}</div>` : ''}
+    ${st === 'Return rejected' ? `<div class="note x">Return mana kiya gaya.${o.returnRejectReason ? ' Karan: ' + esc(o.returnRejectReason) : ''}</div>` : ''}
+    ${st === 'Returned' ? '<div class="note">Return poora hua, refund / replacement ho gaya ✓</div>' : ''}
+    ${!admin && isSeller() && o.margin > 0 ? `<div class="off">Aapki kamai: ${rupee(o.margin)}</div>` : ''}
+    ${btns.join('')}</div>`;
+}
+function ordersView(){
+  const mine = S.orders.filter(o => o.uid === S.user.uid);
+  return `<div class="title"><div>Mere Orders<small>${esc(S.profile?.name || '')}${isSeller() ? ' (Seller)' : ''}</small></div></div>
+    ${mine.length ? mine.map(o => orderCard(o, false)).join('') : '<div class="empty">Abhi koi order nahi</div>'}`;
+}
+
+function accountView(){
+  const list = myAddrs(), f = S.acctForm;
+  const editing = f && f !== 'new' ? list.find(a => a.id === f) : null;
+  return `<div class="title">Mera Account</div>
+  <div class="box"><div style="font-size:17px;font-weight:700">${esc(S.profile?.name || '')}${isSeller() ? ' <span class="vb">Seller</span>' : ''}</div>
+    ${S.profile?.phone ? `<div class="sm">📱 +91 ${esc(S.profile.phone)}</div>` : ''}
+    ${S.profile?.email ? `<div class="sm">✉️ ${esc(S.profile.email)}</div>` : ''}</div>
+  <div class="box"><h3>Mere addresses</h3>
+    ${list.length ? list.map(a => `<div class="ad ${a.id === S.profile.defaultAddress ? 'on' : ''}">${addrCard(a, false).replace(/^<div class="ad ">|<\/div>$/g, '')}
+        <div class="arow">${a.id === S.profile.defaultAddress ? '<span class="vb">Default</span>' : `<button class="lnk2" data-action="defaddr" data-id="${esc(a.id)}">Default banao</button>`}
+        <button class="lnk2" data-action="editaddr" data-id="${esc(a.id)}">Badlo</button><button class="lnk2 red" data-action="deladdr" data-id="${esc(a.id)}">Hatao</button></div></div>`).join('')
+      : '<div class="sm" style="margin-bottom:8px">Abhi koi address save nahi hai.</div>'}
+    ${f ? `<h3 style="margin-top:10px">${editing ? 'Address badlo' : 'Naya address'}</h3>${addrForm('a', editing)}
+      <button class="btn" data-action="saveaddr" ${S.busy ? 'disabled' : ''}>Address save karo</button><button class="btn ghost" data-action="canceladdr">Cancel</button>`
+      : '<button class="btn ghost" data-action="newaddr">➕ Naya address jodo</button>'}</div>
+  <div class="box"><button class="btn ghost" data-action="shareapp">📲 Miskart dosto ko bhejo</button>
+    ${SUPPORT_WA ? `<a class="btn ghost" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="https://wa.me/${SUPPORT_WA}">💬 Madad chahiye? WhatsApp</a>` : ''}
+    <button class="btn ghost red" data-action="logout" style="margin-top:8px">Logout</button></div>`;
+}
+
+/* ---------- Miskart Assistant (free, rule-based) ---------- */
+const QUICK = () => LANG === 'hi' ? ['मेरा ऑर्डर कहाँ है?', 'ऑर्डर कैसे रद्द करें?', 'रिटर्न / रिप्लेस कैसे होगा?', 'डिलीवरी कितने दिन में होगी?', 'पेमेंट कैसे करें?', 'पता बदलना है'] : ['Where is my order?', 'How do I cancel an order?', 'How do returns / replacements work?', 'How many days for delivery?', 'How do I pay?', 'I want to change my address'];
+function myOrders(){ return S.orders.filter(o => o.uid === S.user.uid).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); }
+function notifySeller(subject, message){
+  if (!EMAILJS.service || !EMAILJS.template || !EMAILJS.key) return;
+  try {
+    fetch('https://api.emailjs.com/api/v1.0/email/send', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ service_id: EMAILJS.service, template_id: EMAILJS.template, user_id: EMAILJS.key, template_params: { subject, message } }) }).catch(() => {});
+  } catch (e) {}
+}
+function orderMsg(o){
+  return `Order: ${o.orderNo}\n` + (o.items || []).map(i => `- ${i.name} x ${i.qty}`).join('\n') +
+    `\n\nCustomer: ${o.name}\nPhone: ${o.phone}\nAddress: ${o.address}\n` +
+    (o.payMethod === 'UPI' ? `Payment: UPI (UTR ${o.payUtr || '-'}), verify and mark Paid` : `Payment: COD, collect ${rupee(o.total)}`) + `\nTotal: ${rupee(o.total)}`;
+}
+function botReply(q){
+  const t = ' ' + q.toLowerCase().replace(/[^a-z0-9\u0900-\u097f ]/g, ' ') + ' ';
+  const has = (...w) => w.some(x => t.includes(x));
+  const go2 = (en, hi, view) => ({ label: T(en, hi), view });
+  if (has('hello', ' hi ', 'hey', 'namaste', 'नमस्ते')) return { t: T('Hello! 👋 I am Miskart Help. You can ask me about orders, delivery, returns or payment.', 'नमस्ते! 👋 मैं Miskart मदद हूँ। आप ऑर्डर, डिलीवरी, रिटर्न या पेमेंट के बारे में पूछ सकते हैं।') };
+  if (has('cancel', 'रद्द', 'कैंसिल')) return { t: T('An order can be cancelled while its status is "Placed" (not shipped yet). Open the Orders tab, tap "Cancel order" on that order and write a reason. After shipping it cannot be cancelled, but after delivery you can request a return within ' + RETURN_DAYS + ' days.', 'ऑर्डर तब रद्द हो सकता है जब उसका स्टेटस "ऑर्डर हुआ" हो (अभी भेजा नहीं गया)। ऑर्डर टैब में उस ऑर्डर पर "ऑर्डर रद्द करें" दबाएँ और कारण लिखें। भेजे जाने के बाद रद्द नहीं होता, पर डिलीवरी के बाद आप ' + RETURN_DAYS + ' दिन में रिटर्न माँग सकते हैं।'), b: [go2('My orders', 'मेरे ऑर्डर', 'orders')] };
+  if (has('return', 'replace', 'refund', 'exchange', 'wapas', 'kharab', 'damage', 'defect', 'रिटर्न', 'रिप्लेस', 'रिफंड', 'वापस', 'खराब')) return { t: T('Within ' + RETURN_DAYS + ' days of delivery, open the Orders tab, tap "Request return / replace" and write the reason (e.g. wrong size, defective). The seller will approve and contact you. Refunds for UPI-paid orders come back to your UPI.', 'डिलीवरी के ' + RETURN_DAYS + ' दिन के अंदर ऑर्डर टैब में "रिटर्न / रिप्लेस माँगें" दबाएँ और कारण लिखें (जैसे साइज़ गलत, खराब निकला)। सेलर मंज़ूर करके आपसे संपर्क करेगा। UPI से पेमेंट किए ऑर्डर का रिफंड UPI पर आता है।'), b: [go2('My orders', 'मेरे ऑर्डर', 'orders')] };
+  if (has('order', 'track', 'status', 'parcel', 'kahan', 'where', 'ऑर्डर', 'कहाँ', 'कहां')) {
+    const o = myOrders()[0];
+    if (!o) return { t: T('You have no orders yet. Go to Home and add a product you like to your cart.', 'आपका अभी कोई ऑर्डर नहीं है। होम पर जाकर पसंद का प्रोडक्ट कार्ट में डालें।'), b: [go2('Start shopping', 'शॉपिंग करें', 'home')] };
+    const st = o.status || 'Placed';
+    const en = { Placed: 'Order received, it will be shipped soon.', Shipped: 'Order has been shipped and is on the way.', Delivered: 'Order has been delivered.', Cancelled: 'This order was cancelled.' }[st] || '';
+    const hi = { Placed: 'ऑर्डर मिल गया है, जल्द भेजा जाएगा।', Shipped: 'ऑर्डर भेज दिया गया है, रास्ते में है।', Delivered: 'ऑर्डर डिलीवर हो चुका है।', Cancelled: 'यह ऑर्डर रद्द हो चुका है।' }[st] || '';
+    const stl = tr(st);
+    return { t: T('Your latest order ' + o.orderNo + ': status "' + stl + '". ' + en + (o.tracking ? ' Courier / Tracking: ' + o.tracking + '.' : '') + ' Total ' + rupee(o.total) + '.', 'आपका ताज़ा ऑर्डर ' + o.orderNo + ': स्टेटस "' + stl + '"। ' + hi + (o.tracking ? ' कूरियर / ट्रैकिंग: ' + o.tracking + '।' : '') + ' कुल ' + rupee(o.total) + '।'), b: [go2('View all orders', 'सभी ऑर्डर देखें', 'orders')] };
+  }
+  if (has('deliver', 'shipping', 'kitne din', 'how many days', 'kab tak', 'charge', 'डिलीवरी', 'कितने दिन')) return { t: T('Delivery is free. It usually takes 5 to 8 days after shipping (depends on your area). You will see tracking in Orders once it ships.', 'डिलीवरी फ्री है। भेजे जाने के बाद आम तौर पर 5 से 8 दिन लगते हैं (इलाके के अनुसार)। भेजे जाने पर आपको ऑर्डर में ट्रैकिंग दिखेगी।') };
+  if (has('payment', 'pay', 'upi', 'cod', 'cash', 'utr', 'gpay', 'phonepe', 'paytm', 'पेमेंट', 'भुगतान', 'पैसे')) return { t: T('There are two ways: (1) Cash on Delivery: pay when you receive the order. (2) UPI: pay and enter the 12-digit UTR / transaction ID, the seller verifies it and marks it Paid.', 'दो तरीके हैं: (1) कैश ऑन डिलीवरी: सामान मिलने पर पैसे दें। (2) UPI: पेमेंट करके 12 अंकों की UTR / ट्रांज़ैक्शन ID डालें, सेलर जाँचकर Paid करेगा।') };
+  if (has('address', 'pincode', 'pin code', 'pata', 'badal', 'change', 'पता', 'पिनकोड')) return { t: T('You can add, edit or delete addresses in the Account tab, and also choose one while placing an order. To change the address of an order already placed, please talk to the seller.', 'आप अकाउंट टैब में पता जोड़, बदल या हटा सकते हैं, और ऑर्डर करते समय भी चुन सकते हैं। ऑर्डर हो चुकने के बाद उसका पता बदलना हो तो सेलर से बात करें।'), b: [go2('Open account', 'अकाउंट खोलें', 'account')] };
+  if (has('login', 'otp', 'password', 'email', 'लॉगिन', 'पासवर्ड')) return { t: T('You can log in with a mobile OTP. Email login uses a password; if you forget it, tap "Forgot password". If the OTP does not arrive, please resend it after a while.', 'मोबाइल OTP से लॉगिन होता है। ईमेल लॉगिन में पासवर्ड लगता है, भूल जाएँ तो "पासवर्ड भूल गए" दबाएँ। OTP न आए तो थोड़ी देर बाद दोबारा भेजें।') };
+  if (has('size', 'quality', 'colour', 'color', 'fabric', 'kapda', 'material', 'साइज़', 'कपड़ा', 'क्वालिटी')) return { t: T('Size, fabric and care details are in the product description. If you are between two sizes, choose the bigger one. Colour may vary slightly from the photo.', 'साइज़, कपड़े और देखभाल की जानकारी प्रोडक्ट के विवरण में लिखी होती है। दो साइज़ के बीच हों तो बड़ा साइज़ लें। रंग फोटो से थोड़ा अलग हो सकता है।') };
+  if (has('support', 'contact', 'help', 'complaint', 'shikayat', 'seller', 'call', 'मदद', 'शिकायत', 'संपर्क')) return { t: SUPPORT_WA ? T('You can talk to our team on WhatsApp.', 'आप हमारी टीम से WhatsApp पर बात कर सकते हैं।') : T('You can ask here, or open the order in Orders and write your problem.', 'आप यहीं पूछ सकते हैं, या ऑर्डर में उस ऑर्डर पर जाकर अपनी समस्या लिख सकते हैं।'), wa: !!SUPPORT_WA };
+  return { t: T('Sorry, I did not fully understand that. Please pick a question below, or ask about orders, cancel, return, delivery, payment or address.', 'माफ़ कीजिए, मैं यह पूरी तरह समझ नहीं पाया। कृपया नीचे से कोई सवाल चुनें, या ऑर्डर, रद्द, रिटर्न, डिलीवरी, पेमेंट या पता के बारे में पूछें।'), fallback: true };
+}
+
+function helpView(){
+  const msgs = S.chat.length ? S.chat : [{ me: false, t: T('Hello! 👋 I am Miskart Help. Pick a question below or type your own.', 'नमस्ते! 👋 मैं Miskart मदद हूँ। नीचे से सवाल चुनें या खुद लिखें।') }];
+  return `<div class="hdr"><button class="back" data-action="nav" data-view="home">← Wapas</button><div class="logo" style="margin:8px 0 0"><img src="icon-192.png" alt="">Miskart Help${langBtn()}</div></div>
+  <div class="chat">
+    ${msgs.map(m => `<div class="bub ${m.me ? 'me' : ''}">${esc(m.t)}${(m.b || []).map(b => `<button class="chip" data-action="nav" data-view="${b.view}">${esc(b.label)}</button>`).join('')}${m.wa ? `<a class="chip" href="https://wa.me/${SUPPORT_WA}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}</div>`).join('')}
+    <div class="qchips">${QUICK().map(q => `<button class="chip" data-action="ask" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+  </div>
+  <div class="chatin"><input id="h_in" placeholder="Apna sawal likhiye..." autocomplete="off"><button class="send" data-action="ask">➤</button></div>`;
+}
+function autoDesc(name, cat){
+  const n = (name || '').trim(), l = n.toLowerCase();
+  const fab = [['cotton', 'Fabric: soft and comfortable cotton.', 'कपड़ा: नरम और आरामदायक कॉटन।'], ['silk', 'Fabric: smooth silk-like finish with a rich look.', 'कपड़ा: सिल्क जैसा चिकना, शानदार लुक।'], ['georgette', 'Fabric: light georgette with a nice flow.', 'कपड़ा: हल्का जॉर्जेट, बढ़िया फ्लो।'], ['rayon', 'Fabric: smooth, lightweight rayon.', 'कपड़ा: चिकना और हल्का रेयॉन।'], ['denim', 'Fabric: strong denim.', 'कपड़ा: मज़बूत डेनिम।'], ['leather', 'Material: leather-like finish.', 'मटीरियल: लेदर जैसा फिनिश।'], ['steel', 'Material: stainless steel, rust resistant.', 'मटीरियल: स्टेनलेस स्टील, जंग से बचाव।']].find(([k]) => l.includes(k));
+  const by = {
+    Kurtis: [['Sizes: M, L, XL, XXL. For daily wear and functions.', 'Care: wash in cold water, dry in shade.'], ['साइज़: M, L, XL, XXL। रोज़ के पहनने और फंक्शन दोनों के लिए।', 'देखभाल: ठंडे पानी में धोएँ, छाँव में सुखाएँ।']],
+    Sarees: [['Length: 5.5 m saree + blouse piece. For weddings, parties and festivals.', 'Care: dry clean or gentle hand wash.'], ['लंबाई: 5.5 मीटर साड़ी + ब्लाउज़ पीस। शादी, पार्टी और त्योहार के लिए।', 'देखभाल: ड्राई क्लीन या हल्के हाथ से धोएँ।']],
+    Men: [['Sizes: M, L, XL, XXL (check the size chart before ordering).', 'Care: machine wash, press on medium heat.'], ['साइज़: M, L, XL, XXL (ऑर्डर से पहले साइज़ चार्ट देखें)।', 'देखभाल: मशीन वॉश, मध्यम गर्मी पर प्रेस करें।']],
+    Kids: [['Choose the size as per the child\'s age. Skin friendly.', 'Care: gentle hand wash or machine wash.'], ['बच्चे की उम्र के हिसाब से साइज़ चुनें। त्वचा के लिए सुरक्षित।', 'देखभाल: हल्के हाथ या मशीन में धोएँ।']],
+    Home: [['For everyday home use. Good quality material and sturdy finish.', 'Care: wipe with a clean dry cloth or mild detergent.'], ['घर के रोज़ के इस्तेमाल के लिए। बढ़िया क्वालिटी और मज़बूत फिनिश।', 'देखभाल: साफ़ सूखे कपड़े या हल्के डिटर्जेंट से साफ़ करें।']],
+    Beauty: [['Do a patch test before use. For external use only.', 'Keep away from eyes. Store in a cool, dry place.'], ['इस्तेमाल से पहले पैच टेस्ट ज़रूर करें। सिर्फ बाहरी उपयोग के लिए।', 'आँखों से दूर रखें। ठंडी, सूखी जगह पर रखें।']],
+    Electronics: [['In the box: product + charging cable. Comes with seller warranty.', 'Keep away from water and moisture. Use the original charger only.'], ['बॉक्स में: प्रोडक्ट + चार्जिंग केबल। सेलर वारंटी के साथ।', 'पानी और नमी से बचाएँ। सिर्फ ओरिजिनल चार्जर इस्तेमाल करें।']]
+  }[cat] || [['Good quality for everyday use.', ''], ['रोज़ के इस्तेमाल के लिए बढ़िया क्वालिटी।', '']];
+  const i = LANG === 'hi' ? 1 : 0;
+  return [(n || T('This product', 'यह प्रोडक्ट')) + (i ? ': Miskart की पसंद।' : ': a Miskart pick.'), fab ? fab[i + 1] : '', by[i][0], by[i][1], i ? 'रंग फोटो से थोड़ा अलग हो सकता है। फ्री डिलीवरी और कैश ऑन डिलीवरी उपलब्ध।' : 'Colour may vary slightly from the photo. Free Delivery and Cash on Delivery available.'].filter(Boolean).join(' ');
+}
+
+function sellerSummary(){
+  const o = S.orders, c = st => o.filter(x => x.status === st).length;
+  const placed = c('Placed'), shipped = c('Shipped'), ret = c('Return requested');
+  const upi = o.filter(x => x.payStatus === 'Verify pending' && !['Cancelled', 'Returned'].includes(x.status)).length;
+  const refund = o.filter(x => x.refund === 'pending').length;
+  const low = S.products.filter(p => (p.stock || 0) <= 5).map(p => p.name);
+  const day = new Date(); day.setHours(0, 0, 0, 0);
+  const today = o.filter(x => (x.createdAt || 0) >= day.getTime() && !['Cancelled', 'Returned'].includes(x.status));
+  const lines = [];
+  if (placed) lines.push(T(`🆕 ${placed} new order(s) to ship`, `🆕 ${placed} नए ऑर्डर भेजने बाकी`));
+  if (upi) lines.push(T(`💳 ${upi} UPI payment(s) to verify`, `💳 ${upi} UPI पेमेंट जाँचने बाकी`));
+  if (ret) lines.push(T(`↩️ ${ret} return request(s) to answer`, `↩️ ${ret} रिटर्न रिक्वेस्ट का जवाब देना है`));
+  if (refund) lines.push(T(`💸 ${refund} refund(s) pending`, `💸 ${refund} रिफंड देना बाकी`));
+  if (shipped) lines.push(T(`🚚 ${shipped} order(s) on the way, mark as delivered`, `🚚 ${shipped} ऑर्डर रास्ते में, डिलीवर मार्क करना बाकी`));
+  if (low.length) lines.push(T(`📉 Low stock: ${low.slice(0, 3).join(', ')}${low.length > 3 ? ' +' + (low.length - 3) + ' more' : ''}`, `📉 स्टॉक कम: ${low.slice(0, 3).join(', ')}${low.length > 3 ? ' +' + (low.length - 3) + ' और' : ''}`));
+  return `<div class="note"><b>📋 Aaj ka summary</b> <span class="sm">Aaj ${today.length} order, ${rupee(today.reduce((a, x) => a + (x.total || 0), 0))}</span>
+    ${lines.length ? lines.map(l => `<div>${esc(l)}</div>`).join('') : '<div>✅ Sab kaam ho chuka hai, kuch baaki nahi.</div>'}
+    ${placed ? '<button class="btn ghost" style="margin-top:8px" data-action="sendpending">📤 Saare naye orders supplier ko bhejo</button>' : ''}</div>`;
+}
+
+function sellerView(){
+  const mine = S.products.filter(p => p.sellerUid === S.user.uid);
+  const revenue = S.orders.filter(o => !['Cancelled', 'Returned'].includes(o.status)).reduce((s, o) => s + (o.total || 0), 0);
+  const pending = S.orders.filter(o => ['Placed', 'Return requested'].includes(o.status)).length;
+  let body;
+  if (S.sTab === 'products') {
+    const ep = S.editId ? S.products.find(x => x.id === S.editId) : null;
+    const prev = S.imgData || (ep && ep.image) || '';
+    body = `<div class="pad">
+      ${S.products.length === 0 ? '<button class="sample" data-action="sample">Store khaali hai: 12 sample products daalo</button>' : ''}
+      ${ep ? `<div class="note w"><b>${T('Editing product', 'प्रोडक्ट बदल रहे हैं')}</b></div>` : ''}
+      <input id="s_name" placeholder="Product ka naam" value="${esc(ep ? ep.name : '')}">
+      <div class="two"><input id="s_price" type="number" inputmode="numeric" placeholder="Price ₹" value="${ep ? esc(ep.price) : ''}"><input id="s_mrp" type="number" inputmode="numeric" placeholder="MRP ₹" value="${ep ? esc(ep.mrp) : ''}"><input id="s_stock" type="number" inputmode="numeric" placeholder="Stock" value="${ep ? esc(ep.stock) : ''}"></div>
+      <select id="s_cat">${PCATS.map(c => `<option value="${c}" ${ep && ep.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+      ${prev ? `<img class="upv" src="${esc(prev)}" alt="">` : ''}
+      <label class="upl">📷 ${prev ? T('Change photo', 'फोटो बदलें') : T('Upload product photo', 'प्रोडक्ट की फोटो डालें')}<input type="file" id="s_file" accept="image/*" hidden></label>
+      <input id="s_img" type="url" placeholder="${T('...or paste an image link (https://...)', '...या इमेज लिंक डालें (https://...)')}" autocapitalize="none">
+      <textarea id="s_desc" placeholder="Description">${esc(ep ? ep.description : '')}</textarea>
+      <button class="btn ghost" data-action="autodesc" style="margin-bottom:10px">✨ Description apne aap likho</button>
+      <button class="btn" data-action="${ep ? 'updproduct' : 'addproduct'}" ${S.busy ? 'disabled' : ''}>${ep ? T('Update product', 'प्रोडक्ट अपडेट करें') : 'Product add karo'}</button>
+      ${ep ? `<button class="btn ghost" data-action="editcancel">${T('Cancel editing', 'बदलना रद्द करें')}</button>` : ''}
+      <h3 style="margin-top:20px">Mere add kiye hue products</h3>
+      ${mine.length ? mine.map(p => `<div class="prow"><img src="${esc(p.image)}" alt=""><div style="flex:1;min-width:0"><div style="font-weight:600">${esc(p.name)}</div><div class="sm">${rupee(p.price)} | Stock ${esc(p.stock)}</div></div><button class="lnk2" data-action="editprod" data-id="${esc(p.id)}" style="margin-right:10px">${T('Edit', 'बदलें')}</button><button class="lnk" data-action="delproduct" data-id="${esc(p.id)}">Delete</button></div>`).join('') : '<div class="empty" style="padding:20px">Abhi koi nahi</div>'}
+    </div>`;
+  } else {
+    body = S.orders.length ? S.orders.map(o => orderCard(o, true)).join('') : '<div class="empty">Abhi koi order nahi</div>';
+  }
+  return `<div class="title">Seller Dashboard</div>
+    <div class="stats"><div><b>${S.products.length}</b>Products</div><div><b>${S.orders.length}</b>Orders</div><div><b>${pending}</b>Action baaki</div><div><b>${rupee(revenue)}</b>Sales</div></div>
+    <div style="padding:0 10px">${sellerSummary()}</div>
+    <div class="tabs"><button class="${S.sTab === 'products' ? 'on' : ''}" data-action="stab" data-t="products">Product add</button><button class="${S.sTab === 'orders' ? 'on' : ''}" data-action="stab" data-t="orders">Orders${pending ? ' (' + pending + ')' : ''}</button></div>${body}`;
+}
+
+function shell(inner){
+  const n = cartCount();
+  const active = ({ product: 'home', checkout: 'cart' })[S.view] || S.view;
+  const tabs = [['home','🏠','Home'],['cart','🛒','Cart'],['orders','📦','Orders'],['account','👤','Account']];
+  if (isSeller()) tabs.push(['seller','🏪','Seller']);
+  return `<main>${inner}</main>${['orders', 'checkout', 'account'].includes(S.view) ? '<button class="fab" data-action="nav" data-view="help" aria-label="Help"><img src="icon-192.png" alt=""><i></i>Help</button>' : ''}<datalist id="states">${STATES.map(s => `<option value="${s}">`).join('')}</datalist><nav>${tabs.map(([v, i, l]) =>
+    `<button class="${active === v ? 'on' : ''}" data-action="nav" data-view="${v}"><span>${i}</span>${l}${v === 'cart' && n ? `<i class="badge">${n}</i>` : ''}</button>`).join('')}</nav>`;
+}
+
+function view(){
+  if (!S.authReady) return splash();
+  if (!S.user) return loginView();
+  if (!S.profileReady) return splash();
+  let inner;
+  switch (S.view) {
+    case 'product': inner = productView(); break;
+    case 'cart': inner = cartView(); break;
+    case 'checkout': inner = checkoutView(); break;
+    case 'orders': inner = ordersView(); break;
+    case 'account': inner = accountView(); break;
+    case 'help': inner = helpView(); break;
+    case 'seller': inner = isSeller() ? sellerView() : homeView(); break;
+    default: inner = homeView();
+  }
+  return shell(inner);
+}
+
+/* ---------- render (form values aur scroll bachake) ---------- */
+function render(reset){
+  const appEl = $id('app');
+  const keep = {};
+  let activeId = null;
+  if (!reset) {
+    appEl.querySelectorAll('input[id],textarea[id],select[id]').forEach(el => { keep[el.id] = el.type === 'checkbox' ? el.checked : el.value; });
+    activeId = document.activeElement && document.activeElement.id;
+  }
+  const y = window.scrollY;
+  appEl.innerHTML = view();
+  appEl.classList.toggle('anim', !!reset);
+  if (reset) window.scrollTo(0, 0);
+  else {
+    Object.keys(keep).forEach(id => { const el = $id(id); if (!el) return; if (el.type === 'checkbox') el.checked = !!keep[id]; else el.value = keep[id]; });
+    if (activeId && $id(activeId)) { try { $id(activeId).focus(); } catch (e) {} }
+    window.scrollTo(0, y);
+  }
+}
+const go = v => { S.view = v; render(true); };
+
+/* ---------- Firebase listeners ---------- */
+let unsubs = [], unsubOrders = null, lastRole = null;
+function stopAll(){ unsubs.forEach(u => u()); unsubs = []; if (unsubOrders) unsubOrders(); unsubOrders = null; lastRole = null; }
+
+function subOrders(){
+  if (unsubOrders) unsubOrders();
+  const q = isSeller() ? collection(db, 'orders') : query(collection(db, 'orders'), where('uid', '==', S.user.uid));
+  unsubOrders = onSnapshot(q, snap => {
+    S.orders = snap.docs.map(d => ({ docId: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    render();
+  }, () => {});
+}
+
+onAuthStateChanged(auth, user => {
+  stopAll();
+  S.user = user; S.authReady = true; S.profile = null; S.profileReady = false; S.products = []; S.orders = []; S.reviews = []; S.rvInit = false; S.productsLoaded = false;
+  if (!user) { clearTimeout(syncT); hydratedFor = null; S.cart = []; S.wish = []; try { localStorage.removeItem(CK); localStorage.removeItem(WK); } catch (e) {} S.view = 'home'; render(true); return; }
+  unsubs.push(onSnapshot(doc(db, 'users', user.uid), snap => {
+    S.profile = snap.exists() ? snap.data() : { role: 'customer' };
+    S.profileReady = true;
+    hydrate();
+    if (lastRole !== S.profile.role) { lastRole = S.profile.role; subOrders(); }
+    render();
+  }, () => { S.profile = { role: 'customer' }; S.profileReady = true; if (lastRole !== 'customer') { lastRole = 'customer'; subOrders(); } render(); }));
+  unsubs.push(onSnapshot(collection(db, 'reviews'), snap => {
+    S.reviews = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (S.view === 'product' && !S.rvInit) { S.rvInit = true; resetRv(S.pid); }
+    render();
+  }, () => {}));
+  unsubs.push(onSnapshot(collection(db, 'products'), snap => {
+    S.products = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if (!S.productsLoaded) { S.productsLoaded = true; render(S.view === 'home'); } else render();
+    if (S.deep && getP(S.deep.id)) { S.pid = S.deep.id; S.prefM = S.deep.m; addRecent(S.pid); resetRv(S.pid); const d = S.deep; S.deep = null; try { history.replaceState(null, '', location.pathname); } catch (e) {} go('product'); }
+  }, () => { S.productsLoaded = true; render(); }));
+  render(true);
+});
+
+/* ---------- actions ---------- */
+function friendly(e){
+  const c = (e && e.code) || '';
+  if (c.includes('invalid-email')) return 'Email sahi nahi hai.';
+  if (c.includes('weak-password')) return 'Password kam se kam 6 characters ka rakho.';
+  if (c.includes('email-already-in-use')) return 'Yeh email pehle se registered hai. Login karo.';
+  if (c.includes('invalid-verification-code') || c.includes('invalid-credential') && S.lt === 'phone') return 'OTP galat hai. Dobara check karo.';
+  if (c.includes('code-expired')) return 'OTP expire ho gaya. Dobara bhejo.';
+  if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found')) return 'Email ya password galat hai.';
+  if (c.includes('billing-not-enabled')) return 'OTP bhejne ke liye Firebase ka Blaze (billing) plan on hona chahiye. Tab tak Email se login karo.';
+  if (c.includes('operation-not-allowed')) return 'Phone login Firebase me abhi on nahi hai. Tab tak Email se login karo.';
+  if (c.includes('invalid-phone-number')) return 'Mobile number sahi nahi hai.';
+  if (c.includes('quota-exceeded')) return 'Aaj ke OTP ki limit khatam ho gayi. Email se login karo.';
+  if (c.includes('captcha')) return 'Security check fail hua. Page refresh karke dobara try karo.';
+  if (c.includes('too-many-requests')) return 'Bahut koshish ho gayi. Thodi der baad try karo.';
+  if (c.includes('network')) return 'Internet check karo.';
+  if (c.includes('unauthorized-domain')) return 'Is website ka domain Firebase mein authorize nahi hai.';
+  return 'Kuch gadbad hui. Dobara try karo.';
+}
+let rcv = null, confirmation = null;
+const LP = 'miskart_last_phone';
+function rememberPhone(p, ok){ if (ok && p) { try { localStorage.setItem(LP, p); } catch (e) {} } }
+function lastPhone(){ try { return localStorage.getItem(LP) || ''; } catch (e) { return ''; } }
+const val = id => { const el = $id(id); return el ? el.value.trim() : ''; };
+const orderOf = t => S.orders.find(x => x.docId === t.dataset.id);
+async function upd(id, data, okMsg, failMsg){
+  try { await updateDoc(doc(db, 'orders', id), data); if (okMsg) toast(okMsg); return true; }
+  catch (e) { toast(failMsg || 'Nahi hua. Dobara try karo.'); return false; }
+}
+
+const actions = {
+  nav: t => { if (t.dataset.view === 'account') S.acctForm = null; go(t.dataset.view); },
+  back: () => go('home'),
+  setlang: () => { LANG = LANG === 'hi' ? 'en' : 'hi'; try { localStorage.setItem(LK, LANG); } catch (e) {} document.documentElement.lang = LANG; S.chat = []; syncUser(); render(true); },
+  favtop: () => { S.cat = S.cat === 'Favourite' ? 'Sab' : 'Favourite'; render(true); },
+  switchmode: () => { S.authMode = S.authMode === 'login' ? 'signup' : 'login'; S.err = ''; render(); },
+  ltab: t => { S.lt = t.dataset.t; S.err = ''; render(); },
+  cat: t => { S.cat = t.dataset.c; render(); },
+  open: t => {
+    S.pid = t.dataset.id; S.prefM = 0;
+    addRecent(S.pid); resetRv(S.pid);
+    go('product');
+  },
+  async installapp(){
+    if (!deferredInstall) return;
+    deferredInstall.prompt();
+    try { await deferredInstall.userChoice; } catch (e) {}
+    deferredInstall = null; render();
+  },
+  dismissinstall: () => { S.installDismissed = true; render(); },
+  stab: t => { S.sTab = t.dataset.t; render(true); },
+  wish: t => {
+    const id = t.dataset.id, i = S.wish.indexOf(id);
+    if (i >= 0) S.wish.splice(i, 1); else { S.wish.push(id); toast('Save ho gaya ❤️'); }
+    saveWish(); render();
+  },
+
+  async auth(){
+    const pass = $id('l_pass').value, name = val('l_name'), email = val('l_email');
+    S.err = '';
+    if (!email || pass.length < 6 || (S.authMode === 'signup' && !name)) { S.err = 'Saari details bharo (password 6+ characters).'; render(); return; }
+    S.busy = true; render();
+    try {
+      if (S.authMode === 'login') await signInWithEmailAndPassword(auth, email, pass);
+      else {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        // Role hamesha customer se shuru; seller banane ke liye owner Firebase console mein role badalta hai
+        await setDoc(doc(db, 'users', cred.user.uid), { name, email, phone: '', loginType: 'email', role: 'customer', createdAt: Date.now() });
+      }
+    } catch (e) { S.err = friendly(e); }
+    S.busy = false; render();
+  },
+  async sendotp(){
+    let phone = S.otp.step === 'code' ? S.otp.phone : val('l_phone').replace(/\D/g, '');
+    const name = S.otp.step === 'code' ? S.otp.name : val('l_name');
+    S.err = '';
+    if (!validPhone(phone)) { S.err = 'Sahi 10 digit mobile number likho (6, 7, 8 ya 9 se shuru).'; render(); return; }
+    if (S.otp.step !== 'code' && name.length < 2) { S.err = 'Apna naam likho.'; render(); return; }
+    S.otp.phone = phone; S.otp.name = name;
+    S.busy = true; render();
+    try {
+      if (!rcv) rcv = new RecaptchaVerifier(auth, 'rc', { size: 'invisible' });
+      confirmation = await signInWithPhoneNumber(auth, '+91' + phone, rcv);
+      rememberPhone(phone, true);
+      S.otp.step = 'code'; toast('OTP bhej diya');
+    } catch (e) {
+      S.err = friendly(e);
+      try { rcv && rcv.clear(); } catch (x) {} rcv = null;
+    }
+    S.busy = false; render();
+  },
+  async verifyotp(){
+    const code = val('l_otp').replace(/\D/g, '');
+    S.err = '';
+    if (code.length !== 6) { S.err = '6 digit ka OTP daalo.'; render(); return; }
+    if (!confirmation) { S.err = 'OTP dobara bhejo.'; S.otp.step = 'num'; render(); return; }
+    S.busy = true; render();
+    try {
+      const cred = await confirmation.confirm(code);
+      confirmation = null;
+      const info = getAdditionalUserInfo(cred);
+      if (info && info.isNewUser) {
+        await setDoc(doc(db, 'users', cred.user.uid), { name: S.otp.name || 'Customer', email: '', phone: S.otp.phone, loginType: 'phone', role: 'customer', createdAt: Date.now() });
+      }
+      S.otp = { step: 'num', phone: '', name: '' };
+    } catch (e) { S.err = friendly(e); }
+    S.busy = false; render();
+  },
+  otpback: () => { S.otp.step = 'num'; S.err = ''; confirmation = null; render(); },
+  async forgot(){
+    const email = val('l_email');
+    if (!email) { S.err = 'Pehle apna email upar likho, phir "Password bhool gaye" dabao.'; render(); return; }
+    try { await sendPasswordResetEmail(auth, email); toast('Password reset ka link email par bhej diya'); }
+    catch (e) { S.err = friendly(e); render(); }
+  },
+  logout: () => signOut(auth),
+
+  share(){
+    const p = getP(S.pid); if (!p) return;
+    const m = isSeller() ? Math.max(0, parseInt(val('margin'), 10) || 0) : 0;
+    const text = `${p.name}\nPrice: ${rupee(p.price + m)} (MRP ${rupee(p.mrp)})\nFree Delivery | Cash on Delivery\n\n${p.description}\n\n${T('Order here: ', 'यहाँ ऑर्डर करें: ')}${SITE_URL}#p=${encodeURIComponent(p.id)}${m ? '&m=' + m : ''}`;
+    if (navigator.share) navigator.share({ text }).catch(() => {});
+    else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  },
+  shareapp(){
+    const text = 'Shop on Miskart: Shop Smart. Live Better. ' + SITE_URL;
+    if (navigator.share) navigator.share({ title: 'Miskart', text: 'Shop on Miskart', url: SITE_URL }).catch(() => {});
+    else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  },
+  addcart(){
+    const p = getP(S.pid); if (!p || p.stock <= 0) return;
+    const m = isSeller() ? Math.max(0, parseInt(val('margin'), 10) || 0) : (S.prefM || 0);
+    const f = S.cart.find(c => c.id === p.id);
+    if (f) { f.qty += 1; f.margin = m; } else S.cart.push({ id: p.id, qty: 1, margin: m });
+    saveCart(); toast('Cart mein daal diya'); go('cart');
+  },
+  qty(t){
+    const c = S.cart.find(x => x.id === t.dataset.id); if (!c) return;
+    c.qty += Number(t.dataset.d);
+    if (c.qty <= 0) S.cart = S.cart.filter(x => x !== c);
+    saveCart(); render();
+  },
+  remove(t){ S.cart = S.cart.filter(x => x.id !== t.dataset.id); saveCart(); render(); },
+  checkout: () => { S.pin = {}; go('checkout'); },
+  pay: t => { S.pay = t.dataset.m; render(); },
+  seladdr: t => { S.addrSel = t.dataset.id; S.pin = {}; render(); },
+
+  /* ----- address book (Account) ----- */
+  newaddr: () => { S.acctForm = 'new'; S.pin = {}; render(true); },
+  canceladdr: () => { S.acctForm = null; S.pin = {}; render(true); },
+  editaddr(t){
+    const a = myAddrs().find(x => x.id === t.dataset.id); if (!a) return;
+    S.acctForm = a.id; S.pin = a.pinOk ? { pin: a.pincode, status: 'ok', city: a.city, state: a.state, areas: [] } : {}; render(true);
+  },
+  async saveaddr(){
+    const r = readAddrForm('a'); if (r.err) { toast(r.err); return; }
+    const list = myAddrs().slice(); let def = S.profile.defaultAddress;
+    if (S.acctForm && S.acctForm !== 'new') { r.a.id = S.acctForm; const i = list.findIndex(x => x.id === S.acctForm); if (i >= 0) list[i] = r.a; else list.push(r.a); }
+    else list.push(r.a);
+    if (!def || !list.find(x => x.id === def)) def = r.a.id;
+    S.busy = true; render();
+    try { await persistAddrs(list, def); S.acctForm = null; S.pin = {}; S.busy = false; render(true); toast('Address save ho gaya'); }
+    catch (e) { S.busy = false; render(); toast('Save nahi hua. Internet check karo.'); }
+  },
+  async deladdr(t){
+    if (!confirm('Yeh address hataana hai?')) return;
+    const list = myAddrs().filter(x => x.id !== t.dataset.id);
+    let def = S.profile.defaultAddress; if (def === t.dataset.id) def = list[0] ? list[0].id : '';
+    try { await persistAddrs(list, def); toast('Address hat gaya'); } catch (e) { toast('Nahi hua'); }
+  },
+  async defaddr(t){ try { await persistAddrs(myAddrs(), t.dataset.id); toast('Default address set ho gaya'); } catch (e) { toast('Nahi hua'); } },
+
+  /* ----- order placing ----- */
+  async place(){
+    if (S.busy) return;
+    const items = cartItems(); if (!items.length) return;
+    const sel = curAddrSel(); let addr, isNew = false;
+    if (sel === 'new') {
+      const r = readAddrForm('c'); if (r.err) { toast(r.err); return; }
+      addr = r.a; isNew = true;
+    } else addr = myAddrs().find(a => a.id === sel);
+    if (!addr) { toast('Pehle delivery address chuno'); return; }
+    if (!$id('c_confirm') || !$id('c_confirm').checked) { toast('Address check karke "sab sahi hai" par tick karo'); return; }
+    const useUpi = S.pay === 'upi' && !!UPI_ID;
+    const utr = useUpi ? val('c_utr') : '';
+    if (useUpi && !/^\d{12}$/.test(utr)) { toast('UPI transaction ID (12 digit) daalo'); return; }
+    S.busy = true; render();
+    const total = items.reduce((s, c) => s + c.line, 0);
+    const margin = items.reduce((s, c) => s + (c.margin || 0) * c.qty, 0);
+    const order = {
+      orderNo: 'ORD' + Date.now().toString().slice(-8), uid: S.user.uid, email: (S.profile && S.profile.email) || '',
+      createdAt: Date.now(), name: addr.name, phone: addr.phone, address: addrText(addr), addr: { ...addr },
+      status: 'Placed', total, margin,
+      payMethod: useUpi ? 'UPI' : 'COD', payUtr: utr, payStatus: useUpi ? 'Verify pending' : 'COD',
+      items: items.map(c => ({ id: c.id, name: c.p.name, qty: c.qty, unit: c.unit, margin: c.margin || 0, image: c.p.image }))
+    };
+    try {
+      await addDoc(collection(db, 'orders'), order);
+      S.cart = []; saveCart(); S.busy = false; S.pay = 'cod'; S.addrSel = null;
+      if (isNew && $id('c_save') && $id('c_save').checked) { try { const l = myAddrs().concat([addr]); await persistAddrs(l, S.profile.defaultAddress || addr.id); } catch (e) {} }
+      notifySeller('🆕 New order ' + order.orderNo + ' (' + rupee(total) + ')', orderMsg(order));
+      celebrate(order.orderNo); go('orders');
+    } catch (e) { S.busy = false; render(); toast('Order nahi ho paya. Internet check karo.'); }
+  },
+
+  /* ----- customer: cancel / return / reorder ----- */
+  async cancel(t){
+    const o = orderOf(t); if (!o || o.status !== 'Placed') return;
+    const reason = prompt('Order cancel kyun kar rahe ho? (chhota karan likho)'); if (reason === null) return;
+    const d = { status: 'Cancelled', cancelReason: reason.trim() || 'Cancelled by customer', cancelledAt: Date.now() };
+    if (o.payMethod === 'UPI') d.refund = 'pending';
+    await upd(o.docId, d, 'Order cancel ho gaya', 'Cancel nahi hua. Shayad order ship ho chuka hai.');
+    notifySeller('❌ Order cancelled ' + o.orderNo, orderMsg(o) + '\n\nReason: ' + d.cancelReason + (o.payMethod === 'UPI' ? '\nUPI refund is pending.' : '') + '\nAsk the supplier to stop this order.');
+  },
+  async retreq(t){
+    const o = orderOf(t); if (!o || o.status !== 'Delivered') return;
+    if (returnLeft(o) <= 0) { toast('Return ka time khatam ho gaya'); return; }
+    const reason = prompt('Return / Replace kyun chahiye? (zaroori, jaise size galat, kharab nikla)');
+    if (reason === null) return;
+    if (!reason.trim()) { toast('Karan likhna zaroori hai'); return; }
+    await upd(o.docId, { status: 'Return requested', returnReason: reason.trim(), returnRequestedAt: Date.now() }, 'Return request bhej di', 'Request nahi gayi. Dobara try karo.');
+    notifySeller('↩️ Return request ' + o.orderNo, orderMsg(o) + '\n\nReason: ' + reason.trim());
+  },
+  reorder(t){
+    const o = orderOf(t); if (!o) return; let n = 0;
+    (o.items || []).forEach(i => { if (getP(i.id)) { const f = S.cart.find(c => c.id === i.id); if (f) f.qty += i.qty; else S.cart.push({ id: i.id, qty: i.qty, margin: i.margin || 0 }); n++; } });
+    saveCart(); if (n) { toast('Cart mein daal diya'); go('cart'); } else toast('Yeh products ab available nahi hain');
+  },
+
+  /* ----- seller ----- */
+  async markpaid(t){ await upd(t.dataset.id, { payStatus: 'Paid' }, 'Paid mark ho gaya'); },
+  async advance(t){
+    const o = orderOf(t); if (!o) return; let d;
+    if (o.status === 'Placed') {
+      const tr = prompt('Courier ka naam / tracking ID (optional, customer ko dikhega)'); if (tr === null) return;
+      d = { status: 'Shipped', shippedAt: Date.now() }; if (tr.trim()) d.tracking = tr.trim();
+    } else if (o.status === 'Shipped') d = { status: 'Delivered', deliveredAt: Date.now() };
+    else return;
+    await upd(o.docId, d, 'Status badal gaya', 'Status nahi badla');
+  },
+  async scancel(t){
+    const o = orderOf(t); if (!o) return;
+    const reason = prompt('Cancel ka karan (customer ko dikhega)'); if (reason === null) return;
+    const d = { status: 'Cancelled', cancelReason: reason.trim() || 'Cancelled by seller', cancelledAt: Date.now() };
+    if (o.payMethod === 'UPI' && o.payStatus !== 'COD') d.refund = 'pending';
+    await upd(o.docId, d, 'Order cancel ho gaya');
+  },
+  retok: t => upd(t.dataset.id, { status: 'Return approved' }, 'Return manzoor kiya'),
+  async retno(t){
+    const r = prompt('Return mana karne ka karan (customer ko dikhega)'); if (r === null) return;
+    await upd(t.dataset.id, { status: 'Return rejected', returnRejectReason: r.trim() }, 'Return mana kiya');
+  },
+  retdone: t => upd(t.dataset.id, { status: 'Returned' }, 'Return poora hua'),
+  refunded: t => upd(t.dataset.id, { refund: 'done' }, 'Refund mark ho gaya'),
+  ask(t){
+    const q = (t.dataset.q || val('h_in')).trim(); if (!q) return;
+    S.chat.push({ me: true, t: q });
+    const r = botReply(q); S.chat.push({ me: false, t: r.t, b: r.b, wa: r.wa });
+    if ($id('h_in')) $id('h_in').value = '';
+    render(); window.scrollTo(0, document.body.scrollHeight);
+  },
+  autodesc(){
+    const name = val('s_name'); if (!name) { toast('Pehle product ka naam likho'); return; }
+    const cur = val('s_desc'); if (cur && !confirm('Purana description hata kar naya likhun?')) return;
+    $id('s_desc').value = autoDesc(name, val('s_cat'));
+    toast('Description likh diya, chaaho to badal lo');
+  },
+  sendpending(){
+    const list = S.orders.filter(o => o.status === 'Placed'); if (!list.length) return;
+    const text = `New orders (${list.length})\n\n` + list.map(o => `Order ${o.orderNo}\n` + (o.items || []).map(i => `- ${i.name} x ${i.qty}`).join('\n') +
+      `\nCustomer: ${o.name}, ${o.phone}\nAddress: ${o.address}\n` + (o.payMethod === 'UPI' ? 'Payment: UPI' : `Payment: COD, collect ${rupee(o.total)}`)).join('\n\n');
+    if (navigator.share) navigator.share({ text }).catch(() => {});
+    else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  },
+  sharesup(t){
+    const o = orderOf(t); if (!o) return;
+    const text = `Order ${o.orderNo}\n` + (o.items || []).map(i => `- ${i.name} x ${i.qty}`).join('\n') +
+      `\n\nCustomer: ${o.name}\nPhone: ${o.phone}\nAddress: ${o.address}\n` +
+      (o.payMethod === 'UPI' ? 'Payment: Paid (UPI)' : `Payment: COD, collect ${rupee(o.total)}`);
+    if (navigator.share) navigator.share({ text }).catch(() => {});
+    else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  },
+  async addproduct(){
+    const name = val('s_name'), price = Number(val('s_price'));
+    if (!name || !(price > 0)) { toast('Naam aur price zaroori hai'); return; }
+    S.busy = true; render();
+    try {
+      await addDoc(collection(db, 'products'), {
+        name, price, mrp: Number(val('s_mrp')) || price, category: val('s_cat') || 'Home',
+        stock: Number(val('s_stock')) || 0, description: val('s_desc'),
+        image: S.imgData || val('s_img') || `https://picsum.photos/seed/${Date.now()}/500/500`,
+        sellerUid: S.user.uid, createdAt: Date.now()
+      });
+      S.busy = false; S.imgData = null; render(true); toast('Product add ho gaya');
+    } catch (e) { S.busy = false; render(); toast('Add nahi hua. Aapka account seller hai?'); }
+  },
+  editprod: t => { S.editId = t.dataset.id; S.imgData = null; render(true); },
+  editcancel: () => { S.editId = null; S.imgData = null; render(true); },
+  async updproduct(){
+    const id = S.editId, ep = S.products.find(x => x.id === id); if (!ep) return;
+    const name = val('s_name'), price = Number(val('s_price'));
+    if (!name || !(price > 0)) { toast('Naam aur price zaroori hai'); return; }
+    S.busy = true; render();
+    try {
+      await updateDoc(doc(db, 'products', id), { name, price, mrp: Number(val('s_mrp')) || price, category: val('s_cat') || ep.category, stock: Number(val('s_stock')) || 0, description: val('s_desc'), image: S.imgData || val('s_img') || ep.image });
+      S.busy = false; S.editId = null; S.imgData = null; render(true); toast(T('Product updated', 'प्रोडक्ट अपडेट हो गया'));
+    } catch (e) { S.busy = false; render(); toast(T('Could not update. Is your account a seller?', 'अपडेट नहीं हुआ। क्या आपका अकाउंट सेलर है?')); }
+  },
+  rvstar: t => { S.rv.text = val('rv_text'); S.rv.rating = Number(t.dataset.n); render(); },
+  rvphotodel: () => { S.rv.text = val('rv_text'); S.rv.photo = null; render(); },
+  async rvsubmit(){
+    const p = getP(S.pid); if (!p) return;
+    const text = val('rv_text');
+    if (!(S.rv.rating >= 1)) { toast(T('Please tap the stars to rate', 'कृपया स्टार दबाकर रेटिंग दें')); return; }
+    S.busy = true; render();
+    try {
+      await setDoc(doc(db, 'reviews', p.id + '_' + S.user.uid), { pid: p.id, uid: S.user.uid, name: (S.profile && S.profile.name) || 'Customer', rating: S.rv.rating, text, photo: S.rv.photo || '', verified: canReview(p), createdAt: Date.now() });
+      S.busy = false; toast(T('Thanks for your review!', 'रिव्यू के लिए धन्यवाद!')); render();
+    } catch (e) { S.busy = false; render(); toast(T('Could not save the review. Check your internet.', 'रिव्यू सेव नहीं हुआ। इंटरनेट जाँचें।')); }
+  },
+  async rvdel(t){
+    if (!confirm(T('Delete this review?', 'यह रिव्यू हटाएँ?'))) return;
+    try { await deleteDoc(doc(db, 'reviews', t.dataset.id)); resetRv(S.pid); } catch (e) { toast(T('Could not delete', 'हटाया नहीं जा सका')); }
+  },
+  qclear: () => { S.q = ''; const q = $id('q'); if (q) { q.value = ''; q.focus(); } const g = $id('grid'); if (g) g.innerHTML = gridHtml(); updateSug(true); },
+  sugopen: t => { saveRS(S.q); updateSug(false); actions.open(t); },
+  rspick: t => { S.q = t.dataset.q; const q = $id('q'); if (q) q.value = S.q; const g = $id('grid'); if (g) g.innerHTML = gridHtml(); saveRS(S.q); updateSug(false); const x = $id('qx'); if (x) x.hidden = false; if (q) q.blur(); },
+  rsclear: () => { try { localStorage.removeItem(RSK); } catch (e) {} updateSug(true); },
+  catpick: t => { S.cat = t.dataset.c; S.q = ''; updateSug(false); render(true); },
+  async delproduct(t){
+    if (!confirm('Delete karna hai?')) return;
+    try { await deleteDoc(doc(db, 'products', t.dataset.id)); S.cart = S.cart.filter(c => c.id !== t.dataset.id); saveCart(); }
+    catch (e) { toast('Delete nahi hua'); }
+  },
+  async sample(){
+    if (!confirm(T('Add ' + SEED.length + ' sample products? (Replace their photos with your real ones later)', SEED.length + ' सैंपल प्रोडक्ट जोड़ूँ? (इनकी फोटो बाद में अपनी असली फोटो से बदल लें)'))) return;
+    try {
+      const b = writeBatch(db);
+      SEED.forEach(([name, price, mrp, category, stock, description], i) => {
+        b.set(doc(collection(db, 'products')), {
+          name, price, mrp, category, stock, description,
+          image: `https://picsum.photos/seed/shopkart${i + 1}/500/500`,
+          sellerUid: S.user.uid, createdAt: Date.now() - i
+        });
+      });
+      await b.commit(); toast('Sample products add ho gaye. Photos apni asli lagao.');
+    } catch (e) { toast('Nahi hua. Aap seller ho?'); }
+  }
+};
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-action]');
+  if (!t) return;
+  const fn = actions[t.dataset.action];
+  if (fn) fn(t);
+});
+document.addEventListener('input', e => {
+  const id = e.target.id || '';
+  if (id === 'q') { $id('app').classList.remove('anim'); S.q = e.target.value; const g = $id('grid'); if (g) g.innerHTML = gridHtml(); updateSug(true); }
+  if (id === 'margin') {
+    const p = getP(S.pid); const m = Math.max(0, parseInt(e.target.value, 10) || 0);
+    if ($id('earn')) $id('earn').textContent = rupee(m);
+    if (p && $id('sell')) $id('sell').textContent = rupee(p.price + m);
+  }
+  if (id === 'l_phone' || /_phone$/.test(id)) e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+  if (/^[ac]_pin$/.test(id)) {
+    const p = id.split('_')[0]; e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); const v = e.target.value;
+    if (v.length === 6) { if (validPin(v)) lookupPin(p, v); else { S.pin = { pin: v, status: 'bad' }; setPinMsg(p, ...pinMsg()); } }
+    else { S.pin = {}; setPinMsg(p, '', ''); }
+  }
+});
+document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('#sug')) e.preventDefault(); });
+document.addEventListener('focusin', e => { if (e.target.id === 'q') updateSug(true); });
+document.addEventListener('focusout', e => { if (e.target.id === 'q') setTimeout(() => updateSug(false), 120); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'q') { saveRS(S.q); updateSug(false); e.target.blur(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'h_in') { e.preventDefault(); actions.ask({ dataset: {} }); } });
+document.addEventListener('change', async e => {
+  const id = e.target.id;
+  if ((id === 's_file' || id === 'rv_file') && e.target.files && e.target.files[0]) {
+    const f = e.target.files[0];
+    try {
+      toast(T('Preparing photo...', 'फोटो तैयार हो रही है...'));
+      const data = await compressImage(f, id === 's_file' ? 900 : 640, id === 's_file' ? 150000 : 80000);
+      if (id === 's_file') { S.imgData = data; render(); } else { S.rv.text = val('rv_text'); S.rv.photo = data; render(); }
+    } catch (x) { toast(T('Could not use this photo. Try another.', 'यह फोटो इस्तेमाल नहीं हो सकी। दूसरी चुनें।')); }
+    return;
+  }
+  if (e.target.id === 'prsel') { $id('app').classList.remove('anim'); S.pr = e.target.value; const g = $id('grid'); if (g) g.innerHTML = gridHtml(); }
+  if (e.target.id === 'sortsel') { $id('app').classList.remove('anim'); S.sort = e.target.value; const g = $id('grid'); if (g) g.innerHTML = gridHtml(); }
+});
+
+render(true);
+
+</script>
+</body>
+</html>
