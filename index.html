@@ -358,6 +358,39 @@ nav .badge{top:0;left:55%}
 .ptr.go img{animation:ppulse .8s ease-in-out infinite}
 @keyframes pspin{to{transform:rotate(360deg)}}
 @keyframes ppulse{50%{transform:scale(.8)}}
+/* bill */
+.billov{position:fixed;inset:0;background:#EDEAEF;z-index:90;overflow:auto;padding:10px}
+.billbar{display:flex;gap:8px;margin-bottom:10px}.billbar .btn{margin:0}
+.bill{background:#fff;max-width:520px;margin:0 auto;padding:18px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.1);color:#111}
+.bill .bh{display:flex;gap:12px;align-items:center;border-bottom:2px solid var(--p);padding-bottom:12px}
+.bill .bh img{width:54px;height:54px;border-radius:10px}
+.bill .bt{font-size:22px;color:var(--p)}
+.bill .bti{margin:14px 0 8px;font-weight:800;letter-spacing:1px;font-size:14px;color:#444}
+.bill .bm{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}
+.bill .bm span,.bill .bto span{display:block;font-size:11px;color:#777}
+.bill .bto{background:#FAF7F3;border-radius:8px;padding:10px;margin-bottom:12px}
+.bill table{width:100%;border-collapse:collapse;font-size:13px}
+.bill th{background:#F4EFE9;text-align:left;padding:7px 6px;font-size:12px}
+.bill td{padding:8px 6px;border-bottom:1px solid #eee;vertical-align:top}
+.bill .r{text-align:right}
+.bill .bsum{margin:12px 0 0 auto;width:60%;font-size:14px}
+.bill .bsum div{display:flex;justify-content:space-between;padding:4px 0}
+.bill .bsum .bg{border-top:2px solid #111;margin-top:4px;padding-top:8px;font-size:17px}
+.bill .bpay{margin-top:12px;font-size:13px;color:#333}
+.bill .bf{text-align:center;margin-top:18px;color:#777;font-size:12px;border-top:1px dashed #ccc;padding-top:10px}
+.bhint{text-align:center;margin:10px 0 30px}
+@media print{
+ body.printing>*:not(.billov){display:none!important}
+ .billov{position:static;background:#fff;padding:0;overflow:visible}
+ .billbar,.bhint{display:none!important}
+ .bill{box-shadow:none;max-width:none;border-radius:0}
+}
+.geob{width:100%;background:#E8F5E9;color:#1B5E20;border:1px dashed #66BB6A;border-radius:8px;padding:11px;font-weight:700;margin:0 0 4px;font-size:13px}
+.phb{margin:10px;background:#fff;border:1px solid var(--b);border-radius:12px;padding:8px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.phb img{width:48px;height:48px;border-radius:10px;object-fit:cover}
+.phb>div{flex:1;min-width:0}
+.phb button{background:#F2F2F2;border-radius:50%;width:30px;height:30px;color:#555}
+.mic.photo svg,.mic.scan svg{width:21px;height:21px}
 
 </style>
 </head>
@@ -567,6 +600,7 @@ function hydrate(){
 
 /* ---------- state ---------- */
 const S = {
+  geoDraft: {},
   user: null, profile: null, authReady: false, profileReady: false,
   products: [], orders: [], cart: loadCart(), wish: loadWish(),
   view: 'home', pid: null, cat: 'Sab', q: '', sort: 'new',
@@ -681,6 +715,8 @@ function addrForm(p, a){
     <input id="${p}_area" list="${p}_areas" placeholder="Gali / Mohalla / Area / Colony" value="${esc(a.area || '')}">
     <datalist id="${p}_areas">${(S.pin.areas || []).map(x => `<option value="${esc(x)}">`).join('')}</datalist>
     <input id="${p}_land" placeholder="Landmark (optional), jaise school ke paas" value="${esc(a.landmark || '')}">
+    <button type="button" class="geob" data-action="pinloc" data-p="${p}">📍 ${T('Pin my exact location (helps the delivery boy find you)', 'मेरी सटीक लोकेशन डालें (डिलीवरी बॉय को घर ढूँढने में आसानी)')}</button>
+    <div class="pinmsg ${S.geoDraft[p] ? 'ok' : ''}" id="${p}_geomsg">${S.geoDraft[p] ? '✓ ' + T('Location pinned', 'लोकेशन जुड़ गई') + (S.geoDraft[p].acc ? ' (~' + S.geoDraft[p].acc + ' m)' : '') : ''}</div>
     <div class="two2"><input id="${p}_city" placeholder="City / District" value="${esc(a.city || '')}"><input id="${p}_state" list="states" placeholder="State" value="${esc(a.state || '')}"></div>
     <select id="${p}_label">${['Home','Work','Other'].map(l => `<option value="${l}" ${a.label === l ? 'selected' : ''}>${l}</option>`).join('')}</select>
   </div>`;
@@ -690,6 +726,7 @@ function readAddrForm(p){
   const a = { id: 'a' + Date.now(), label: val(p + '_label') || 'Home', name: val(p + '_name'), phone: val(p + '_phone').replace(/\D/g, ''),
     pincode: pin, house: val(p + '_house'), area: val(p + '_area'), landmark: val(p + '_land'), city: val(p + '_city'), state: val(p + '_state'),
     pinOk: S.pin.status === 'ok' && S.pin.pin === pin };
+  if (S.geoDraft[p]) a.geo = S.geoDraft[p];
   if (a.name.length < 2) return { err: 'Poora naam likho' };
   if (!validPhone(a.phone)) return { err: 'Sahi 10 digit mobile number likho (6, 7, 8 ya 9 se shuru)' };
   if (!validPin(pin)) return { err: 'Sahi 6 digit pincode likho' };
@@ -704,7 +741,7 @@ async function persistAddrs(list, def){
 }
 function addrCard(a, sel, extra){
   return `<div class="ad ${sel ? 'on' : ''}" ${extra || ''}>
-    <div class="ah"><b>${esc(a.label)}</b> ${a.pinOk ? '<span class="vb">✓ Pincode verified</span>' : ''}</div>
+    <div class="ah"><b>${esc(a.label)}</b> ${a.pinOk ? '<span class="vb">✓ Pincode verified</span>' : ''}${a.geo ? '<span class="vb">📍 ' + T('Location pinned', 'लोकेशन जुड़ी') + '</span>' : ''}</div>
     <div>${esc(a.name)} | ${esc(a.phone)}</div><div class="sm">${esc(addrText(a))}</div></div>`;
 }
 
@@ -763,6 +800,7 @@ function card(p, i){
 }
 function gridHtml(){
   if (!S.productsLoaded) return Array(6).fill('<div class="skel"></div>').join('');
+  if (S.photo && !S.q.trim() && S.cat === 'Sab') { const L = S.photo.ids.map(id => getP(id)).filter(Boolean); return L.length ? L.map(card).join('') : `<div class="empty">${T('No similar products found. Try a clearer photo.', 'मिलता-जुलता प्रोडक्ट नहीं मिला। साफ़ फोटो आज़माएँ।')}</div>`; }
   const q = S.q.trim().toLowerCase();
   let list = S.products.filter(p =>
     (S.cat === 'Sab' || (S.cat === 'Favourite' ? S.wish.includes(p.id) : p.category === S.cat)) &&
@@ -824,6 +862,48 @@ function handleScan(val){
     dist = 0;
   });
 })();
+/* photo search: compares colours + layout of the picked photo with every product photo (works on the phone, no server) */
+const SIGC = {};
+function imgSig(img){
+  const N = 32, c = document.createElement('canvas'); c.width = c.height = N;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, m = Math.min(w, h);
+  x.drawImage(img, (w - m) / 2, (h - m) / 2, m, m, 0, 0, N, N);
+  const d = x.getImageData(0, 0, N, N).data;
+  const A = new Float32Array(16), B = new Float32Array(16);
+  for (let yy = 0; yy < N; yy++) for (let xx = 0; xx < N; xx++) {
+    const i = (yy * N + xx) * 4, r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), v = mx / 255, sat = mx ? (mx - mn) / mx : 0;
+    let bin;
+    if (sat < 0.18) bin = v < .25 ? 0 : v < .5 ? 1 : v < .75 ? 2 : 3;
+    else { let hu; const df = mx - mn; if (mx === r) hu = ((g - b) / df) % 6; else if (mx === g) hu = (b - r) / df + 2; else hu = (r - g) / df + 4; hu = (hu * 60 + 360) % 360; bin = 4 + Math.min(11, Math.floor(hu / 30)); }
+    A[bin]++; if (xx >= 8 && xx < 24 && yy >= 8 && yy < 24) B[bin]++;
+  }
+  const nz = H => { H[3] *= .3; let t = 0; H.forEach(v => t += v); return Array.from(H, v => t ? v / t : 0); };
+  return [nz(A), nz(B)];
+}
+const simSig = (a, b) => { const it = (p, q) => p.reduce((s, v, i) => s + Math.min(v, q[i]), 0); return .4 * it(a[0], b[0]) + .6 * it(a[1], b[1]); };
+function loadSig(url){
+  return new Promise(res => {
+    const im = new Image(); im.crossOrigin = 'anonymous'; let done = false;
+    const fin = v => { if (!done) { done = true; res(v); } };
+    im.onload = () => { try { fin(imgSig(im)); } catch (e) { fin(null); } };
+    im.onerror = () => fin(null); setTimeout(() => fin(null), 8000); im.src = url;
+  });
+}
+async function photoSearch(file){
+  const url = URL.createObjectURL(file);
+  const q = await loadSig(url);
+  if (!q) { toast(T('Could not read this photo', 'यह फोटो पढ़ नहीं सके')); return; }
+  const scored = await Promise.all(S.products.map(async p => {
+    if (!p.image) return null;
+    const k = p.id + '|' + p.image.length;
+    if (!(k in SIGC)) SIGC[k] = await loadSig(p.image);
+    return SIGC[k] ? { id: p.id, s: simSig(q, SIGC[k]) } : null;
+  }));
+  const ids = scored.filter(Boolean).sort((a, b) => b.s - a.s).slice(0, 20).map(x => x.id);
+  S.photo = { ids, thumb: url }; S.q = ''; S.cat = 'Sab';
+  render(true); const g = $id('grid'); if (g && g.scrollIntoView) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 function installBar(){
   if (apkBar()) return apkBar();
   if (!deferredInstall || S.installDismissed) return '';
@@ -831,12 +911,13 @@ function installBar(){
 }
 function homeView(){
   return `<div class="hdr"><div class="logo"><img src="bag-192.png" alt=""><b class="bn">Mis<em>kart</em></b>${langBtn()}<button class="hfav ${S.cat === 'Favourite' ? 'on' : ''}" data-action="favtop" aria-label="Favourite"><em>${S.wish.length ? '❤️' : '🤍'}</em><span>Favourite</span>${S.wish.length ? `<i class="badge">${S.wish.length}</i>` : ''}</button></div>
-    <div class="sb"><span class="si">🔍</span><input id="q" placeholder="${T('Search for kurtis, sarees, earbuds...', 'कुर्ती, साड़ी, ईयरबड खोजें...')}" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"><button class="sx" id="qx" data-action="qclear" aria-label="Clear" ${S.q ? '' : 'hidden'}>✕</button>${SR ? `<button class="mic ${S.listening ? 'on' : ''}" id="mic" data-action="mic" aria-label="Voice search">🎤</button>` : ''}<button class="mic scan" data-action="scan" aria-label="Scan product">${svg('<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M7 12h10"/>')}</button></div><div class="sug" id="sug" hidden></div></div>
+    <div class="sb"><span class="si">🔍</span><input id="q" placeholder="${T('Search for kurtis, sarees, earbuds...', 'कुर्ती, साड़ी, ईयरबड खोजें...')}" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"><button class="sx" id="qx" data-action="qclear" aria-label="Clear" ${S.q ? '' : 'hidden'}>✕</button>${SR ? `<button class="mic ${S.listening ? 'on' : ''}" id="mic" data-action="mic" aria-label="Voice search">🎤</button>` : ''}<button class="mic scan" data-action="photo" aria-label="Search by photo">${svg('<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/>')}</button><input type="file" id="ph_file" accept="image/*" hidden><button class="mic scan" data-action="scan" aria-label="Scan product">${svg('<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M7 12h10"/>')}</button></div><div class="sug" id="sug" hidden></div></div>
     ${newArrivals()}
     <div class="hero"><h2>Shop Smart. Live Better.</h2><p>Best prices, seedha ghar tak.</p>
       <div class="pills"><span>🚚 Free Delivery</span><span>💵 Cash on Delivery</span>${UPI_ID ? '<span>📲 UPI</span>' : ''}</div></div>
     ${installBar()}
     ${recentHtml()}
+    ${S.photo ? `<div class="phb"><img src="${esc(S.photo.thumb)}" alt=""><div><b>📷 ${T('Photo search', 'फोटो से खोज')}</b><div class="sm">${T('Showing products that look similar', 'मिलते-जुलते दिखने वाले प्रोडक्ट')}</div></div><button data-action="phclear" aria-label="Clear">✕</button></div>` : ''}
     <div class="cats">${CATS.filter(c => c !== 'Favourite').map(c => `<button class="chip ${S.cat === c ? 'on' : ''}" data-action="cat" data-c="${c}">${c}</button>`).join('')}</div>
     <div class="sortrow"><span class="sm">Sort:</span><select id="sortsel"><option value="new" ${S.sort === 'new' ? 'selected' : ''}>Naye pehle</option><option value="rating" ${S.sort === 'rating' ? 'selected' : ''}>${T('Top rated', 'सबसे अच्छी रेटिंग')}</option><option value="low" ${S.sort === 'low' ? 'selected' : ''}>Daam: kam se zyada</option><option value="high" ${S.sort === 'high' ? 'selected' : ''}>Daam: zyada se kam</option></select>
       <select id="prsel">${[['', T('All prices', 'सभी दाम')], ['0-299', T('Under ₹299', '₹299 से कम')], ['300-599', '₹300 - ₹599'], ['600-999', '₹600 - ₹999'], ['1000-99999999', T('₹1000 & above', '₹1000 से ऊपर')]].map(([v, l]) => `<option value="${v}" ${S.pr === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
@@ -937,9 +1018,25 @@ function returnLeft(o){
   const base = o.deliveredAt || o.createdAt || 0;
   return Math.ceil((base + RETURN_DAYS * 864e5 - Date.now()) / 864e5);
 }
+const BIZ = { name: 'Miskart', tag: 'Shop Smart. Live Better.', address: '', gstin: '', phone: '' };   // bill par dikhne wali seller jaankari (khaali ho to nahi dikhegi)
+function billHtml(o){
+  const rows = (o.items || []).map((i, n) => { const u = Number(i.unit || i.price || 0), q = Number(i.qty || 1); return `<tr><td>${n + 1}</td><td>${esc(i.name)}</td><td class="r">${q}</td><td class="r">${u ? rupee(u) : '-'}</td><td class="r">${u ? rupee(u * q) : '-'}</td></tr>`; }).join('');
+  const d = new Date(o.createdAt || Date.now()).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  const pay = o.payMethod === 'UPI' ? 'UPI' : T('Cash on Delivery', 'कैश ऑन डिलीवरी');
+  const paid = o.payStatus === 'Paid' ? T('Paid', 'भुगतान हो गया') : o.payMethod === 'UPI' ? T('Verification pending', 'वेरिफिकेशन बाकी') : T('Pay on delivery', 'डिलीवरी पर दें');
+  return `<div class="bill" id="bill"><div class="bh"><img src="icon-192.png" alt=""><div><b class="bt">${esc(BIZ.name)}</b><div class="sm">${esc(BIZ.tag)}</div>${BIZ.address ? `<div class="sm">${esc(BIZ.address)}</div>` : ''}${BIZ.phone ? `<div class="sm">${T('Phone', 'फ़ोन')}: ${esc(BIZ.phone)}</div>` : ''}${BIZ.gstin ? `<div class="sm">GSTIN: ${esc(BIZ.gstin)}</div>` : ''}</div></div>
+    <div class="bti">${T('INVOICE / BILL', 'बिल / इनवॉइस')}</div>
+    <div class="bm"><div><span>${T('Bill no.', 'बिल नंबर')}</span><b>${esc(o.orderNo)}</b></div><div><span>${T('Date', 'तारीख')}</span><b>${d}</b></div></div>
+    <div class="bto"><span>${T('Billed to', 'बिल किसके नाम')}</span><b>${esc(o.name)}</b><div>${esc(o.phone)}</div><div class="sm">${esc(o.address)}</div></div>
+    <table><thead><tr><th>#</th><th>${T('Item', 'सामान')}</th><th class="r">${T('Qty', 'मात्रा')}</th><th class="r">${T('Price', 'दाम')}</th><th class="r">${T('Amount', 'रकम')}</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="bsum"><div><span>${T('Delivery', 'डिलीवरी')}</span><b>${T('Free', 'फ्री')}</b></div><div class="bg"><span>${T('Total', 'कुल')}</span><b>${rupee(o.total)}</b></div></div>
+    <div class="bpay">${T('Payment', 'पेमेंट')}: <b>${pay}</b> · ${paid}${o.status === 'Cancelled' ? ' · <b>' + T('CANCELLED', 'रद्द') + '</b>' : ''}</div>
+    <div class="bf">${T('Thank you for shopping with Miskart!', 'Miskart से खरीदारी के लिए धन्यवाद!')}</div></div>`;
+}
 function orderCard(o, admin){
   const st = o.status;
   const btns = [];
+  if (st !== 'Cancelled') btns.push(`<button class="btn ghost" data-action="bill" data-id="${esc(o.docId)}">🧾 ${T('View / Download bill', 'बिल देखें / डाउनलोड करें')}</button>`);
   if (!admin) {
     if (st === 'Placed') btns.push(`<button class="btn ghost" data-action="cancel" data-id="${esc(o.docId)}">Order cancel karo</button>`);
     if (st === 'Delivered') {
@@ -956,13 +1053,14 @@ function orderCard(o, admin){
     if (st === 'Return requested') btns.push(`<button class="btn" data-action="retok" data-id="${esc(o.docId)}">Return manzoor karo</button><button class="btn ghost red" data-action="retno" data-id="${esc(o.docId)}">Return mana karo</button>`);
     if (st === 'Return approved') btns.push(`<button class="btn" data-action="retdone" data-id="${esc(o.docId)}">Refund / Replacement ho gaya</button>`);
     if (o.refund === 'pending') btns.push(`<button class="btn ghost" data-action="refunded" data-id="${esc(o.docId)}">UPI refund de diya (${rupee(o.total)})</button>`);
+    if (o.geo) btns.push(`<a class="btn ghost" style="display:block;text-align:center;text-decoration:none" href="${esc(mapsUrl(o.geo))}" target="_blank" rel="noopener">📍 ${T('Open exact location in Maps', 'सटीक लोकेशन मैप में खोलें')}</a>`);
     btns.push(`<button class="btn ghost" data-action="sharesup" data-id="${esc(o.docId)}">📤 Order details bhejo (supplier ko)</button>`);
   }
   return `<div class="ord"><div class="ordh"><div><b>${esc(o.orderNo)}</b><div class="sm">${new Date(o.createdAt).toLocaleDateString('en-IN')}</div></div><span class="st ${stCls(st)}">${esc(st)}</span></div>
     ${timeline(o)}
     ${o.tracking ? `<div class="sm" style="margin-bottom:6px">🚚 Courier / Tracking: <b>${esc(o.tracking)}</b></div>` : ''}
     ${admin ? `<div>${esc(o.name)} | <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>` : ''}
-    <div class="sm">${admin ? '' : '📍 '}${esc(o.address)}</div>
+    <div class="sm">${admin ? '' : '📍 '}${esc(o.address)}</div>${o.geo ? `<div class="sm" style="color:var(--g)">✓ ${T('Exact location pinned', 'सटीक लोकेशन जुड़ी है')}</div>` : ''}
     ${(o.items || []).map(i => { const im = (getP(i.id) && getP(i.id).image) || i.image || ''; return `<div class="oit">${im ? `<img src="${esc(im)}" alt="">` : '<span class="noim">🛍️</span>'}<div class="oin"><div>${esc(i.name)}</div><div class="sm">${T('Qty', 'मात्रा')}: ${esc(i.qty)}</div></div></div>`; }).join('')}
     <div class="otot"><span>Total</span><b>${rupee(o.total)}</b></div>
     ${admin ? (o.phoneVerified ? `<div class="sm" style="color:var(--g);margin-top:4px">✔ ${T('Phone verified by OTP', 'फ़ोन OTP से वेरिफाइड')}</div>` : `<div class="sm" style="color:#c62828;margin-top:4px">⚠ ${T('Phone NOT verified - confirm before shipping', 'फ़ोन वेरिफाई नहीं है - भेजने से पहले कन्फर्म करें')}</div>`) : ''}
@@ -1015,9 +1113,10 @@ function notifySeller(subject, message){
       body: JSON.stringify({ service_id: EMAILJS.service, template_id: EMAILJS.template, user_id: EMAILJS.key, template_params: { subject, message } }) }).catch(() => {});
   } catch (e) {}
 }
+const mapsUrl = g => g && g.lat ? 'https://www.google.com/maps?q=' + g.lat + ',' + g.lng : '';
 function orderMsg(o){
   return `Order: ${o.orderNo}\n` + (o.items || []).map(i => `- ${i.name} x ${i.qty}`).join('\n') +
-    `\n\nCustomer: ${o.name}\nPhone: ${o.phone}\nAddress: ${o.address}\n` +
+    `\n\nCustomer: ${o.name}\nPhone: ${o.phone}\nAddress: ${o.address}\n` + (o.geo ? `Location: ${mapsUrl(o.geo)}\n` : '') +
     (o.payMethod === 'UPI' ? `Payment: UPI (UTR ${o.payUtr || '-'}), verify and mark Paid` : `Payment: COD, collect ${rupee(o.total)}`) + `\nTotal: ${rupee(o.total)}`;
 }
 function botReply(q){
@@ -1410,10 +1509,10 @@ const actions = {
 
   /* ----- address book (Account) ----- */
   newaddr: () => { S.acctForm = 'new'; S.pin = {}; render(true); },
-  canceladdr: () => { S.acctForm = null; S.pin = {}; render(true); },
+  canceladdr: () => { S.acctForm = null; S.geoDraft.a = null; S.pin = {}; render(true); },
   editaddr(t){
     const a = myAddrs().find(x => x.id === t.dataset.id); if (!a) return;
-    S.acctForm = a.id; S.pin = a.pinOk ? { pin: a.pincode, status: 'ok', city: a.city, state: a.state, areas: [] } : {}; render(true);
+    S.acctForm = a.id; S.geoDraft.a = a.geo || null; S.pin = a.pinOk ? { pin: a.pincode, status: 'ok', city: a.city, state: a.state, areas: [] } : {}; render(true);
   },
   async saveaddr(){
     const r = readAddrForm('a'); if (r.err) { toast(r.err); return; }
@@ -1422,7 +1521,7 @@ const actions = {
     else list.push(r.a);
     if (!def || !list.find(x => x.id === def)) def = r.a.id;
     S.busy = true; render();
-    try { await persistAddrs(list, def); S.acctForm = null; S.pin = {}; S.busy = false; render(true); toast('Address save ho gaya'); }
+    try { await persistAddrs(list, def); S.acctForm = null; S.geoDraft.a = null; S.pin = {}; S.busy = false; render(true); toast('Address save ho gaya'); }
     catch (e) { S.busy = false; render(); toast('Save nahi hua. Internet check karo.'); }
   },
   async deladdr(t){
@@ -1455,13 +1554,13 @@ const actions = {
     const order = {
       orderNo: 'ORD' + Date.now().toString().slice(-8), uid: S.user.uid, email: (S.profile && S.profile.email) || '',
       createdAt: Date.now(), name: addr.name, phone: addr.phone, address: addrText(addr), addr: { ...addr },
-      status: 'Placed', total, margin, phoneVerified: pv,
+      status: 'Placed', total, margin, phoneVerified: pv, geo: addr.geo || null,
       payMethod: useUpi ? 'UPI' : 'COD', payUtr: utr, payStatus: useUpi ? 'Verify pending' : 'COD',
       items: items.map(c => ({ id: c.id, name: c.p.name, qty: c.qty, unit: c.unit, margin: c.margin || 0, image: /^https?:/.test(c.p.image) ? c.p.image : '' }))
     };
     try {
       await addDoc(collection(db, 'orders'), order);
-      S.cart = []; saveCart(); S.busy = false; S.pay = 'cod'; S.addrSel = null;
+      S.cart = []; saveCart(); S.busy = false; S.pay = 'cod'; S.addrSel = null; S.geoDraft.c = null;
       if (isNew && $id('c_save') && $id('c_save').checked) { try { const l = myAddrs().concat([addr]); await persistAddrs(l, S.profile.defaultAddress || addr.id); } catch (e) {} }
       notifySeller('🆕 New order ' + order.orderNo + ' (' + rupee(total) + ')', orderMsg(order));
       celebrate(order.orderNo); go('orders');
@@ -1537,10 +1636,35 @@ const actions = {
     if (navigator.share) navigator.share({ text }).catch(() => {});
     else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
   },
+  pinloc(t){
+    const p = t.dataset.p, m = $id(p + '_geomsg');
+    if (!navigator.geolocation) { toast(T('Location is not supported on this phone', 'इस फ़ोन में लोकेशन सपोर्ट नहीं है')); return; }
+    if (m) { m.className = 'pinmsg'; m.textContent = T('Getting your location...', 'आपकी लोकेशन ली जा रही है...'); }
+    navigator.geolocation.getCurrentPosition(pos => {
+      const g = { lat: +pos.coords.latitude.toFixed(6), lng: +pos.coords.longitude.toFixed(6), acc: Math.round(pos.coords.accuracy || 0) };
+      S.geoDraft[p] = g;
+      const mm = $id(p + '_geomsg'); if (mm) { mm.className = 'pinmsg ok'; mm.textContent = '✓ ' + T('Location pinned', 'लोकेशन जुड़ गई') + (g.acc ? ' (~' + g.acc + ' m)' : ''); }
+      fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&addressdetails=1&lat=' + g.lat + '&lon=' + g.lng).then(r => r.json()).then(j => {
+        const a = (j && j.address) || {}, set = (id, v) => { const e = $id(p + '_' + id); if (e && v && !e.value.trim()) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); } };
+        set('pin', (a.postcode || '').replace(/\D/g, '').slice(0, 6)); set('city', a.city || a.town || a.county || a.state_district || a.village); set('state', a.state); set('area', a.suburb || a.neighbourhood || a.road);
+      }).catch(() => {});
+    }, err => {
+      const mm = $id(p + '_geomsg'); if (mm) { mm.className = 'pinmsg bad'; mm.textContent = err && err.code === 1 ? T('Please allow location permission', 'कृपया लोकेशन की अनुमति दें') : T('Could not get location. Try near a window or outside.', 'लोकेशन नहीं मिली। खिड़की के पास या बाहर कोशिश करें।'); }
+    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  },
+  bill(t){
+    const o = orderOf(t); if (!o) return;
+    const ov = document.createElement('div'); ov.className = 'billov';
+    ov.innerHTML = `<div class="billbar"><button class="btn ghost" id="bclose">← ${T('Back', 'वापस')}</button><button class="btn" id="bprint">🖨️ ${T('Download / Print PDF', 'PDF डाउनलोड / प्रिंट')}</button></div>${billHtml(o)}<p class="sm bhint">${T('Tip: in the print screen choose "Save as PDF".', 'टिप: प्रिंट स्क्रीन में "Save as PDF" चुनें।')}</p>`;
+    document.body.appendChild(ov); document.body.classList.add('printing');
+    const close = () => { ov.remove(); document.body.classList.remove('printing'); };
+    ov.querySelector('#bclose').onclick = close;
+    ov.querySelector('#bprint').onclick = () => { try { window.print(); } catch (e) { toast(T('Printing is not supported here', 'यहाँ प्रिंट सपोर्ट नहीं है')); } };
+  },
   sharesup(t){
     const o = orderOf(t); if (!o) return;
     const text = `Order ${o.orderNo}\n` + (o.items || []).map(i => `- ${i.name} x ${i.qty}`).join('\n') +
-      `\n\nCustomer: ${o.name}\nPhone: ${o.phone}\nAddress: ${o.address}\n` +
+      `\n\nCustomer: ${o.name}\nPhone: ${o.phone}\nAddress: ${o.address}\n` + (o.geo ? `Location: ${mapsUrl(o.geo)}\n` : '') +
       (o.payMethod === 'UPI' ? 'Payment: Paid (UPI)' : `Payment: COD, collect ${rupee(o.total)}`);
     if (navigator.share) navigator.share({ text }).catch(() => {});
     else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
@@ -1588,6 +1712,8 @@ const actions = {
     if (!confirm(T('Delete this review?', 'यह रिव्यू हटाएँ?'))) return;
     try { await deleteDoc(doc(db, 'reviews', t.dataset.id)); resetRv(S.pid); } catch (e) { toast(T('Could not delete', 'हटाया नहीं जा सका')); }
   },
+  photo(){ const f = $id('ph_file'); if (f) f.click(); },
+  phclear(){ S.photo = null; render(true); },
   async scan(){
     const BD = window.BarcodeDetector;
     if (!BD || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast(T('Scanner is not supported on this phone. Please type in search.', 'इस फ़ोन में स्कैनर सपोर्ट नहीं है। कृपया सर्च में लिखें।')); return; }
@@ -1626,7 +1752,7 @@ const actions = {
     recog.onend = () => { recog = null; setL(false); };
     try { recog.start(); } catch (e) { recog = null; setL(false); }
   },
-  qclear: () => { S.q = ''; const q = $id('q'); if (q) { q.value = ''; q.focus(); } const g = $id('grid'); if (g) g.innerHTML = gridHtml(); updateSug(true); },
+  qclear: () => { S.photo = null; S.q = ''; const q = $id('q'); if (q) { q.value = ''; q.focus(); } const g = $id('grid'); if (g) g.innerHTML = gridHtml(); updateSug(true); },
   sugopen: t => { saveRS(S.q); updateSug(false); actions.open(t); },
   rspick: t => { S.q = t.dataset.q; const q = $id('q'); if (q) q.value = S.q; const g = $id('grid'); if (g) g.innerHTML = gridHtml(); saveRS(S.q); updateSug(false); const x = $id('qx'); if (x) x.hidden = false; if (q) q.blur(); },
   rsclear: () => { try { localStorage.removeItem(RSK); } catch (e) {} updateSug(true); },
@@ -1660,7 +1786,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const id = e.target.id || '';
-  if (id === 'q') { $id('app').classList.remove('anim'); S.q = e.target.value; const g = $id('grid'); if (g) g.innerHTML = gridHtml(); updateSug(true); }
+  if (id === 'q') { $id('app').classList.remove('anim'); S.q = e.target.value; const pb = document.querySelector('.phb'); if (pb && S.q.trim()) pb.remove(); const g = $id('grid'); if (g) g.innerHTML = gridHtml(); updateSug(true); }
   if (id === 'margin') {
     const p = getP(S.pid); const m = Math.max(0, parseInt(e.target.value, 10) || 0);
     if ($id('earn')) $id('earn').textContent = rupee(m);
@@ -1681,6 +1807,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'h_in') { e.preventDefault(); actions.ask({ dataset: {} }); } });
 document.addEventListener('change', async e => {
   const id = e.target.id;
+  if (id === 'ph_file' && e.target.files && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; toast(T('Searching by photo...', 'फोटो से खोज रहे हैं...')); try { await photoSearch(f); } catch (x) { toast(T('Photo search failed', 'फोटो खोज नहीं हो सकी')); } return; }
   if ((id === 's_file' || id === 'rv_file') && e.target.files && e.target.files[0]) {
     const f = e.target.files[0];
     try {

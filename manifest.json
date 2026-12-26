@@ -17,6 +17,13 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
-  ]
+  ],
+  "description": "Miskart - Shop Smart. Live Better. Kurtis, sarees, men, kids, home, beauty and electronics at best prices with Free Delivery and Cash on Delivery."
 }
