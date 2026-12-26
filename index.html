@@ -321,6 +321,15 @@ button:active,.card:active,.pm:active{transform:scale(.97)}
 .cbar b{font-size:20px}
 .cbar .btn{margin:0;flex:1}
 
+.otpov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;display:flex;align-items:flex-end;justify-content:center}
+.otpbox{background:#fff;width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:20px 18px 24px}
+.otpbox h3{margin:0 0 6px;font-size:18px}
+.otpbox input{text-align:center;font-size:22px;letter-spacing:6px;margin:12px 0}
+.otpl{display:flex;justify-content:space-between;margin-top:8px}
+.inst.apk{background:#E8F5E9;border-color:#A5D6A7}
+.inst .apkb{background:var(--p);color:#fff;border-radius:8px;padding:6px 12px;font-weight:700;text-decoration:none;white-space:nowrap}
+.inst .x{background:transparent;color:#777;padding:4px 6px}
+
 </style>
 </head>
 <body>
@@ -674,7 +683,7 @@ function addrCard(a, sel, extra){
 function loginView(){
   const su = S.authMode === 'signup', ph = S.lt === 'phone', step = S.otp.step;
   const tabs = `<div class="tabs2"><button class="${ph ? 'on' : ''}" data-action="ltab" data-t="phone">📱 Mobile (OTP)</button><button class="${ph ? '' : 'on'}" data-action="ltab" data-t="email">✉️ Email</button></div>`;
-  const head = `<div class="langrow">${langBtn()}</div><img class="lg" src="icon-512.png" alt="Miskart"><p class="tag">Shop Smart. Live Better.</p>${tabs}`;
+  const head = `<div class="langrow">${langBtn()}</div><img class="lg" src="icon-512.png" alt="Miskart"><p class="tag">Shop Smart. Live Better.</p>${apkBar()}${tabs}`;
   const err = S.err ? `<p class="err">${esc(S.err)}</p>` : '';
   let form;
   if (ph && step === 'code') {
@@ -754,7 +763,14 @@ document.addEventListener('scroll', e => {
   if (el && el.id === 'na') { const i = Math.round(el.scrollLeft / el.clientWidth); document.querySelectorAll('#nad i').forEach((d, k) => d.classList.toggle('on', k === i)); }
 }, true);
 document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('#na')) naPause = Date.now() + 7000; }, { passive: true });
+const APK_FILE = 'Miskart.apk';
+function inApp(){ try { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone || (document.referrer || '').indexOf('android-app://') === 0; } catch (e) { return false; } }
+function apkBar(){
+  if (S.apkDismissed || inApp() || !/Android/i.test(navigator.userAgent)) return '';
+  return `<div class="inst apk"><span>📲 ${T('Get the Miskart Android app', 'Miskart Android ऐप डाउनलोड करें')}</span><a class="apkb" href="${APK_FILE}" download="Miskart.apk">${T('Download app', 'डाउनलोड')}</a><button class="x" data-action="dismissapk" aria-label="Close">✕</button></div>`;
+}
 function installBar(){
+  if (apkBar()) return apkBar();
   if (!deferredInstall || S.installDismissed) return '';
   return `<div class="inst"><span>📲 ${T('Install the Miskart app on your phone', 'Miskart ऐप अपने फ़ोन में इंस्टॉल करें')}</span><button data-action="installapp">${T('Install', 'इंस्टॉल')}</button><button class="x" data-action="dismissinstall" aria-label="Close">✕</button></div>`;
 }
@@ -894,7 +910,7 @@ function orderCard(o, admin){
     <div class="sm">${admin ? '' : '📍 '}${esc(o.address)}</div>
     ${(o.items || []).map(i => { const im = (getP(i.id) && getP(i.id).image) || i.image || ''; return `<div class="oit">${im ? `<img src="${esc(im)}" alt="">` : '<span class="noim">🛍️</span>'}<div class="oin"><div>${esc(i.name)}</div><div class="sm">${T('Qty', 'मात्रा')}: ${esc(i.qty)}</div></div></div>`; }).join('')}
     <div class="otot"><span>Total</span><b>${rupee(o.total)}</b></div>
-    ${admin && o.phoneVerified ? `<div class="sm" style="color:var(--g);margin-top:4px">✔ ${T('Phone verified by OTP', 'फ़ोन OTP से वेरिफाइड')}</div>` : ''}
+    ${admin ? (o.phoneVerified ? `<div class="sm" style="color:var(--g);margin-top:4px">✔ ${T('Phone verified by OTP', 'फ़ोन OTP से वेरिफाइड')}</div>` : `<div class="sm" style="color:#c62828;margin-top:4px">⚠ ${T('Phone NOT verified - confirm before shipping', 'फ़ोन वेरिफाई नहीं है - भेजने से पहले कन्फर्म करें')}</div>`) : ''}
     ${o.payMethod ? `<div class="sm" style="margin-top:4px">Payment: ${esc(o.payMethod)} · <b>${esc(payTxt(o.payStatus))}</b>${admin && o.payUtr ? ' · UTR ' + esc(o.payUtr) : ''}</div>` : ''}
     ${st === 'Cancelled' ? `<div class="note x">Order cancel hua. Karan: ${esc(o.cancelReason || '-')}${o.refund === 'pending' ? (admin ? '' : '. Aapka UPI payment seller wapas bhejega.') : o.refund === 'done' ? '. Refund ho gaya ✓' : ''}</div>` : ''}
     ${st === 'Return requested' ? `<div class="note w">Return maanga gaya. Karan: ${esc(o.returnReason || '-')}${admin ? '' : '. Seller jald sampark karega.'}</div>` : ''}
@@ -1156,6 +1172,50 @@ function friendly(e){
   if (c.includes('unauthorized-domain')) return 'Is website ka domain Firebase mein authorize nahi hai.';
   return 'Kuch gadbad hui. Dobara try karo.';
 }
+
+/* ----- order-time phone OTP (uses a second Firebase app so the login session is not touched) ----- */
+let vAuth = null; const VERIFIED = new Set();
+function askOrderOtp(phone){
+  return new Promise(resolve => {
+    if ((S.user.phoneNumber && S.user.phoneNumber.endsWith(phone)) || VERIFIED.has(phone)) return resolve('ok');
+    if (!vAuth) vAuth = getAuth(initializeApp(firebaseConfig, 'verify'));
+    let conf = null, rv = null, busy = false;
+    const ov = document.createElement('div'); ov.className = 'otpov';
+    ov.innerHTML = `<div class="otpbox"><h3>📱 ${T('Verify your number', 'अपना नंबर वेरिफाई करें')}</h3>
+      <p class="sm" id="ov_msg">${T('Sending OTP to', 'OTP भेजा जा रहा है')} +91 ${phone}...</p>
+      <input id="ov_code" inputmode="numeric" maxlength="6" placeholder="• • • • • •" autocomplete="one-time-code">
+      <button class="btn" id="ov_ok">${T('Verify & place order', 'वेरिफाई करें और ऑर्डर करें')}</button>
+      <div class="otpl"><button class="lnk2" id="ov_rs">${T('Resend OTP', 'OTP दोबारा भेजें')}</button><button class="lnk2 red" id="ov_x">${T('Cancel', 'रद्द करें')}</button></div>
+      <div id="rc2"></div></div>`;
+    document.body.appendChild(ov);
+    const msg = t => { ov.querySelector('#ov_msg').textContent = t; };
+    const done = r => { try { rv && rv.clear(); } catch (e) {} ov.remove(); resolve(r); };
+    const send = async () => {
+      if (busy) return; busy = true;
+      try {
+        try { rv && rv.clear(); } catch (e) {}
+        ov.querySelector('#rc2').innerHTML = ''; rv = new RecaptchaVerifier(vAuth, 'rc2', { size: 'invisible' });
+        conf = await signInWithPhoneNumber(vAuth, '+91' + phone, rv);
+        msg(T('Enter the 6 digit OTP sent to +91 ' + phone, '+91 ' + phone + ' पर आया 6 अंकों का OTP डालें'));
+      } catch (e) {
+        const c = String((e && e.code) || e);
+        if (c.includes('billing') || c.includes('operation-not-allowed')) { toast(T('OTP service is not enabled yet, placing order without OTP', 'OTP सेवा अभी चालू नहीं है, बिना OTP ऑर्डर हो रहा है')); return done('fallback'); }
+        msg(c.includes('too-many') ? T('Too many tries. Please wait a while and try again.', 'बहुत बार कोशिश हो गई। थोड़ी देर बाद फिर करें।') : c.includes('invalid-phone') ? T('This number is not valid.', 'यह नंबर सही नहीं है।') : T('Could not send OTP. Check internet and tap Resend.', 'OTP नहीं जा सका। इंटरनेट देखकर Resend दबाएँ।'));
+      }
+      busy = false;
+    };
+    ov.querySelector('#ov_rs').onclick = send;
+    ov.querySelector('#ov_x').onclick = () => done('cancel');
+    ov.querySelector('#ov_ok').onclick = async () => {
+      const code = ov.querySelector('#ov_code').value.replace(/\D/g, '');
+      if (code.length !== 6) { msg(T('Enter the 6 digit OTP', '6 अंकों का OTP डालें')); return; }
+      if (!conf) { msg(T('Tap Resend OTP first', 'पहले Resend OTP दबाएँ')); return; }
+      try { await conf.confirm(code); try { await vAuth.signOut(); } catch (e) {} VERIFIED.add(phone); done('ok'); }
+      catch (e) { msg(T('Wrong OTP. Please try again.', 'OTP गलत है। फिर कोशिश करें।')); }
+    };
+    send();
+  });
+}
 let rcv = null, confirmation = null;
 const LP = 'miskart_last_phone';
 function rememberPhone(p, ok){ if (ok && p) { try { localStorage.setItem(LP, p); } catch (e) {} } }
@@ -1180,6 +1240,7 @@ const actions = {
     addRecent(S.pid); resetRv(S.pid);
     go('product');
   },
+  dismissapk(){ S.apkDismissed = true; render(); },
   async installapp(){
     if (!deferredInstall) return;
     deferredInstall.prompt();
@@ -1323,13 +1384,15 @@ const actions = {
     const useUpi = S.pay === 'upi' && !!UPI_ID;
     const utr = useUpi ? val('c_utr') : '';
     if (useUpi && !/^\d{12}$/.test(utr)) { toast('UPI transaction ID (12 digit) daalo'); return; }
+    const otpR = await askOrderOtp(addr.phone); if (otpR === 'cancel') return;
+    const pv = otpR === 'ok';
     S.busy = true; render();
     const total = items.reduce((s, c) => s + c.line, 0);
     const margin = items.reduce((s, c) => s + (c.margin || 0) * c.qty, 0);
     const order = {
       orderNo: 'ORD' + Date.now().toString().slice(-8), uid: S.user.uid, email: (S.profile && S.profile.email) || '',
       createdAt: Date.now(), name: addr.name, phone: addr.phone, address: addrText(addr), addr: { ...addr },
-      status: 'Placed', total, margin, phoneVerified: !!(S.user.phoneNumber && S.user.phoneNumber.endsWith(addr.phone)),
+      status: 'Placed', total, margin, phoneVerified: pv,
       payMethod: useUpi ? 'UPI' : 'COD', payUtr: utr, payStatus: useUpi ? 'Verify pending' : 'COD',
       items: items.map(c => ({ id: c.id, name: c.p.name, qty: c.qty, unit: c.unit, margin: c.margin || 0, image: /^https?:/.test(c.p.image) ? c.p.image : '' }))
     };
