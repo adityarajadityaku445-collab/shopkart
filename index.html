@@ -2,9 +2,9 @@
 <html lang="en-IN">
 <head>
 <meta charset="utf-8">
-<meta name="google-site-verification" content="FsetyyqU4cLB5eIKaf0WOmGmiMmUld4Pkgsr8s2_6yo" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#E85D04">
+<meta name="google-site-verification" content="FsetyyqU4cLB5eIKaf0WOmGmiMmUld4Pkgsr8s2_6yo" />
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -330,6 +330,34 @@ button:active,.card:active,.pm:active{transform:scale(.97)}
 .inst.apk{background:#E8F5E9;border-color:#A5D6A7}
 .inst .apkb{background:var(--p);color:#fff;border-radius:8px;padding:6px 12px;font-weight:700;text-decoration:none;white-space:nowrap}
 .inst .x{background:transparent;color:#777;padding:4px 6px}
+/* UI3: header, nav icons, scanner, pull-to-refresh */
+html,body{overscroll-behavior-y:contain}
+.hdr .logo img{width:44px;height:44px;border-radius:50%;background:#fff;padding:4px;object-fit:contain;box-shadow:0 2px 8px rgba(0,0,0,.25),0 0 0 2px rgba(255,255,255,.55)}
+.hdr .logo .bn{font-size:24px;font-weight:900;letter-spacing:.3px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.25);line-height:1}
+.hdr .logo .bn em{font-style:normal;color:#1F1F1F;text-shadow:none}
+nav{box-shadow:0 -2px 12px rgba(0,0,0,.08);padding:0 4px env(safe-area-inset-bottom)}
+nav button{padding:7px 0 8px;font-size:11px;transition:color .2s}
+nav button span{display:flex;align-items:center;justify-content:center;width:52px;height:30px;margin:0 auto 2px;border-radius:15px;transition:background .25s,transform .25s}
+nav button span svg{display:block}
+nav button.on span{background:rgba(232,93,4,.14);transform:translateY(-2px)}
+nav button.on svg{stroke-width:2.3}
+nav .badge{top:0;left:55%}
+.mic svg{width:22px;height:22px;display:block;color:#444}
+.mic.scan{padding:6px 7px}
+.scanov{position:fixed;inset:0;background:#000;z-index:100;display:flex;align-items:center;justify-content:center}
+.scanov video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scanov .sfr{position:relative;width:70vw;max-width:300px;height:70vw;max-height:300px;border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.8)}
+.scanov .sfr i{position:absolute;left:8px;right:8px;top:10%;height:2px;background:#FF8A00;box-shadow:0 0 10px #FF8A00;animation:sline 1.8s ease-in-out infinite}
+@keyframes sline{0%,100%{top:8%}50%{top:90%}}
+.scanov .stx{position:absolute;left:0;right:0;bottom:12%;text-align:center;color:#fff;font-weight:600;padding:0 24px;text-shadow:0 1px 4px #000}
+.scanov .sclose{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:18px}
+.ptr{position:fixed;left:50%;top:0;width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:0 6px 18px rgba(232,93,4,.35);z-index:50;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.ptr .pring{position:absolute;inset:0;border-radius:50%;border:3px solid #FFE0CC;border-top-color:#E85D04;border-right-color:#FF8A00}
+.ptr img{width:24px;height:24px;object-fit:contain;position:relative}
+.ptr.go .pring{animation:pspin .8s linear infinite;transform:none!important}
+.ptr.go img{animation:ppulse .8s ease-in-out infinite}
+@keyframes pspin{to{transform:rotate(360deg)}}
+@keyframes ppulse{50%{transform:scale(.8)}}
 
 </style>
 </head>
@@ -770,14 +798,40 @@ function apkBar(){
   if (S.apkDismissed || inApp() || !/Android/i.test(navigator.userAgent)) return '';
   return `<div class="inst apk"><span>📲 ${T('Get the Miskart Android app', 'Miskart Android ऐप डाउनलोड करें')}</span><a class="apkb" href="${APK_FILE}" download="Miskart.apk">${T('Download app', 'डाउनलोड')}</a><button class="x" data-action="dismissapk" aria-label="Close">✕</button></div>`;
 }
+function handleScan(val){
+  val = String(val || '').trim(); if (!val) return;
+  let id = null; try { const m = val.match(/[#&?]p=([^&#]+)/); if (m) id = decodeURIComponent(m[1]); } catch (e) {}
+  const pr = S.products.find(p => p.id === id || p.id === val || (p.barcode && String(p.barcode) === val) || (p.sku && String(p.sku) === val));
+  if (pr) { actions.open({ dataset: { id: pr.id } }); return; }
+  S.q = val; const q = $id('q'); if (q) q.value = val;
+  const g = $id('grid'); if (g) g.innerHTML = gridHtml(); updateSug(false);
+  const x = $id('qx'); if (x) x.hidden = false;
+  toast(T('Searching: ', 'खोज रहे हैं: ') + val);
+}
+/* pull to refresh (custom, shown under the search bar) */
+(function(){
+  let y0 = 0, on = false, dist = 0, el = null, busy = false;
+  const mk = () => { if (el) return el; el = document.createElement('div'); el.className = 'ptr'; el.innerHTML = '<div class="pring"></div><img src="bag-192.png" alt="">'; document.body.appendChild(el); return el; };
+  const place = d => { const h = document.querySelector('.hdr'); const top = h ? h.getBoundingClientRect().bottom : 60; const e = mk(); e.style.top = (top + 6) + 'px'; e.style.opacity = Math.min(1, d / 50); e.style.transform = 'translate(-50%,' + (d * .6 - 20) + 'px) scale(' + (.6 + Math.min(.4, d / 150)) + ')'; e.firstChild.style.transform = 'rotate(' + (d * 7) + 'deg)'; };
+  document.addEventListener('touchstart', e => { on = !busy && S.view === 'home' && window.scrollY <= 0 && e.touches.length === 1 && !document.querySelector('.otpov,.scanov'); y0 = e.touches[0].clientY; dist = 0; }, { passive: true });
+  document.addEventListener('touchmove', e => { if (!on) return; const d = e.touches[0].clientY - y0; if (window.scrollY > 0 || d <= 0) { if (el) { el.style.opacity = 0; } dist = 0; return; } dist = Math.min(d * .5, 90); place(dist); }, { passive: true });
+  document.addEventListener('touchend', () => {
+    if (!on) return; on = false;
+    if (dist >= 45 && el) {
+      busy = true; el.classList.add('go'); el.style.opacity = 1; el.style.transform = 'translate(-50%,24px) scale(1)';
+      setTimeout(() => { try { render(); } catch (e) {} el.classList.remove('go'); el.style.opacity = 0; busy = false; toast(T('Refreshed ✓', 'रिफ्रेश हो गया ✓')); }, 1100);
+    } else if (el) el.style.opacity = 0;
+    dist = 0;
+  });
+})();
 function installBar(){
   if (apkBar()) return apkBar();
   if (!deferredInstall || S.installDismissed) return '';
   return `<div class="inst"><span>📲 ${T('Install the Miskart app on your phone', 'Miskart ऐप अपने फ़ोन में इंस्टॉल करें')}</span><button data-action="installapp">${T('Install', 'इंस्टॉल')}</button><button class="x" data-action="dismissinstall" aria-label="Close">✕</button></div>`;
 }
 function homeView(){
-  return `<div class="hdr"><div class="logo"><img src="bag-192.png" alt="">Miskart${langBtn()}<button class="hfav ${S.cat === 'Favourite' ? 'on' : ''}" data-action="favtop" aria-label="Favourite"><em>${S.wish.length ? '❤️' : '🤍'}</em><span>Favourite</span>${S.wish.length ? `<i class="badge">${S.wish.length}</i>` : ''}</button></div>
-    <div class="sb"><span class="si">🔍</span><input id="q" placeholder="${T('Search for kurtis, sarees, earbuds...', 'कुर्ती, साड़ी, ईयरबड खोजें...')}" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"><button class="sx" id="qx" data-action="qclear" aria-label="Clear" ${S.q ? '' : 'hidden'}>✕</button>${SR ? `<button class="mic ${S.listening ? 'on' : ''}" id="mic" data-action="mic" aria-label="Voice search">🎤</button>` : ''}</div><div class="sug" id="sug" hidden></div></div>
+  return `<div class="hdr"><div class="logo"><img src="bag-192.png" alt=""><b class="bn">Mis<em>kart</em></b>${langBtn()}<button class="hfav ${S.cat === 'Favourite' ? 'on' : ''}" data-action="favtop" aria-label="Favourite"><em>${S.wish.length ? '❤️' : '🤍'}</em><span>Favourite</span>${S.wish.length ? `<i class="badge">${S.wish.length}</i>` : ''}</button></div>
+    <div class="sb"><span class="si">🔍</span><input id="q" placeholder="${T('Search for kurtis, sarees, earbuds...', 'कुर्ती, साड़ी, ईयरबड खोजें...')}" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"><button class="sx" id="qx" data-action="qclear" aria-label="Clear" ${S.q ? '' : 'hidden'}>✕</button>${SR ? `<button class="mic ${S.listening ? 'on' : ''}" id="mic" data-action="mic" aria-label="Voice search">🎤</button>` : ''}<button class="mic scan" data-action="scan" aria-label="Scan product">${svg('<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M7 12h10"/>')}</button></div><div class="sug" id="sug" hidden></div></div>
     ${newArrivals()}
     <div class="hero"><h2>Shop Smart. Live Better.</h2><p>Best prices, seedha ghar tak.</p>
       <div class="pills"><span>🚚 Free Delivery</span><span>💵 Cash on Delivery</span>${UPI_ID ? '<span>📲 UPI</span>' : ''}</div></div>
@@ -993,7 +1047,7 @@ function botReply(q){
 
 function helpView(){
   const msgs = S.chat.length ? S.chat : [{ me: false, t: T('Hello! 👋 I am Miskart Help. Pick a question below or type your own.', 'नमस्ते! 👋 मैं Miskart मदद हूँ। नीचे से सवाल चुनें या खुद लिखें।') }];
-  return `<div class="hdr"><button class="back" data-action="nav" data-view="orders">← Wapas</button><div class="logo" style="margin:8px 0 0"><img src="bag-192.png" alt="">Miskart Help${langBtn()}</div></div>
+  return `<div class="hdr"><button class="back" data-action="nav" data-view="orders">← Wapas</button><div class="logo" style="margin:8px 0 0"><img src="icon-192.png" alt="">Miskart Help${langBtn()}</div></div>
   <div class="chat">
     ${msgs.map(m => `<div class="bub ${m.me ? 'me' : ''}">${esc(m.t)}${(m.b || []).map(b => `<button class="chip" data-action="nav" data-view="${b.view}">${esc(b.label)}</button>`).join('')}${m.wa ? `<a class="chip" href="https://wa.me/${SUPPORT_WA}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}</div>`).join('')}
     <div class="qchips">${QUICK().map(q => `<button class="chip" data-action="ask" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
@@ -1069,11 +1123,19 @@ function sellerView(){
     <div class="tabs"><button class="${S.sTab === 'products' ? 'on' : ''}" data-action="stab" data-t="products">Product add</button><button class="${S.sTab === 'orders' ? 'on' : ''}" data-action="stab" data-t="orders">Orders${pending ? ' (' + pending + ')' : ''}</button></div>${body}`;
 }
 
+const svg = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const NAVI = {
+  home: svg('<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5a1 1 0 0 0 1 1H10v-5.5h4v5.5h3.5a1 1 0 0 0 1-1V10"/>'),
+  cart: svg('<path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.4 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>'),
+  orders: svg('<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>'),
+  account: svg('<circle cx="12" cy="8" r="4"/><path d="M4 20.5c.8-4 4-6 8-6s7.2 2 8 6"/>'),
+  seller: svg('<path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5c0 1.4 1.1 2.5 2.5 2.5S9 10.9 9 9.5c0 1.4 1.1 2.5 2.5 2.5h1c1.4 0 2.5-1.1 2.5-2.5 0 1.4 1.1 2.5 2.5 2.5S20 10.9 20 9.5"/><path d="M5.5 12v8h13v-8"/><path d="M10 20v-4.5h4V20"/>')
+};
 function shell(inner){
   const n = cartCount();
   const active = ({ product: 'home', checkout: 'cart' })[S.view] || S.view;
-  const tabs = [['home','🏠','Home'],['cart','🛒','Cart'],['orders','📦','Orders'],['account','👤','Account']];
-  if (isSeller()) tabs.push(['seller','🏪','Seller']);
+  const tabs = [['home', NAVI.home, T('Home', 'होम')], ['cart', NAVI.cart, T('Cart', 'कार्ट')], ['orders', NAVI.orders, T('Orders', 'ऑर्डर')], ['account', NAVI.account, T('Account', 'अकाउंट')]];
+  if (isSeller()) tabs.push(['seller', NAVI.seller, T('Seller', 'सेलर')]);
   return `<main>${inner}</main><datalist id="states">${STATES.map(s => `<option value="${s}">`).join('')}</datalist><nav>${tabs.map(([v, i, l]) =>
     `<button class="${active === v ? 'on' : ''}" data-action="nav" data-view="${v}"><span>${i}</span>${l}${v === 'cart' && n ? `<i class="badge">${n}</i>` : ''}</button>`).join('')}</nav>`;
 }
@@ -1525,6 +1587,27 @@ const actions = {
   async rvdel(t){
     if (!confirm(T('Delete this review?', 'यह रिव्यू हटाएँ?'))) return;
     try { await deleteDoc(doc(db, 'reviews', t.dataset.id)); resetRv(S.pid); } catch (e) { toast(T('Could not delete', 'हटाया नहीं जा सका')); }
+  },
+  async scan(){
+    const BD = window.BarcodeDetector;
+    if (!BD || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast(T('Scanner is not supported on this phone. Please type in search.', 'इस फ़ोन में स्कैनर सपोर्ट नहीं है। कृपया सर्च में लिखें।')); return; }
+    if (document.querySelector('.scanov')) return;
+    let stream = null, timer = null, det;
+    try { det = new BD(); } catch (e) { toast(T('Scanner is not supported on this phone.', 'इस फ़ोन में स्कैनर सपोर्ट नहीं है।')); return; }
+    const ov = document.createElement('div'); ov.className = 'scanov';
+    ov.innerHTML = `<video playsinline muted autoplay></video><div class="sfr"><i></i></div><div class="stx">${T('Point the camera at the product barcode or QR', 'कैमरा प्रोडक्ट के बारकोड या QR पर रखें')}</div><button class="sclose" aria-label="Close">✕</button>`;
+    document.body.appendChild(ov);
+    const stop = () => { clearInterval(timer); try { stream && stream.getTracks().forEach(t => t.stop()); } catch (e) {} ov.remove(); };
+    ov.querySelector('.sclose').onclick = stop;
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); }
+    catch (e) { stop(); toast(T('Please allow camera permission', 'कृपया कैमरा की अनुमति दें')); return; }
+    const v = ov.querySelector('video'); v.srcObject = stream; try { const pp = v.play(); pp && pp.catch && pp.catch(() => {}); } catch (e) {}
+    let busy = false;
+    timer = setInterval(async () => {
+      if (busy) return; busy = true;
+      try { const r = await det.detect(v); if (r && r.length) { const val = r[0].rawValue; stop(); handleScan(val); } } catch (e) {}
+      busy = false;
+    }, 350);
   },
   mic(){
     if (!SR) return;
