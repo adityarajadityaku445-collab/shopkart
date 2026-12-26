@@ -420,6 +420,8 @@ const db = getFirestore(fbApp);
 const CATS = ['Sab','Favourite','Kurtis','Sarees','Men','Kids','Home','Beauty','Electronics'];
 const PCATS = CATS.filter(c => c !== 'Sab' && c !== 'Favourite');
 const STATUS = ['Placed','Shipped','Delivered'];
+const RETURN_OPTS = [0, 3, 7, 10, 15, 30];
+const retDays = p => (p && typeof p.returnDays === 'number') ? p.returnDays : RETURN_DAYS;
 const RETURN_DAYS = 7;                 // delivery ke baad itne din tak return maang sakte hain
 const SUPPORT_WA = '';                 // WhatsApp number country code ke saath, jaise '917362859403'. Khaali ho toh button nahi dikhega.
 const SITE_URL = 'https://adityarajadityaku445-collab.github.io/shopkart/';
@@ -943,7 +945,7 @@ function productView(){
       <div class="earn">Aapki kamai per piece: <span id="earn">${rupee(S.prefM || 0)}</span></div>
       <button class="btn green" data-action="share">WhatsApp / Share karo</button></div>` : `<div class="box"><button class="btn green" data-action="share">WhatsApp / Share karo</button></div>`}
     <div class="box"><button class="btn" data-action="addcart" ${out ? 'disabled' : ''}>${out ? 'Out of stock' : 'Cart mein daalo'}</button>
-      <div class="trust"><span>🚚<br>Free Delivery</span><span>💵<br>Cash on Delivery</span>${UPI_ID ? '<span>📲<br>UPI Payment</span>' : ''}<span>↩️<br>${RETURN_DAYS} din return</span></div></div>
+      <div class="trust"><span>🚚<br>Free Delivery</span><span>💵<br>Cash on Delivery</span>${UPI_ID ? '<span>📲<br>UPI Payment</span>' : ''}<span>↩️<br>${retDays(p) > 0 ? T(retDays(p) + ' days return', retDays(p) + ' दिन रिटर्न') : T('No return', 'रिटर्न नहीं')}</span></div></div>
     ${similarHtml(p)}`;
 }
 function similarHtml(p){
@@ -1014,9 +1016,11 @@ function timeline(o){
   const idx = STATUS.indexOf(o.status); if (idx < 0) return '';
   return `<div class="tl">${STATUS.map((s, i) => `<div class="tp ${i <= idx ? 'on' : ''}"><i></i><span>${s}</span></div>`).join('')}</div>`;
 }
+const orderRetDays = o => typeof o.returnDays === 'number' ? o.returnDays : RETURN_DAYS;
 function returnLeft(o){
-  const base = o.deliveredAt || o.createdAt || 0;
-  return Math.ceil((base + RETURN_DAYS * 864e5 - Date.now()) / 864e5);
+  const base = o.deliveredAt || o.createdAt || 0, d = orderRetDays(o);
+  if (d <= 0) return 0;
+  return Math.ceil((base + d * 864e5 - Date.now()) / 864e5);
 }
 const BIZ = { name: 'Miskart', tag: 'Shop Smart. Live Better.', address: '', gstin: '', phone: '' };   // bill par dikhne wali seller jaankari (khaali ho to nahi dikhegi)
 function billHtml(o){
@@ -1041,7 +1045,7 @@ function orderCard(o, admin){
     if (st === 'Placed') btns.push(`<button class="btn ghost" data-action="cancel" data-id="${esc(o.docId)}">Order cancel karo</button>`);
     if (st === 'Delivered') {
       const left = returnLeft(o);
-      btns.push(left > 0 ? `<button class="btn ghost" data-action="retreq" data-id="${esc(o.docId)}">Return / Replace maango (${left} din bache)</button>` : '<div class="sm">Return ka time (' + RETURN_DAYS + ' din) khatam ho gaya.</div>');
+      btns.push(left > 0 ? `<button class="btn ghost" data-action="retreq" data-id="${esc(o.docId)}">${T('Request Return / Replace', 'रिटर्न / रिप्लेस माँगें')} (${left} ${T('days left', 'दिन बचे')})</button>` : `<div class="sm">${orderRetDays(o) <= 0 ? T('This product has no return policy.', 'इस प्रोडक्ट पर रिटर्न नहीं है।') : T('Return window (' + orderRetDays(o) + ' days) is over.', 'रिटर्न का समय (' + orderRetDays(o) + ' दिन) खत्म हो गया।')}</div>`);
     }
     if (st === 'Delivered' || st === 'Cancelled' || st === 'Returned') btns.push(`<button class="btn ghost" data-action="reorder" data-id="${esc(o.docId)}">🔁 Dubara order karo</button>`);
     if (SUPPORT_WA) btns.push(`<a class="btn ghost" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/${SUPPORT_WA}?text=${encodeURIComponent('Order ' + o.orderNo + ' ke baare mein madad chahiye')}">💬 Madad chahiye? WhatsApp</a>`);
@@ -1125,7 +1129,7 @@ function botReply(q){
   const go2 = (en, hi, view) => ({ label: T(en, hi), view });
   if (has('hello', ' hi ', 'hey', 'namaste', 'नमस्ते')) return { t: T('Hello! 👋 I am Miskart Help. You can ask me about orders, delivery, returns or payment.', 'नमस्ते! 👋 मैं Miskart मदद हूँ। आप ऑर्डर, डिलीवरी, रिटर्न या पेमेंट के बारे में पूछ सकते हैं।') };
   if (has('cancel', 'रद्द', 'कैंसिल')) return { t: T('An order can be cancelled while its status is "Placed" (not shipped yet). Open the Orders tab, tap "Cancel order" on that order and write a reason. After shipping it cannot be cancelled, but after delivery you can request a return within ' + RETURN_DAYS + ' days.', 'ऑर्डर तब रद्द हो सकता है जब उसका स्टेटस "ऑर्डर हुआ" हो (अभी भेजा नहीं गया)। ऑर्डर टैब में उस ऑर्डर पर "ऑर्डर रद्द करें" दबाएँ और कारण लिखें। भेजे जाने के बाद रद्द नहीं होता, पर डिलीवरी के बाद आप ' + RETURN_DAYS + ' दिन में रिटर्न माँग सकते हैं।'), b: [go2('My orders', 'मेरे ऑर्डर', 'orders')] };
-  if (has('return', 'replace', 'refund', 'exchange', 'wapas', 'kharab', 'damage', 'defect', 'रिटर्न', 'रिप्लेस', 'रिफंड', 'वापस', 'खराब')) return { t: T('Within ' + RETURN_DAYS + ' days of delivery, open the Orders tab, tap "Request return / replace" and write the reason (e.g. wrong size, defective). The seller will approve and contact you. Refunds for UPI-paid orders come back to your UPI.', 'डिलीवरी के ' + RETURN_DAYS + ' दिन के अंदर ऑर्डर टैब में "रिटर्न / रिप्लेस माँगें" दबाएँ और कारण लिखें (जैसे साइज़ गलत, खराब निकला)। सेलर मंज़ूर करके आपसे संपर्क करेगा। UPI से पेमेंट किए ऑर्डर का रिफंड UPI पर आता है।'), b: [go2('My orders', 'मेरे ऑर्डर', 'orders')] };
+  if (has('return', 'replace', 'refund', 'exchange', 'wapas', 'kharab', 'damage', 'defect', 'रिटर्न', 'रिप्लेस', 'रिफंड', 'वापस', 'खराब')) return { t: T('Within the return period shown on the product page (varies by product, some have no return), after delivery open the Orders tab, tap "Request return / replace" and write the reason (e.g. wrong size, defective). The seller will approve and contact you. Refunds for UPI-paid orders come back to your UPI.', 'डिलीवरी के बाद प्रोडक्ट पेज पर दिखे रिटर्न समय (हर प्रोडक्ट का अलग, कुछ पर रिटर्न नहीं) के अंदर ऑर्डर टैब में "रिटर्न / रिप्लेस माँगें" दबाएँ और कारण लिखें (जैसे साइज़ गलत, खराब निकला)। सेलर मंज़ूर करके आपसे संपर्क करेगा। UPI से पेमेंट किए ऑर्डर का रिफंड UPI पर आता है।'), b: [go2('My orders', 'मेरे ऑर्डर', 'orders')] };
   if (has('order', 'track', 'status', 'parcel', 'kahan', 'where', 'ऑर्डर', 'कहाँ', 'कहां')) {
     const o = myOrders()[0];
     if (!o) return { t: T('You have no orders yet. Go to Home and add a product you like to your cart.', 'आपका अभी कोई ऑर्डर नहीं है। होम पर जाकर पसंद का प्रोडक्ट कार्ट में डालें।'), b: [go2('Start shopping', 'शॉपिंग करें', 'home')] };
@@ -1202,6 +1206,8 @@ function sellerView(){
       ${ep ? `<div class="note w"><b>${T('Editing product', 'प्रोडक्ट बदल रहे हैं')}</b></div>` : ''}
       <input id="s_name" placeholder="Product ka naam" value="${esc(ep ? ep.name : '')}">
       <div class="two"><input id="s_price" type="number" inputmode="numeric" placeholder="Price ₹" value="${ep ? esc(ep.price) : ''}"><input id="s_mrp" type="number" inputmode="numeric" placeholder="MRP ₹" value="${ep ? esc(ep.mrp) : ''}"><input id="s_stock" type="number" inputmode="numeric" placeholder="Stock" value="${ep ? esc(ep.stock) : ''}"></div>
+      <div class="sm" style="margin:2px 0 4px">↩️ ${T('Return policy for this product', 'इस प्रोडक्ट की रिटर्न पॉलिसी')}</div>
+      <select id="s_ret">${RETURN_OPTS.map(d => `<option value="${d}" ${(ep ? retDays(ep) : RETURN_DAYS) === d ? 'selected' : ''}>${d === 0 ? T('No return', 'रिटर्न नहीं') : T(d + ' days return', d + ' दिन रिटर्न')}</option>`).join('')}</select>
       <select id="s_cat">${PCATS.map(c => `<option value="${c}" ${ep && ep.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
       ${prev ? `<img class="upv" src="${esc(prev)}" alt="">` : ''}
       <label class="upl">📷 ${prev ? T('Change photo', 'फोटो बदलें') : T('Upload product photo', 'प्रोडक्ट की फोटो डालें')}<input type="file" id="s_file" accept="image/*" hidden></label>
@@ -1554,9 +1560,9 @@ const actions = {
     const order = {
       orderNo: 'ORD' + Date.now().toString().slice(-8), uid: S.user.uid, email: (S.profile && S.profile.email) || '',
       createdAt: Date.now(), name: addr.name, phone: addr.phone, address: addrText(addr), addr: { ...addr },
-      status: 'Placed', total, margin, phoneVerified: pv, geo: addr.geo || null,
+      status: 'Placed', total, margin, phoneVerified: pv, returnDays: Math.min(...items.map(c => retDays(c.p))), geo: addr.geo || null,
       payMethod: useUpi ? 'UPI' : 'COD', payUtr: utr, payStatus: useUpi ? 'Verify pending' : 'COD',
-      items: items.map(c => ({ id: c.id, name: c.p.name, qty: c.qty, unit: c.unit, margin: c.margin || 0, image: /^https?:/.test(c.p.image) ? c.p.image : '' }))
+      items: items.map(c => ({ id: c.id, name: c.p.name, qty: c.qty, returnDays: retDays(c.p), unit: c.unit, margin: c.margin || 0, image: /^https?:/.test(c.p.image) ? c.p.image : '' }))
     };
     try {
       await addDoc(collection(db, 'orders'), order);
@@ -1676,7 +1682,7 @@ const actions = {
     try {
       await addDoc(collection(db, 'products'), {
         name, price, mrp: Number(val('s_mrp')) || price, category: val('s_cat') || 'Home',
-        stock: Number(val('s_stock')) || 0, description: val('s_desc'),
+        stock: Number(val('s_stock')) || 0, description: val('s_desc'), returnDays: Number(val('s_ret')),
         image: S.imgData || val('s_img') || `https://picsum.photos/seed/${Date.now()}/500/500`,
         sellerUid: S.user.uid, createdAt: Date.now()
       });
@@ -1691,7 +1697,7 @@ const actions = {
     if (!name || !(price > 0)) { toast('Naam aur price zaroori hai'); return; }
     S.busy = true; render();
     try {
-      await updateDoc(doc(db, 'products', id), { name, price, mrp: Number(val('s_mrp')) || price, category: val('s_cat') || ep.category, stock: Number(val('s_stock')) || 0, description: val('s_desc'), image: S.imgData || val('s_img') || ep.image });
+      await updateDoc(doc(db, 'products', id), { name, price, mrp: Number(val('s_mrp')) || price, category: val('s_cat') || ep.category, stock: Number(val('s_stock')) || 0, description: val('s_desc'), returnDays: Number(val('s_ret')), image: S.imgData || val('s_img') || ep.image });
       S.busy = false; S.editId = null; S.imgData = null; render(true); toast(T('Product updated', 'प्रोडक्ट अपडेट हो गया'));
     } catch (e) { S.busy = false; render(); toast(T('Could not update. Is your account a seller?', 'अपडेट नहीं हुआ। क्या आपका अकाउंट सेलर है?')); }
   },
