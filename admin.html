@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Miskart Admin</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1F1F1F">
+<link rel="manifest" href="admin-manifest.json">
+<link rel="icon" type="image/png" href="icon-admin-192.png">
+<link rel="apple-touch-icon" href="icon-admin-192.png">
+<style>
+:root{--p:#E85D04;--d:#1F1F1F;--g:#2E7D32;--r:#C62828;--b:#E6E1DA;--bg:#F5F3F0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#222;overscroll-behavior-y:contain}
+button,input,select{font:inherit}
+button{border:0;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--d);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px}
+header img{width:38px;height:38px;border-radius:50%;background:#fff;padding:3px;object-fit:contain}
+header b{font-size:18px;flex:1}header b em{font-style:normal;color:var(--p)}
+header .out{background:#333;color:#fff;border-radius:8px;padding:7px 11px;font-size:13px}
+.wrap{max-width:780px;margin:0 auto;padding:10px 10px 90px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--b);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;padding:9px 0 8px;font-size:12px;color:#777;font-weight:600}
+nav button i{display:block;font-style:normal;font-size:20px}
+nav button.on{color:var(--p)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.stats div{background:#fff;border-radius:10px;padding:10px 4px;text-align:center;font-size:11px;color:#777;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.stats b{display:block;font-size:17px;color:#222}
+.bar{display:flex;gap:8px;margin-bottom:8px}
+.bar input,.bar select,.fld{flex:1;min-width:0;padding:10px;border:1px solid var(--b);border-radius:10px;background:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.chips button{background:#fff;border:1px solid var(--b);border-radius:18px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.chips button.on{background:var(--p);color:#fff;border-color:var(--p)}
+.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 5px rgba(0,0,0,.07)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.st{border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700;background:#eee}
+.st.Placed{background:#FFF3E0;color:#E65100}.st.Shipped{background:#E3F2FD;color:#1565C0}.st.Delivered{background:#E8F5E9;color:var(--g)}
+.st.Cancelled,.st.Returned,.st.Return\ rejected{background:#FDECEA;color:var(--r)}.st.Return\ requested,.st.Return\ approved{background:#FFF8E1;color:#F57F17}
+.sm{font-size:12px;color:#777}
+.it{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #f0ece6;font-size:14px}
+.it img{width:38px;height:38px;border-radius:8px;object-fit:cover;background:#eee}
+.it .sp{font-size:11px;color:var(--p)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.btn{background:var(--p);color:#fff;border-radius:9px;padding:9px 12px;font-weight:700;font-size:13px;text-decoration:none;display:inline-block}
+.btn.g{background:#eee;color:#222}.btn.r{background:#FDECEA;color:var(--r)}.btn.k{background:var(--d)}
+.login{max-width:360px;margin:60px auto;background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+.login input{width:100%;padding:12px;border:1px solid var(--b);border-radius:10px;margin-bottom:10px}
+.err{color:var(--r);font-size:13px;margin-bottom:8px}
+h3{margin:14px 0 8px}
+.empty{text-align:center;color:#999;padding:30px}
+.sel{padding:8px;border:1px solid var(--b);border-radius:8px;background:#fff}
+.ptr{text-align:center;color:#999;font-size:12px;padding:4px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, doc, onSnapshot, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyCU2fmcQyLx-vOk-J7RlOuAejtk2x5Xlgs",
+  authDomain: "shopkart-7c2ac.firebaseapp.com",
+  projectId: "shopkart-7c2ac",
+  storageBucket: "shopkart-7c2ac.firebasestorage.app",
+  messagingSenderId: "914194544407",
+  appId: "1:914194544407:web:15c083eba382eaf6d9a952"
+};
+const fbApp = initializeApp(firebaseConfig), auth = getAuth(fbApp), db = getFirestore(fbApp);
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rupee = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+const STATUSES = ['Placed', 'Shipped', 'Delivered', 'Cancelled', 'Return requested', 'Return approved', 'Return rejected', 'Returned'];
+const S = { user: null, ready: false, admin: false, err: '', tab: 'orders', orders: [], products: [], users: [], q: '', st: 'All', sup: 'All', per: 'All', uq: '', pq: '', open: null, busy: false };
+let unsubs = [];
+
+function stopAll(){ unsubs.forEach(u => u()); unsubs = []; }
+onAuthStateChanged(auth, user => {
+  stopAll(); S.user = user; S.admin = false; S.ready = !user; S.orders = []; S.products = []; S.users = [];
+  if (!user) { render(); return; }
+  unsubs.push(onSnapshot(doc(db, 'users', user.uid), snap => {
+    const role = snap.exists() ? snap.data().role : 'customer';
+    if (role === 'seller' || role === 'admin') {
+      if (!S.admin) { S.admin = true; startData(); }
+    } else { S.admin = false; S.err = 'Ye account admin nahi hai.'; signOut(auth); }
+    S.ready = true; render();
+  }, () => { S.err = 'Account padh nahi paye.'; signOut(auth); }));
+});
+function startData(){
+  unsubs.push(onSnapshot(collection(db, 'orders'), s => { S.orders = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); render(true); }, e => { toast('Orders nahi aaye: ' + e.code); }));
+  unsubs.push(onSnapshot(collection(db, 'products'), s => { S.products = s.docs.map(d => ({ id: d.id, ...d.data() })); render(true); }, () => {}));
+  unsubs.push(onSnapshot(collection(db, 'users'), s => { S.users = s.docs.map(d => ({ id: d.id, ...d.data() })); render(true); }, e => { toast('Users nahi aaye (Firestore Rules publish kiye?): ' + e.code); }));
+}
+let tt; function toast(m){ let t = $('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.style.cssText = 'position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;z-index:50;font-size:14px;max-width:90%'; document.body.appendChild(t); } t.textContent = m; t.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => t.style.display = 'none', 2600); }
+
+const supName = uid => { if (!uid) return 'Unassigned'; const u = S.users.find(x => x.id === uid); return u ? (u.supplierName || u.name || u.email || u.phone || 'Supplier') + (u.role === 'supplier' ? '' : ' (Admin)') : 'Unknown'; };
+const suppliers = () => S.users.filter(u => u.role === 'supplier');
+function inPeriod(o){
+  if (S.per === 'All') return true; const d = S.per === 'Today' ? 1 : S.per === '7 days' ? 7 : 30;
+  const start = new Date(); start.setHours(0, 0, 0, 0); return (o.createdAt || 0) >= start.getTime() - (d - 1) * 864e5;
+}
+function filtered(){
+  const q = S.q.trim().toLowerCase();
+  return S.orders.filter(o => {
+    if (S.st !== 'All' && !(S.st === 'Returns' ? /^Return/.test(o.status) : o.status === S.st)) return false;
+    if (S.sup !== 'All' && !(o.supplierIds || []).includes(S.sup)) return false;
+    if (!inPeriod(o)) return false;
+    if (q && !(String(o.orderNo).toLowerCase().includes(q) || String(o.name || '').toLowerCase().includes(q) || String(o.phone || '').includes(q) || String(o.address || '').toLowerCase().includes(q))) return false;
+    return true;
+  });
+}
+const fmt = t => new Date(t || 0).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+const mapsUrl = g => g && g.lat ? 'https://www.google.com/maps?q=' + g.lat + ',' + g.lng : '';
+
+function loginView(){
+  return `<div class="login"><div style="text-align:center"><img src="icon-admin-192.png" width="72" alt=""><h2 style="margin:6px 0 2px">Miskart <span style="color:var(--p)">Admin</span></h2><div class="sm" style="margin-bottom:14px">Sirf owner ke liye</div></div>
+  ${S.err ? `<div class="err">${esc(S.err)}</div>` : ''}
+  <input id="em" type="email" placeholder="Email" autocapitalize="none" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+  <button class="btn" style="width:100%;padding:12px" data-a="login">${S.busy ? 'Ruko...' : 'Login'}</button></div>`;
+}
+function ordersView(){
+  const all = S.orders, list = filtered();
+  const live = all.filter(o => !['Cancelled', 'Returned'].includes(o.status));
+  const sales = live.reduce((s, o) => s + (o.total || 0), 0);
+  const pend = all.filter(o => ['Placed', 'Return requested'].includes(o.status)).length;
+  const chips = ['All', 'Placed', 'Shipped', 'Delivered', 'Cancelled', 'Returns'];
+  return `<div class="stats"><div><b>${all.length}</b>Orders</div><div><b>${pend}</b>Action baaki</div><div><b>${rupee(sales)}</b>Sales</div><div><b>${all.filter(o => o.status === 'Delivered').length}</b>Delivered</div></div>
+  <div class="bar"><input id="q" placeholder="Order no, naam, phone, address..." value="${esc(S.q)}"></div>
+  <div class="chips">${chips.map(c => `<button class="${S.st === c ? 'on' : ''}" data-a="st" data-v="${c}">${c}</button>`).join('')}</div>
+  <div class="bar"><select id="sup"><option value="All">Sab suppliers</option>${suppliers().map(u => `<option value="${u.id}" ${S.sup === u.id ? 'selected' : ''}>${esc(supName(u.id))}</option>`).join('')}</select>
+  <select id="per">${['All', 'Today', '7 days', '30 days'].map(p => `<option ${S.per === p ? 'selected' : ''}>${p}</option>`).join('')}</select></div>
+  <div class="row" style="margin:4px 0 8px"><span class="sm">${list.length} orders | ${rupee(list.filter(o => !['Cancelled', 'Returned'].includes(o.status)).reduce((s, o) => s + (o.total || 0), 0))}</span><button class="btn k" data-a="csv">⬇ CSV download</button></div>
+  ${list.length ? list.map(orderCard).join('') : '<div class="empty">Koi order nahi</div>'}`;
+}
+function orderCard(o){
+  const op = S.open === o.id;
+  const sups = [...new Set((o.supplierIds || []))].map(supName).join(', ');
+  const items = (o.items || []).map(i => `<div class="it"><img src="${esc(i.image || (S.products.find(p => p.id === i.id) || {}).image || '')}" alt=""><div style="flex:1;min-width:0">${esc(i.name)} <b>x${esc(i.qty)}</b>${i.sellerUid ? `<div class="sp">🏭 ${esc(supName(i.sellerUid))}</div>` : ''}</div><div>${i.unit ? rupee(i.unit * i.qty) : ''}</div></div>`).join('');
+  const ph = String(o.phone || '').replace(/\D/g, '').slice(-10);
+  return `<div class="card"><div class="row" data-a="toggle" data-id="${o.id}" style="cursor:pointer"><div><b>${esc(o.orderNo)}</b> <span class="sm">${fmt(o.createdAt)}</span><div style="font-size:14px">${esc(o.name)} · ${esc(o.phone)}</div></div><div style="text-align:right"><span class="st ${esc(o.status)}">${esc(o.status)}</span><div><b>${rupee(o.total)}</b></div></div></div>
+  ${sups ? `<div class="sm">🏭 ${esc(sups)}</div>` : ''}
+  ${op ? `<div class="sm" style="margin:6px 0">📍 ${esc(o.address)}</div>${items}
+  <div class="sm" style="margin-top:6px">Payment: ${esc(o.payMethod || '-')} · <b>${esc(o.payStatus || '-')}</b>${o.payUtr ? ' · UTR ' + esc(o.payUtr) : ''}${o.tracking ? ' · 🚚 ' + esc(o.tracking) : ''}${o.margin > 0 ? ' · Margin ' + rupee(o.margin) : ''}</div>
+  <div class="sm">${o.phoneVerified ? '✔ Phone OTP verified' : '⚠ Phone verify nahi'}${o.cancelReason ? ' · Cancel: ' + esc(o.cancelReason) : ''}${o.returnReason ? ' · Return: ' + esc(o.returnReason) : ''}</div>
+  <div class="acts"><select class="sel" id="ns_${o.id}">${STATUSES.map(s => `<option ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select><button class="btn" data-a="setst" data-id="${o.id}">Status save</button>
+  ${o.payStatus === 'Verify pending' ? `<button class="btn g" data-a="paid" data-id="${o.id}">Paid mark</button>` : ''}
+  ${o.refund === 'pending' ? `<button class="btn g" data-a="refunded" data-id="${o.id}">Refund de diya</button>` : ''}
+  <a class="btn g" href="tel:${esc(o.phone)}">📞 Call</a><a class="btn g" target="_blank" rel="noopener" href="https://wa.me/91${ph}?text=${encodeURIComponent('Namaste ' + (o.name || '') + ', aapka Miskart order ' + o.orderNo + ' (' + o.status + ')')}">💬 WhatsApp</a>
+  ${o.geo ? `<a class="btn g" target="_blank" rel="noopener" href="${esc(mapsUrl(o.geo))}">📍 Map</a>` : ''}</div>` : ''}</div>`;
+}
+function suppliersView(){
+  const sup = suppliers(), q = S.uq.trim().toLowerCase();
+  const cand = q ? S.users.filter(u => u.role !== 'supplier' && u.role !== 'seller' && u.role !== 'admin' && (String(u.name || '').toLowerCase().includes(q) || String(u.email || '').toLowerCase().includes(q) || String(u.phone || '').includes(q))).slice(0, 15) : [];
+  return `<h3 style="margin-top:4px">Suppliers (${sup.length})</h3>
+  ${sup.length ? sup.map(u => { const os = S.orders.filter(o => (o.supplierIds || []).includes(u.id)); const pr = S.products.filter(p => p.sellerUid === u.id).length; return `<div class="card"><div class="row"><div><b>${esc(supName(u.id))}</b><div class="sm">${esc(u.email || u.phone || '')}</div></div><button class="btn r" data-a="unsup" data-id="${u.id}">Hatao</button></div><div class="sm" style="margin-top:6px">${pr} products · ${os.length} orders · ${rupee(os.filter(o => !['Cancelled', 'Returned'].includes(o.status)).reduce((s, o) => s + (o.total || 0), 0))}</div></div>`; }).join('') : '<div class="empty">Abhi koi supplier nahi</div>'}
+  <h3>Naya supplier jodo</h3><div class="sm" style="margin-bottom:6px">Supplier pehle Miskart app me apne naam se account banaye. Phir yahan uska naam, email ya phone likh ke search karo aur "Supplier banao" dabao.</div>
+  <input class="fld" id="uq" style="width:100%;margin-bottom:8px" placeholder="Naam / email / phone" value="${esc(S.uq)}">
+  ${cand.map(u => `<div class="card row"><div><b>${esc(u.name || '-')}</b><div class="sm">${esc(u.email || u.phone || '')}</div></div><button class="btn" data-a="mksup" data-id="${u.id}">Supplier banao</button></div>`).join('')}${q && !cand.length ? '<div class="empty">Koi user nahi mila</div>' : ''}`;
+}
+function productsView(){
+  const q = S.pq.trim().toLowerCase();
+  const list = S.products.filter(p => !q || String(p.name || '').toLowerCase().includes(q));
+  const opts = uid => `<option value="" ${!uid ? 'selected' : ''}>Unassigned</option><option value="${esc(S.user.uid)}" ${uid === S.user.uid ? 'selected' : ''}>Main (Admin)</option>${suppliers().map(u => `<option value="${u.id}" ${uid === u.id ? 'selected' : ''}>${esc(supName(u.id))}</option>`).join('')}`;
+  return `<div class="bar"><input id="pq" placeholder="Product search" value="${esc(S.pq)}"></div><div class="sm" style="margin-bottom:6px">${list.length} products</div>
+  ${list.map(p => `<div class="card"><div class="it" style="border:0;padding:0"><img src="${esc(p.image)}" alt=""><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="sm">${rupee(p.price)} · Stock ${esc(p.stock)}</div></div><button class="btn r" data-a="delp" data-id="${p.id}">🗑</button></div><div class="sm" style="margin:6px 0 3px">Supplier:</div><select class="sel" style="width:100%" data-a="assign" data-id="${p.id}">${opts(p.sellerUid)}</select></div>`).join('')}`;
+}
+function render(keep){
+  const app = $('app'); if (!app) return;
+  const act = document.activeElement, aid = act && act.id, pos = act && act.selectionStart, sy = window.scrollY;
+  if (!S.user || !S.admin) { app.innerHTML = S.ready ? loginView() : '<div class="empty">Loading...</div>'; return; }
+  const body = S.tab === 'orders' ? ordersView() : S.tab === 'sup' ? suppliersView() : productsView();
+  app.innerHTML = `<header><img src="icon-admin-192.png" alt=""><b>Miskart <em>Admin</em></b><button class="out" data-a="logout">Logout</button></header><div class="wrap">${body}</div>
+  <nav>${[['orders', '📦', 'Orders'], ['sup', '🏭', 'Suppliers'], ['prod', '🛍️', 'Products']].map(([t, i, l]) => `<button class="${S.tab === t ? 'on' : ''}" data-a="tab" data-v="${t}"><i>${i}</i>${l}</button>`).join('')}</nav>`;
+  if (aid && $(aid)) { const e = $(aid); e.focus(); try { e.setSelectionRange(pos, pos); } catch (x) {} }
+  window.scrollTo(0, sy);
+}
+async function setRole(uid, role, extra){ try { await updateDoc(doc(db, 'users', uid), Object.assign({ role }, extra || {})); toast('Ho gaya ✓'); } catch (e) { toast('Nahi hua: ' + e.code + ' (Rules publish kiye?)'); } }
+function csv(){
+  const rows = [['Order No', 'Date', 'Status', 'Customer', 'Phone', 'Address', 'Items', 'Suppliers', 'Total', 'Payment', 'Pay status', 'Tracking']];
+  filtered().forEach(o => rows.push([o.orderNo, new Date(o.createdAt || 0).toLocaleString('en-IN'), o.status, o.name, o.phone, o.address, (o.items || []).map(i => i.name + ' x' + i.qty).join(' | '), [...new Set(o.supplierIds || [])].map(supName).join(' | '), o.total, o.payMethod, o.payStatus, o.tracking || '']));
+  const text = '\ufeff' + rows.map(r => r.map(c => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })); a.download = 'miskart-orders-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove(); toast('CSV download ho rahi hai');
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-a]'); if (!t || t.tagName === 'SELECT') return;
+  const a = t.dataset.a, id = t.dataset.id, v = t.dataset.v;
+  if (a === 'login') {
+    const em = $('em').value.trim(), pw = $('pw').value; if (!em || !pw) { S.err = 'Email aur password likho'; render(); return; }
+    S.busy = true; S.err = ''; render();
+    try { await signInWithEmailAndPassword(auth, em, pw); } catch (x) { S.err = 'Login nahi hua. Email / password check karo.'; }
+    S.busy = false; render();
+  }
+  else if (a === 'logout') signOut(auth);
+  else if (a === 'tab') { S.tab = v; render(); }
+  else if (a === 'st') { S.st = v; render(); }
+  else if (a === 'toggle') { S.open = S.open === id ? null : id; render(); }
+  else if (a === 'csv') csv();
+  else if (a === 'setst') {
+    const o = S.orders.find(x => x.id === id), ns = $('ns_' + id).value; if (!o || ns === o.status) return;
+    const d = { status: ns };
+    if (ns === 'Shipped') d.shippedAt = Date.now(); if (ns === 'Delivered') d.deliveredAt = Date.now(); if (ns === 'Cancelled') { d.cancelledAt = Date.now(); if (!o.cancelReason) d.cancelReason = 'Cancelled by admin'; }
+    try { await updateDoc(doc(db, 'orders', id), d); toast('Status badal gaya ✓'); } catch (x) { toast('Nahi hua: ' + x.code); }
+  }
+  else if (a === 'paid') { try { await updateDoc(doc(db, 'orders', id), { payStatus: 'Paid' }); toast('Paid ✓'); } catch (x) { toast('Nahi hua'); } }
+  else if (a === 'refunded') { try { await updateDoc(doc(db, 'orders', id), { refund: 'done' }); toast('Refund done ✓'); } catch (x) { toast('Nahi hua'); } }
+  else if (a === 'mksup') { const u = S.users.find(x => x.id === id); const n = prompt('Supplier ka business naam (optional)', (u && u.name) || ''); if (n === null) return; await setRole(id, 'supplier', n.trim() ? { supplierName: n.trim() } : {}); S.uq = ''; render(); }
+  else if (a === 'unsup') { if (confirm('Is supplier ko hata dein? Iske products isi ke naam par rahenge.')) await setRole(id, 'customer'); }
+  else if (a === 'delp') { if (confirm('Ye product delete kar dein?')) { try { await deleteDoc(doc(db, 'products', id)); toast('Delete ho gaya'); } catch (x) { toast('Nahi hua'); } } }
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'sup') { S.sup = t.value; render(); }
+  else if (t.id === 'per') { S.per = t.value; render(); }
+  else if (t.dataset && t.dataset.a === 'assign') { const uid = t.value; try { await updateDoc(doc(db, 'products', t.dataset.id), { sellerUid: uid, sellerName: uid ? supName(uid) : '' }); toast('Supplier badal gaya ✓'); } catch (x) { toast('Nahi hua: ' + x.code); } }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') { S.q = t.value; render(); } else if (t.id === 'uq') { S.uq = t.value; render(); } else if (t.id === 'pq') { S.pq = t.value; render(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'pw' || e.target.id === 'em')) { const b = document.querySelector('[data-a=login]'); b && b.click(); } });
+render();
+</script>
+</body>
+</html>

@@ -391,6 +391,8 @@ nav .badge{top:0;left:55%}
 .phb>div{flex:1;min-width:0}
 .phb button{background:#F2F2F2;border-radius:50%;width:30px;height:30px;color:#555}
 .mic.photo svg,.mic.scan svg{width:21px;height:21px}
+.ptr.go img{animation:none!important}
+body.refreshing .hdr .logo img{animation:pspin .9s linear infinite}
 
 </style>
 </head>
@@ -657,7 +659,9 @@ const _confirm = window.confirm.bind(window), _prompt = window.prompt.bind(windo
 window.confirm = m => _confirm(tr(m));
 window.prompt = (m, d) => _prompt(tr(m), d);
 const langBtn = () => `<button class="lang" data-action="setlang" aria-label="Language">${LANG === 'hi' ? 'EN' : 'हिं'}</button>`;
-const isSeller = () => S.profile && S.profile.role === 'seller';
+const isSeller = () => !!S.profile && (S.profile.role === 'seller' || S.profile.role === 'admin');   // owner / admin
+const isSupplier = () => !!S.profile && S.profile.role === 'supplier';
+const isStaff = () => isSeller() || isSupplier();
 const getP = id => S.products.find(p => p.id === id);
 const myAddrs = () => (S.profile && S.profile.addresses) || [];
 function curAddrSel(){
@@ -859,7 +863,7 @@ function handleScan(val){
     if (!on) return; on = false;
     if (dist >= 45 && el) {
       busy = true; el.classList.add('go'); el.style.opacity = 1; el.style.transform = 'translate(-50%,24px) scale(1)';
-      setTimeout(() => { try { render(); } catch (e) {} el.classList.remove('go'); el.style.opacity = 0; busy = false; toast(T('Refreshed ✓', 'रिफ्रेश हो गया ✓')); }, 1100);
+      document.body.classList.add('refreshing'); setTimeout(() => { try { render(); } catch (e) {} document.body.classList.remove('refreshing'); el.classList.remove('go'); el.style.opacity = 0; busy = false; toast(T('Refreshed ✓', 'रिफ्रेश हो गया ✓')); }, 1100);
     } else if (el) el.style.opacity = 0;
     dist = 0;
   });
@@ -1049,6 +1053,10 @@ function orderCard(o, admin){
     }
     if (st === 'Delivered' || st === 'Cancelled' || st === 'Returned') btns.push(`<button class="btn ghost" data-action="reorder" data-id="${esc(o.docId)}">🔁 Dubara order karo</button>`);
     if (SUPPORT_WA) btns.push(`<a class="btn ghost" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/${SUPPORT_WA}?text=${encodeURIComponent('Order ' + o.orderNo + ' ke baare mein madad chahiye')}">💬 Madad chahiye? WhatsApp</a>`);
+  } else if (isSupplier()) {
+    if (st === 'Placed') btns.push(`<button class="btn" data-action="advance" data-id="${esc(o.docId)}">Mark as Shipped</button>`);
+    if (st === 'Shipped') btns.push(`<button class="btn" data-action="advance" data-id="${esc(o.docId)}">Mark as Delivered</button>`);
+    if (o.geo) btns.push(`<a class="btn ghost" style="display:block;text-align:center;text-decoration:none" href="${esc(mapsUrl(o.geo))}" target="_blank" rel="noopener">📍 ${T('Open exact location in Maps', 'सटीक लोकेशन मैप में खोलें')}</a>`);
   } else {
     if (o.payStatus === 'Verify pending' && st !== 'Cancelled') btns.push(`<button class="btn ghost" data-action="markpaid" data-id="${esc(o.docId)}">Payment mil gaya (Paid)</button>`);
     if (st === 'Placed') btns.push(`<button class="btn" data-action="advance" data-id="${esc(o.docId)}">Mark as Shipped</button>`);
@@ -1193,10 +1201,13 @@ function sellerSummary(){
     ${placed ? '<button class="btn ghost" style="margin-top:8px" data-action="sendpending">📤 Saare naye orders supplier ko bhejo</button>' : ''}</div>`;
 }
 
+const supOrders = () => S.orders.filter(o => (o.supplierIds || []).includes(S.user.uid)).map(o => { const it = (o.items || []).filter(i => i.sellerUid === S.user.uid); return { ...o, items: it, total: it.reduce((s, i) => s + (Number(i.unit || i.price || 0) * Number(i.qty || 1)), 0) || o.total }; });
 function sellerView(){
+  const sup = isSupplier();
   const mine = S.products.filter(p => p.sellerUid === S.user.uid);
-  const revenue = S.orders.filter(o => !['Cancelled', 'Returned'].includes(o.status)).reduce((s, o) => s + (o.total || 0), 0);
-  const pending = S.orders.filter(o => ['Placed', 'Return requested'].includes(o.status)).length;
+  const ords = sup ? supOrders() : S.orders;
+  const revenue = ords.filter(o => !['Cancelled', 'Returned'].includes(o.status)).reduce((s, o) => s + (o.total || 0), 0);
+  const pending = ords.filter(o => ['Placed', 'Return requested'].includes(o.status)).length;
   let body;
   if (S.sTab === 'products') {
     const ep = S.editId ? S.products.find(x => x.id === S.editId) : null;
@@ -1220,11 +1231,11 @@ function sellerView(){
       ${mine.length ? mine.map(p => `<div class="prow"><img src="${esc(p.image)}" alt=""><div style="flex:1;min-width:0"><div style="font-weight:600">${esc(p.name)}</div><div class="sm">${rupee(p.price)} | Stock ${esc(p.stock)}</div></div><button class="lnk2" data-action="editprod" data-id="${esc(p.id)}" style="margin-right:10px">${T('Edit', 'बदलें')}</button><button class="lnk" data-action="delproduct" data-id="${esc(p.id)}">Delete</button></div>`).join('') : '<div class="empty" style="padding:20px">Abhi koi nahi</div>'}
     </div>`;
   } else {
-    body = S.orders.length ? S.orders.map(o => orderCard(o, true)).join('') : '<div class="empty">Abhi koi order nahi</div>';
+    body = ords.length ? ords.map(o => orderCard(o, true)).join('') : '<div class="empty">Abhi koi order nahi</div>';
   }
-  return `<div class="title">Seller Dashboard</div>
-    <div class="stats"><div><b>${S.products.length}</b>Products</div><div><b>${S.orders.length}</b>Orders</div><div><b>${pending}</b>Action baaki</div><div><b>${rupee(revenue)}</b>Sales</div></div>
-    <div style="padding:0 10px">${sellerSummary()}</div>
+  return `<div class="title">${sup ? T('Supplier Dashboard', 'सप्लायर डैशबोर्ड') : 'Seller Dashboard'}</div>
+    <div class="stats"><div><b>${sup ? mine.length : S.products.length}</b>Products</div><div><b>${ords.length}</b>Orders</div><div><b>${pending}</b>Action baaki</div><div><b>${rupee(revenue)}</b>Sales</div></div>
+    <div style="padding:0 10px">${sup ? '' : sellerSummary()}</div>
     <div class="tabs"><button class="${S.sTab === 'products' ? 'on' : ''}" data-action="stab" data-t="products">Product add</button><button class="${S.sTab === 'orders' ? 'on' : ''}" data-action="stab" data-t="orders">Orders${pending ? ' (' + pending + ')' : ''}</button></div>${body}`;
 }
 
@@ -1240,7 +1251,7 @@ function shell(inner){
   const n = cartCount();
   const active = ({ product: 'home', checkout: 'cart' })[S.view] || S.view;
   const tabs = [['home', NAVI.home, T('Home', 'होम')], ['cart', NAVI.cart, T('Cart', 'कार्ट')], ['orders', NAVI.orders, T('Orders', 'ऑर्डर')], ['account', NAVI.account, T('Account', 'अकाउंट')]];
-  if (isSeller()) tabs.push(['seller', NAVI.seller, T('Seller', 'सेलर')]);
+  if (isStaff()) tabs.push(['seller', NAVI.seller, isSupplier() ? T('Supplier', 'सप्लायर') : T('Seller', 'सेलर')]);
   return `<main>${inner}</main><datalist id="states">${STATES.map(s => `<option value="${s}">`).join('')}</datalist><nav>${tabs.map(([v, i, l]) =>
     `<button class="${active === v ? 'on' : ''}" data-action="nav" data-view="${v}"><span>${i}</span>${l}${v === 'cart' && n ? `<i class="badge">${n}</i>` : ''}</button>`).join('')}</nav>`;
 }
@@ -1257,7 +1268,7 @@ function view(){
     case 'orders': inner = ordersView(); break;
     case 'account': inner = accountView(); break;
     case 'help': inner = helpView(); break;
-    case 'seller': inner = isSeller() ? sellerView() : homeView(); break;
+    case 'seller': inner = isStaff() ? sellerView() : homeView(); break;
     default: inner = homeView();
   }
   return shell(inner);
@@ -1286,15 +1297,25 @@ const go = v => { S.view = v; render(true); };
 
 /* ---------- Firebase listeners ---------- */
 let unsubs = [], unsubOrders = null, lastRole = null;
-function stopAll(){ unsubs.forEach(u => u()); unsubs = []; if (unsubOrders) unsubOrders(); unsubOrders = null; lastRole = null; }
+function stopAll(){ unsubs.forEach(u => u()); unsubs = []; if (unsubOrders) unsubOrders(); unsubOrders = null; if (typeof unsubOrders2 !== 'undefined' && unsubOrders2) unsubOrders2(); unsubOrders2 = null; lastRole = null; }
 
+let unsubOrders2 = null;
 function subOrders(){
   if (unsubOrders) unsubOrders();
-  const q = isSeller() ? collection(db, 'orders') : query(collection(db, 'orders'), where('uid', '==', S.user.uid));
-  unsubOrders = onSnapshot(q, snap => {
-    S.orders = snap.docs.map(d => ({ docId: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  if (unsubOrders2) unsubOrders2();
+  unsubOrders = unsubOrders2 = null;
+  const col = collection(db, 'orders'), part = {};
+  const push = (k, snap) => {
+    part[k] = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+    const m = {}; Object.values(part).forEach(l => l.forEach(o => { m[o.docId] = o; }));
+    S.orders = Object.values(m).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     render();
-  }, () => {});
+  };
+  if (isSeller()) unsubOrders = onSnapshot(col, snap => push('a', snap), () => {});
+  else {
+    unsubOrders = onSnapshot(query(col, where('uid', '==', S.user.uid)), snap => push('a', snap), () => {});
+    if (isSupplier()) unsubOrders2 = onSnapshot(query(col, where('supplierIds', 'array-contains', S.user.uid)), snap => push('b', snap), () => {});
+  }
 }
 
 onAuthStateChanged(auth, user => {
@@ -1560,9 +1581,9 @@ const actions = {
     const order = {
       orderNo: 'ORD' + Date.now().toString().slice(-8), uid: S.user.uid, email: (S.profile && S.profile.email) || '',
       createdAt: Date.now(), name: addr.name, phone: addr.phone, address: addrText(addr), addr: { ...addr },
-      status: 'Placed', total, margin, phoneVerified: pv, returnDays: Math.min(...items.map(c => retDays(c.p))), geo: addr.geo || null,
+      status: 'Placed', total, margin, phoneVerified: pv, supplierIds: [...new Set(items.map(c => c.p.sellerUid).filter(Boolean))], returnDays: Math.min(...items.map(c => retDays(c.p))), geo: addr.geo || null,
       payMethod: useUpi ? 'UPI' : 'COD', payUtr: utr, payStatus: useUpi ? 'Verify pending' : 'COD',
-      items: items.map(c => ({ id: c.id, name: c.p.name, qty: c.qty, returnDays: retDays(c.p), unit: c.unit, margin: c.margin || 0, image: /^https?:/.test(c.p.image) ? c.p.image : '' }))
+      items: items.map(c => ({ id: c.id, name: c.p.name, qty: c.qty, sellerUid: c.p.sellerUid || '', returnDays: retDays(c.p), unit: c.unit, margin: c.margin || 0, image: /^https?:/.test(c.p.image) ? c.p.image : '' }))
     };
     try {
       await addDoc(collection(db, 'orders'), order);
