@@ -421,14 +421,14 @@ nav button.on svg{stroke:#fff}
 </style>
 </head>
 <body>
-<div id="app"><main style="padding:40px 24px;text-align:center;font-family:system-ui,sans-serif"><h1 style="color:#E85D04;margin:0 0 8px">Miskart</h1><p>Shop Smart. Live Better.</p><p>Kurtis, sarees, men, kids, home, beauty aur electronics: best prices, Free Delivery aur Cash on Delivery.</p></main></div>
+<div id="app"><div class="splash"><img src="icon-512.png" alt=""><div class="brand"><span class="" style="--i:0">M</span><span class="" style="--i:1">i</span><span class="" style="--i:2">s</span><span class="o" style="--i:3">k</span><span class="o" style="--i:4">a</span><span class="o" style="--i:5">r</span><span class="o" style="--i:6">t</span></div><div class="dots"><i></i><i></i><i></i></div><small>Shop Smart. Live Better.</small></div><div style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"><h1>Miskart</h1><p>Shop Smart. Live Better.</p><p>Kurtis, sarees, men, kids, home, beauty and electronics: best prices, free delivery and cash on delivery.</p></div></div>
 <div id="toast"></div>
 <div id="rc"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, RecaptchaVerifier, signInWithPhoneNumber, getAdditionalUserInfo } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, query, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, query, where, writeBatch, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCU2fmcQyLx-vOk-J7RlOuAejtk2x5Xlgs",
@@ -1894,6 +1894,8 @@ const langBtn = () => `<button class="lang" data-action="setlang" aria-label="La
 const isSeller = () => !!S.profile && (S.profile.role === 'seller' || S.profile.role === 'admin');   // owner / admin
 const isSupplier = () => !!S.profile && S.profile.role === 'supplier';
 const isStaff = () => isSeller() || isSupplier();
+const isDelivery = () => !!S.profile && S.profile.role === 'delivery';
+const roleLabel = () => isSeller() ? T('Admin', 'एडमिन') : isSupplier() ? T('Seller', 'सेलर') : isDelivery() ? T('Delivery partner', 'डिलीवरी पार्टनर') : '';
 const getP = id => S.products.find(p => p.id === id);
 const myAddrs = () => (S.profile && S.profile.addresses) || [];
 function curAddrSel(){
@@ -2076,21 +2078,23 @@ function apkBar(){
 }
 const collectTxt = o => o.payMethod === 'UPI' ? (o.payStatus === 'Paid' ? '✅ ' + T('Prepaid (UPI) - collect nothing', 'पहले से पेड (UPI) - पैसे न लें') : '⚠ ' + T('UPI payment not verified yet', 'UPI पेमेंट अभी वेरिफाई नहीं')) : '💵 ' + T('Collect from customer: ', 'ग्राहक से लें: ') + rupee(o.total);
 const mapsAddr = o => o.geo ? mapsUrl(o.geo) : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(o.address || '');
-async function markDelivered(id){
-  const o = S.orders.find(x => x.docId === id); if (!o || o.status !== 'Shipped') return false;
+async function markDelivered(id, fb){
+  const o = S.orders.find(x => x.docId === id) || fb; if (!o || o.status !== 'Shipped') return false;
   if (!confirm(T('Confirm: order ' + o.orderNo + ' was handed over to the customer?', 'पक्का करें: ऑर्डर ' + o.orderNo + ' ग्राहक को दे दिया?'))) return false;
-  await upd(id, { status: 'Delivered', deliveredAt: Date.now() }, T('Delivered ✅ Customer will be asked to confirm', 'डिलीवर हुआ ✅ ग्राहक से पुष्टि माँगी जाएगी'), 'Status nahi badla');
+  await upd(id, { status: 'Delivered', deliveredAt: Date.now(), deliveredBy: S.user.uid }, T('Delivered ✅ Customer will be asked to confirm', 'डिलीवर हुआ ✅ ग्राहक से पुष्टि माँगी जाएगी'), 'Status nahi badla');
   return true;
 }
-function scanOrder(id){
-  const o = isSupplier() ? supOrders().find(x => x.docId === id) : S.orders.find(x => x.docId === id);
+async function scanOrder(id){
+  let o = isSupplier() ? supOrders().find(x => x.docId === id) : S.orders.find(x => x.docId === id);
+  if (!o && isDelivery()) { try { const sn = await getDoc(doc(db, 'orders', id)); if (sn.exists()) o = { docId: sn.id, ...sn.data() }; } catch (e) {} }
   if (!o) { toast(T('Order not found, or it is not yours', 'ऑर्डर नहीं मिला, या वह आपका नहीं है')); return false; }
-  if (!isStaff()) { S.ofilter = 'all'; go('orders'); toast('Order ' + o.orderNo); return true; }
+  if (!isStaff() && !isDelivery()) { S.ofilter = 'all'; go('orders'); toast('Order ' + o.orderNo); return true; }
   const old = document.querySelector('.dlvsheet'); if (old) old.remove();
   const ov = document.createElement('div'); ov.className = 'billov dlvsheet';
   const live = S.orders.find(x => x.docId === id) || o;
   const st = live.status;
   const act = st === 'Cancelled' ? `<div class="note x" style="font-size:15px"><b>⛔ ${T('This order is CANCELLED. Do not deliver.', 'यह ऑर्डर रद्द है। डिलीवर न करें।')}</b></div>`
+    : st === 'Placed' && isDelivery() ? `<div class="note w" style="font-size:15px"><b>⏳ ${T('Not shipped yet. Do not deliver.', 'अभी भेजा नहीं गया। डिलीवर न करें।')}</b></div>`
     : st === 'Placed' ? `<button class="btn big" id="sc_ship">📦 ${T('Mark as Shipped', 'भेजा हुआ मार्क करें')}</button>`
     : st === 'Shipped' ? `<button class="btn big grn" id="sc_del">✅ ${T('Delivered - handed to customer', 'डिलीवर हुआ - ग्राहक को दे दिया')}</button>`
     : `<div class="note ok" style="font-size:15px"><b>✅ ${T('Already delivered', 'पहले ही डिलीवर हो चुका')}</b>${live.deliveredAt ? ' · ' + new Date(live.deliveredAt).toLocaleString('en-IN') : ''}</div>`;
@@ -2103,8 +2107,8 @@ function scanOrder(id){
   document.body.appendChild(ov);
   const close = () => ov.remove();
   ov.querySelector('#sc_close').onclick = close;
-  const sh = ov.querySelector('#sc_ship'); if (sh) sh.onclick = async () => { await actions.advance({ dataset: { id } }); close(); };
-  const dl = ov.querySelector('#sc_del'); if (dl) dl.onclick = async () => { if (await markDelivered(id)) close(); };
+  const sh = ov.querySelector('#sc_ship'); if (sh && !isDelivery()) sh.onclick = async () => { await actions.advance({ dataset: { id } }); close(); };
+  const dl = ov.querySelector('#sc_del'); if (dl) dl.onclick = async () => { if (await markDelivered(id, live)) close(); };
   return true;
 }
 function handleScan(val){
@@ -2380,7 +2384,7 @@ function accountView(){
   const list = myAddrs(), f = S.acctForm;
   const editing = f && f !== 'new' ? list.find(a => a.id === f) : null;
   return `<div class="title">Mera Account</div>
-  <div class="box"><div style="font-size:17px;font-weight:700">${esc(S.profile?.name || '')}${isSeller() ? ' <span class="vb">Seller</span>' : ''}</div>
+  <div class="box"><div style="font-size:17px;font-weight:700">${esc(S.profile?.name || '')}${roleLabel() ? ' <span class="vb">' + roleLabel() + '</span>' : ''}</div>
     ${S.profile?.phone ? `<div class="sm">📱 +91 ${esc(S.profile.phone)}</div>` : ''}
     ${S.profile?.email ? `<div class="sm">✉️ ${esc(S.profile.email)}</div>` : ''}</div>
   <div class="box"><h3>Mere addresses</h3>
@@ -2483,6 +2487,18 @@ function sellerSummary(){
 }
 
 const supOrders = () => S.orders.filter(o => (o.supplierIds || []).includes(S.user.uid)).map(o => { const it = (o.items || []).filter(i => i.sellerUid === S.user.uid); return { ...o, items: it, total: it.reduce((s, i) => s + (Number(i.unit || i.price || 0) * Number(i.qty || 1)), 0) || o.total }; });
+function deliverHtml(ords){
+  const pin = o => { const m = String(o.address || '').match(/\b\d{6}\b/); return m ? m[0] : '999999'; };
+  const list = ords.filter(o => o.status === 'Shipped').sort((a, b) => pin(a).localeCompare(pin(b)));
+    return `<div class="pad"><button class="btn" data-action="scan" style="margin-bottom:10px">📷 ${T('Scan parcel QR', 'पार्सल का QR स्कैन करें')}</button>
+      <div class="sm" style="margin-bottom:8px">${T('Shipped orders to deliver (sorted by pincode)', 'डिलीवर करने वाले भेजे हुए ऑर्डर (पिनकोड के क्रम में)')}</div>
+      ${list.length ? list.map(o => `<div class="ord dcard"><div class="ordh"><b>${esc(o.orderNo)}</b><span class="dcod">${o.payMethod === 'UPI' ? (o.payStatus === 'Paid' ? T('Prepaid', 'पेड') : 'UPI ?') : T('Collect ', 'लें ') + rupee(o.total)}</span></div>
+        <div>${esc(o.name)} · <a href="tel:${esc(o.phone)}">📞 ${esc(o.phone)}</a></div><div class="sm">📍 ${esc(o.address)}</div>
+        <div class="obtn"><a class="btn ghost" style="display:block;text-align:center;text-decoration:none" href="${esc(mapsAddr(o))}" target="_blank" rel="noopener">📍 ${T('Maps', 'मैप')}</a><button class="btn" data-action="deliverdone" data-id="${esc(o.docId)}">✅ ${T('Delivered', 'डिलीवर हुआ')}</button></div></div>`).join('') : `<div class="empty">${T('No shipped orders right now', 'अभी कोई भेजा हुआ ऑर्डर नहीं')}</div>`}</div>`;
+}
+function deliverView(){
+  return `<div class="title">${T('Delivery', 'डिलीवरी')}<small>${esc(S.profile?.name || '')}${roleLabel() ? ' · ' + roleLabel() : ''}</small></div>` + deliverHtml(S.orders);
+}
 function sellerView(){
   const sup = isSupplier();
   const mine = S.products.filter(p => p.sellerUid === S.user.uid);
@@ -2512,13 +2528,7 @@ function sellerView(){
       ${mine.length ? mine.map(p => `<div class="prow"><img src="${esc(p.image)}" alt=""><div style="flex:1;min-width:0"><div style="font-weight:600">${esc(p.name)}</div><div class="sm">${rupee(p.price)} | Stock ${esc(p.stock)}</div></div><button class="lnk2" data-action="editprod" data-id="${esc(p.id)}" style="margin-right:10px">${T('Edit', 'बदलें')}</button><button class="lnk" data-action="delproduct" data-id="${esc(p.id)}">Delete</button></div>`).join('') : '<div class="empty" style="padding:20px">Abhi koi nahi</div>'}
     </div>`;
   } else if (S.sTab === 'deliver') {
-    const pin = o => { const m = String(o.address || '').match(/\b\d{6}\b/); return m ? m[0] : '999999'; };
-    const list = ords.filter(o => o.status === 'Shipped').sort((a, b) => pin(a).localeCompare(pin(b)));
-    body = `<div class="pad"><button class="btn" data-action="scan" style="margin-bottom:10px">📷 ${T('Scan parcel QR', 'पार्सल का QR स्कैन करें')}</button>
-      <div class="sm" style="margin-bottom:8px">${T('Shipped orders to deliver (sorted by pincode)', 'डिलीवर करने वाले भेजे हुए ऑर्डर (पिनकोड के क्रम में)')}</div>
-      ${list.length ? list.map(o => `<div class="ord dcard"><div class="ordh"><b>${esc(o.orderNo)}</b><span class="dcod">${o.payMethod === 'UPI' ? (o.payStatus === 'Paid' ? T('Prepaid', 'पेड') : 'UPI ?') : T('Collect ', 'लें ') + rupee(o.total)}</span></div>
-        <div>${esc(o.name)} · <a href="tel:${esc(o.phone)}">📞 ${esc(o.phone)}</a></div><div class="sm">📍 ${esc(o.address)}</div>
-        <div class="obtn"><a class="btn ghost" style="display:block;text-align:center;text-decoration:none" href="${esc(mapsAddr(o))}" target="_blank" rel="noopener">📍 ${T('Maps', 'मैप')}</a><button class="btn" data-action="deliverdone" data-id="${esc(o.docId)}">✅ ${T('Delivered', 'डिलीवर हुआ')}</button></div></div>`).join('') : `<div class="empty">${T('No shipped orders right now', 'अभी कोई भेजा हुआ ऑर्डर नहीं')}</div>`}</div>`;
+    body = deliverHtml(ords);
   } else {
     body = ords.length ? ords.map(o => orderCard(o, true)).join('') : '<div class="empty">Abhi koi order nahi</div>';
   }
@@ -2534,13 +2544,15 @@ const NAVI = {
   cart: svg('<path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.4 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>'),
   orders: svg('<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>'),
   account: svg('<circle cx="12" cy="8" r="4"/><path d="M4 20.5c.8-4 4-6 8-6s7.2 2 8 6"/>'),
+  deliver: svg('<path d="M3 6.5h11v9H3z"/><path d="M14 9.5h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/>'),
   seller: svg('<path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5c0 1.4 1.1 2.5 2.5 2.5S9 10.9 9 9.5c0 1.4 1.1 2.5 2.5 2.5h1c1.4 0 2.5-1.1 2.5-2.5 0 1.4 1.1 2.5 2.5 2.5S20 10.9 20 9.5"/><path d="M5.5 12v8h13v-8"/><path d="M10 20v-4.5h4V20"/>')
 };
 function shell(inner){
   const n = cartCount();
   const active = ({ product: 'home', checkout: 'cart' })[S.view] || S.view;
   const tabs = [['home', NAVI.home, T('Home', 'होम')], ['cart', NAVI.cart, T('Cart', 'कार्ट')], ['orders', NAVI.orders, T('Orders', 'ऑर्डर')], ['account', NAVI.account, T('Account', 'अकाउंट')]];
-  if (isStaff()) tabs.push(['seller', NAVI.seller, isSupplier() ? T('Supplier', 'सप्लायर') : T('Seller', 'सेलर')]);
+  if (isStaff()) tabs.push(['seller', NAVI.seller, isSupplier() ? T('Seller', 'सेलर') : T('Admin', 'एडमिन')]);
+  if (isDelivery()) { tabs.length = 0; tabs.push(['deliver', NAVI.deliver, T('Delivery', 'डिलीवरी')], ['account', NAVI.account, T('Account', 'अकाउंट')]); }
   return `<main>${inner}</main><datalist id="states">${STATES.map(s => `<option value="${s}">`).join('')}</datalist><nav>${tabs.map(([v, i, l]) =>
     `<button class="${active === v ? 'on' : ''}" data-action="nav" data-view="${v}"><span>${i}</span>${l}${v === 'cart' && n ? `<i class="badge">${n}</i>` : ''}</button>`).join('')}</nav>`;
 }
@@ -2549,6 +2561,7 @@ function view(){
   if (!S.authReady) return splash();
   if (!S.user) return loginView();
   if (!S.profileReady) return splash();
+  if (isDelivery() && !['deliver', 'account', 'help'].includes(S.view)) S.view = 'deliver';
   let inner;
   switch (S.view) {
     case 'product': inner = productView(); break;
@@ -2558,6 +2571,7 @@ function view(){
     case 'account': inner = accountView(); break;
     case 'help': inner = helpView(); break;
     case 'seller': inner = isStaff() ? sellerView() : homeView(); break;
+    case 'deliver': inner = (isDelivery() || isStaff()) ? deliverView() : homeView(); break;
     default: inner = homeView();
   }
   return shell(inner);
@@ -2599,9 +2613,10 @@ function subOrders(){
     const m = {}; Object.values(part).forEach(l => l.forEach(o => { m[o.docId] = o; }));
     S.orders = Object.values(m).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     render();
-    if (S.deepO && S.orders.some(o => o.docId === S.deepO)) { const id = S.deepO; S.deepO = null; try { history.replaceState(null, '', location.pathname); } catch (e) {} scanOrder(id); }
+    if (S.deepO && (S.orders.some(o => o.docId === S.deepO) || isDelivery())) { const id = S.deepO; S.deepO = null; try { history.replaceState(null, '', location.pathname); } catch (e) {} scanOrder(id); }
   };
   if (isSeller()) unsubOrders = onSnapshot(col, snap => push('a', snap), () => {});
+  else if (isDelivery()) unsubOrders = onSnapshot(query(col, where('status', '==', 'Shipped')), snap => push('a', snap), () => {});
   else {
     unsubOrders = onSnapshot(query(col, where('uid', '==', S.user.uid)), snap => push('a', snap), () => {});
     if (isSupplier()) unsubOrders2 = onSnapshot(query(col, where('supplierIds', 'array-contains', S.user.uid)), snap => push('b', snap), () => {});

@@ -94,8 +94,9 @@ function startData(){
 }
 let tt; function toast(m){ let t = $('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.style.cssText = 'position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;z-index:50;font-size:14px;max-width:90%'; document.body.appendChild(t); } t.textContent = m; t.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => t.style.display = 'none', 2600); }
 
-const supName = uid => { if (!uid) return 'Unassigned'; const u = S.users.find(x => x.id === uid); return u ? (u.supplierName || u.name || u.email || u.phone || 'Supplier') + (u.role === 'supplier' ? '' : ' (Admin)') : 'Unknown'; };
+const supName = uid => { if (!uid) return 'Unassigned'; const u = S.users.find(x => x.id === uid); return u ? (u.supplierName || u.name || u.email || u.phone || 'Supplier') + (u.role === 'supplier' ? '' : u.role === 'delivery' ? ' (Delivery)' : ' (Admin)') : 'Unknown'; };
 const suppliers = () => S.users.filter(u => u.role === 'supplier');
+const deliverers = () => S.users.filter(u => u.role === 'delivery');
 function inPeriod(o){
   if (S.per === 'All') return true; const d = S.per === 'Today' ? 1 : S.per === '7 days' ? 7 : 30;
   const start = new Date(); start.setHours(0, 0, 0, 0); return (o.createdAt || 0) >= start.getTime() - (d - 1) * 864e5;
@@ -142,7 +143,7 @@ function orderCard(o){
   ${sups ? `<div class="sm">🏭 ${esc(sups)}</div>` : ''}
   ${op ? `<div class="sm" style="margin:6px 0">📍 ${esc(o.address)}</div>${items}
   <div class="sm" style="margin-top:6px">Payment: ${esc(o.payMethod || '-')} · <b>${esc(o.payStatus || '-')}</b>${o.payUtr ? ' · UTR ' + esc(o.payUtr) : ''}${o.tracking ? ' · 🚚 ' + esc(o.tracking) : ''}${o.margin > 0 ? ' · Margin ' + rupee(o.margin) : ''}</div>
-  <div class="sm">${o.phoneVerified ? '✔ Phone OTP verified' : '⚠ Phone verify nahi'}${o.receivedConfirm === 'yes' ? ' · ✅ Customer ne order liya' : o.receivedConfirm === 'no' ? ' · ⚠ Customer: order nahi mila' + (o.receivedNote ? ' (' + esc(o.receivedNote) + ')' : '') : o.status === 'Delivered' ? ' · ⏳ Customer confirmation baaki' : ''}${o.cancelReason ? ' · Cancel: ' + esc(o.cancelReason) : ''}${o.returnReason ? ' · Return: ' + esc(o.returnReason) : ''}</div>
+  <div class="sm">${o.phoneVerified ? '✔ Phone OTP verified' : '⚠ Phone verify nahi'}${o.receivedConfirm === 'yes' ? ' · ✅ Customer ne order liya' : o.receivedConfirm === 'no' ? ' · ⚠ Customer: order nahi mila' + (o.receivedNote ? ' (' + esc(o.receivedNote) + ')' : '') : o.status === 'Delivered' ? ' · ⏳ Customer confirmation baaki' : ''}${o.deliveredBy ? ' · 🚚 Delivered by ' + esc(supName(o.deliveredBy)) : ''}${o.cancelReason ? ' · Cancel: ' + esc(o.cancelReason) : ''}${o.returnReason ? ' · Return: ' + esc(o.returnReason) : ''}</div>
   <div class="acts"><select class="sel" id="ns_${o.id}">${STATUSES.map(s => `<option ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select><button class="btn" data-a="setst" data-id="${o.id}">Status save</button>
   ${o.payStatus === 'Verify pending' ? `<button class="btn g" data-a="paid" data-id="${o.id}">Paid mark</button>` : ''}
   ${o.refund === 'pending' ? `<button class="btn g" data-a="refunded" data-id="${o.id}">Refund de diya</button>` : ''}
@@ -179,12 +180,15 @@ function payoutView(){
 }
 function suppliersView(){
   const sup = suppliers(), q = S.uq.trim().toLowerCase();
-  const cand = q ? S.users.filter(u => u.role !== 'supplier' && u.role !== 'seller' && u.role !== 'admin' && (String(u.name || '').toLowerCase().includes(q) || String(u.email || '').toLowerCase().includes(q) || String(u.phone || '').includes(q))).slice(0, 15) : [];
-  return `<h3 style="margin-top:4px">Suppliers (${sup.length})</h3>
+  const cand = q ? S.users.filter(u => u.role !== 'supplier' && u.role !== 'delivery' && u.role !== 'seller' && u.role !== 'admin' && (String(u.name || '').toLowerCase().includes(q) || String(u.email || '').toLowerCase().includes(q) || String(u.phone || '').includes(q))).slice(0, 15) : [];
+  const dm = deliverers();
+  return `<h3 style="margin-top:4px">Sellers / Suppliers (${sup.length})</h3>
   ${sup.length ? sup.map(u => { const os = S.orders.filter(o => (o.supplierIds || []).includes(u.id)); const pr = S.products.filter(p => p.sellerUid === u.id).length; return `<div class="card"><div class="row"><div><b>${esc(supName(u.id))}</b><div class="sm">${esc(u.email || u.phone || '')}</div></div><button class="btn r" data-a="unsup" data-id="${u.id}">Hatao</button></div><div class="sm" style="margin-top:6px">${pr} products · ${os.length} orders · ${rupee(os.filter(o => !['Cancelled', 'Returned'].includes(o.status)).reduce((s, o) => s + (o.total || 0), 0))}</div></div>`; }).join('') : '<div class="empty">Abhi koi supplier nahi</div>'}
-  <h3>Naya supplier jodo</h3><div class="sm" style="margin-bottom:6px">Supplier pehle Miskart app me apne naam se account banaye. Phir yahan uska naam, email ya phone likh ke search karo aur "Supplier banao" dabao.</div>
+  <h3>Delivery men (${dm.length})</h3>
+  ${dm.length ? dm.map(u => { const n = S.orders.filter(o => o.deliveredBy === u.id).length; return `<div class="card"><div class="row"><div><b>${esc(u.supplierName || u.name || u.email || u.phone || 'Delivery')}</b><div class="sm">${esc(u.email || u.phone || '')} · ${n} deliveries</div></div><button class="btn r" data-a="unsup" data-id="${u.id}">Hatao</button></div></div>`; }).join('') : '<div class="empty">Abhi koi delivery man nahi</div>'}
+  <h3>Naya member jodo</h3><div class="sm" style="margin-bottom:6px">Member pehle Miskart app me apne naam se account banaye. Phir yahan uska naam, email ya phone likh ke search karo aur role do: <b>Seller</b> (apne products aur orders) ya <b>Delivery man</b> (sirf scanner aur delivery).</div>
   <input class="fld" id="uq" style="width:100%;margin-bottom:8px" placeholder="Naam / email / phone" value="${esc(S.uq)}">
-  ${cand.map(u => `<div class="card row"><div><b>${esc(u.name || '-')}</b><div class="sm">${esc(u.email || u.phone || '')}</div></div><button class="btn" data-a="mksup" data-id="${u.id}">Supplier banao</button></div>`).join('')}${q && !cand.length ? '<div class="empty">Koi user nahi mila</div>' : ''}`;
+  ${cand.map(u => `<div class="card row"><div><b>${esc(u.name || '-')}</b><div class="sm">${esc(u.email || u.phone || '')}</div></div><div style="display:flex;gap:6px"><button class="btn" data-a="mksup" data-id="${u.id}">Seller</button><button class="btn g" data-a="mkdel" data-id="${u.id}">Delivery man</button></div></div>`).join('')}${q && !cand.length ? '<div class="empty">Koi user nahi mila</div>' : ''}`;
 }
 function productsView(){
   const q = S.pq.trim().toLowerCase();
@@ -199,7 +203,7 @@ function render(keep){
   if (!S.user || !S.admin) { app.innerHTML = S.ready ? loginView() : '<div class="empty">Loading...</div>'; return; }
   const body = S.tab === 'orders' ? ordersView() : S.tab === 'sup' ? suppliersView() : S.tab === 'pay' ? payoutView() : productsView();
   app.innerHTML = `<header><img src="icon-admin-192.png" alt=""><b>Miskart <em>Admin</em></b><button class="out" data-a="logout">Logout</button></header><div class="wrap">${body}</div>
-  <nav>${[['orders', '📦', 'Orders'], ['sup', '🏭', 'Suppliers'], ['pay', '💰', 'Payout'], ['prod', '🛍️', 'Products']].map(([t, i, l]) => `<button class="${S.tab === t ? 'on' : ''}" data-a="tab" data-v="${t}"><i>${i}</i>${l}</button>`).join('')}</nav>`;
+  <nav>${[['orders', '📦', 'Orders'], ['sup', '👥', 'Team'], ['pay', '💰', 'Payout'], ['prod', '🛍️', 'Products']].map(([t, i, l]) => `<button class="${S.tab === t ? 'on' : ''}" data-a="tab" data-v="${t}"><i>${i}</i>${l}</button>`).join('')}</nav>`;
   if (aid && $(aid)) { const e = $(aid); e.focus(); try { e.setSelectionRange(pos, pos); } catch (x) {} }
   window.scrollTo(0, sy);
 }
@@ -240,7 +244,8 @@ document.addEventListener('click', async e => {
     try { await Promise.all(L.map(x => updateDoc(doc(db, 'orders', x.o.id), { payoutPaid: arrayUnion(id) }))); toast('Payout mark ho gaya ✓'); } catch (x) { toast('Nahi hua: ' + x.code); }
   }
   else if (a === 'mksup') { const u = S.users.find(x => x.id === id); const n = prompt('Supplier ka business naam (optional)', (u && u.name) || ''); if (n === null) return; await setRole(id, 'supplier', n.trim() ? { supplierName: n.trim() } : {}); S.uq = ''; render(); }
-  else if (a === 'unsup') { if (confirm('Is supplier ko hata dein? Iske products isi ke naam par rahenge.')) await setRole(id, 'customer'); }
+  else if (a === 'mkdel') { const u = S.users.find(x => x.id === id); if (!confirm((u && (u.name || u.email || u.phone) || 'Is user') + ' ko Delivery man banayein? Ye sirf scanner aur delivery dekh payega.')) return; await setRole(id, 'delivery'); S.uq = ''; render(); }
+  else if (a === 'unsup') { if (confirm('Is member ko hata dein (normal customer ban jayega)?')) await setRole(id, 'customer'); }
   else if (a === 'delp') { if (confirm('Ye product delete kar dein?')) { try { await deleteDoc(doc(db, 'products', id)); toast('Delete ho gaya'); } catch (x) { toast('Nahi hua'); } } }
 });
 document.addEventListener('change', async e => {
