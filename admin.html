@@ -58,7 +58,7 @@ h3{margin:14px 0 8px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, doc, onSnapshot, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, doc, onSnapshot, updateDoc, deleteDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyCU2fmcQyLx-vOk-J7RlOuAejtk2x5Xlgs",
   authDomain: "shopkart-7c2ac.firebaseapp.com",
@@ -72,7 +72,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rupee = n => '₹' + Number(n || 0).toLocaleString('en-IN');
 const STATUSES = ['Placed', 'Shipped', 'Delivered', 'Cancelled', 'Return requested', 'Return approved', 'Return rejected', 'Returned'];
-const S = { user: null, ready: false, admin: false, err: '', tab: 'orders', orders: [], products: [], users: [], q: '', st: 'All', sup: 'All', per: 'All', uq: '', pq: '', open: null, busy: false };
+const S = { user: null, ready: false, admin: false, err: '', tab: 'orders', orders: [], products: [], users: [], q: '', st: 'All', sup: 'All', per: 'All', uq: '', pq: '', pay: null, open: null, busy: false };
 let unsubs = [];
 
 function stopAll(){ unsubs.forEach(u => u()); unsubs = []; }
@@ -142,12 +142,40 @@ function orderCard(o){
   ${sups ? `<div class="sm">🏭 ${esc(sups)}</div>` : ''}
   ${op ? `<div class="sm" style="margin:6px 0">📍 ${esc(o.address)}</div>${items}
   <div class="sm" style="margin-top:6px">Payment: ${esc(o.payMethod || '-')} · <b>${esc(o.payStatus || '-')}</b>${o.payUtr ? ' · UTR ' + esc(o.payUtr) : ''}${o.tracking ? ' · 🚚 ' + esc(o.tracking) : ''}${o.margin > 0 ? ' · Margin ' + rupee(o.margin) : ''}</div>
-  <div class="sm">${o.phoneVerified ? '✔ Phone OTP verified' : '⚠ Phone verify nahi'}${o.cancelReason ? ' · Cancel: ' + esc(o.cancelReason) : ''}${o.returnReason ? ' · Return: ' + esc(o.returnReason) : ''}</div>
+  <div class="sm">${o.phoneVerified ? '✔ Phone OTP verified' : '⚠ Phone verify nahi'}${o.receivedConfirm === 'yes' ? ' · ✅ Customer ne order liya' : o.receivedConfirm === 'no' ? ' · ⚠ Customer: order nahi mila' + (o.receivedNote ? ' (' + esc(o.receivedNote) + ')' : '') : o.status === 'Delivered' ? ' · ⏳ Customer confirmation baaki' : ''}${o.cancelReason ? ' · Cancel: ' + esc(o.cancelReason) : ''}${o.returnReason ? ' · Return: ' + esc(o.returnReason) : ''}</div>
   <div class="acts"><select class="sel" id="ns_${o.id}">${STATUSES.map(s => `<option ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select><button class="btn" data-a="setst" data-id="${o.id}">Status save</button>
   ${o.payStatus === 'Verify pending' ? `<button class="btn g" data-a="paid" data-id="${o.id}">Paid mark</button>` : ''}
   ${o.refund === 'pending' ? `<button class="btn g" data-a="refunded" data-id="${o.id}">Refund de diya</button>` : ''}
   <a class="btn g" href="tel:${esc(o.phone)}">📞 Call</a><a class="btn g" target="_blank" rel="noopener" href="https://wa.me/91${ph}?text=${encodeURIComponent('Namaste ' + (o.name || '') + ', aapka Miskart order ' + o.orderNo + ' (' + o.status + ')')}">💬 WhatsApp</a>
   ${o.geo ? `<a class="btn g" target="_blank" rel="noopener" href="${esc(mapsUrl(o.geo))}">📍 Map</a>` : ''}</div>` : ''}</div>`;
+}
+
+const DEFC = 15;
+const commOf = u => (u && typeof u.commission === 'number') ? u.commission : DEFC;
+function supLines(uid){
+  const u = S.users.find(x => x.id === uid), c = commOf(u), rows = [];
+  S.orders.filter(o => o.status === 'Delivered' && (o.items || []).some(i => i.sellerUid === uid)).forEach(o => {
+    const sub = (o.items || []).filter(i => i.sellerUid === uid).reduce((s, i) => s + Number(i.unit || i.price || 0) * Number(i.qty || 1), 0);
+    const share = Math.round(sub * (100 - c)) / 100;
+    rows.push({ o, sub, share, comm: Math.round((sub - share) * 100) / 100, paid: (o.payoutPaid || []).includes(uid) });
+  });
+  return rows;
+}
+function payoutView(){
+  const sup = suppliers();
+  const cards = sup.map(u => {
+    const L = supLines(u.id), due = L.filter(x => !x.paid), done = L.filter(x => x.paid);
+    const sum = a => a.reduce((s, x) => s + x.share, 0), cm = a => a.reduce((s, x) => s + x.comm, 0);
+    const c = commOf(u), op = S.pay === u.id;
+    return `<div class="card"><div class="row"><div><b>${esc(supName(u.id))}</b><div class="sm">Commission ${c}% · ${L.length} delivered orders</div></div><div style="text-align:right"><div class="sm">Dena baaki</div><b style="font-size:18px;color:var(--r)">${rupee(Math.round(sum(due)))}</b></div></div>
+    <div class="sm" style="margin-top:6px">Aapka commission (baaki): <b>${rupee(Math.round(cm(due)))}</b> · Pehle diya: ${rupee(Math.round(sum(done)))}</div>
+    <div class="acts"><button class="btn g" data-a="payopen" data-id="${u.id}">${op ? 'Band karo' : 'Orders dekho'}</button><button class="btn g" data-a="setcomm" data-id="${u.id}">% badlo</button>${due.length ? `<button class="btn" data-a="paysup" data-id="${u.id}">Sab ${rupee(Math.round(sum(due)))} de diya ✓</button>` : ''}</div>
+    ${op ? L.map(x => `<div class="it" style="border-top:1px solid var(--b)"><div style="flex:1;min-width:0"><b>${esc(x.o.orderNo)}</b> <span class="sm">${fmt(x.o.deliveredAt || x.o.createdAt)}</span><div class="sm">Sale ${rupee(x.sub)} · Commission ${rupee(x.comm)}${x.o.receivedConfirm === 'yes' ? ' · ✅ customer ne liya' : x.o.receivedConfirm === 'no' ? ' · ⚠ customer: nahi mila' : ''}</div></div><div style="text-align:right"><b>${rupee(x.share)}</b><div class="sm">${x.paid ? 'Paid ✓' : 'Baaki'}</div></div></div>`).join('') : ''}</div>`;
+  }).join('');
+  const all = sup.flatMap(u => supLines(u.id)), dueAll = all.filter(x => !x.paid);
+  return `<h3 style="margin-top:4px">Payout (supplier ko paisa)</h3>
+  <div class="card"><div class="row"><div><div class="sm">Total dena baaki</div><b style="font-size:20px">${rupee(Math.round(dueAll.reduce((s, x) => s + x.share, 0)))}</b></div><div style="text-align:right"><div class="sm">Aapka commission (baaki)</div><b style="font-size:20px;color:var(--g,#2e7d32)">${rupee(Math.round(dueAll.reduce((s, x) => s + x.comm, 0)))}</b></div></div><div class="sm" style="margin-top:6px">Sirf <b>Delivered</b> orders gine jaate hain. Cancel / return wale nahi.</div></div>
+  ${cards || '<div class="empty">Abhi koi supplier nahi</div>'}`;
 }
 function suppliersView(){
   const sup = suppliers(), q = S.uq.trim().toLowerCase();
@@ -169,9 +197,9 @@ function render(keep){
   const app = $('app'); if (!app) return;
   const act = document.activeElement, aid = act && act.id, pos = act && act.selectionStart, sy = window.scrollY;
   if (!S.user || !S.admin) { app.innerHTML = S.ready ? loginView() : '<div class="empty">Loading...</div>'; return; }
-  const body = S.tab === 'orders' ? ordersView() : S.tab === 'sup' ? suppliersView() : productsView();
+  const body = S.tab === 'orders' ? ordersView() : S.tab === 'sup' ? suppliersView() : S.tab === 'pay' ? payoutView() : productsView();
   app.innerHTML = `<header><img src="icon-admin-192.png" alt=""><b>Miskart <em>Admin</em></b><button class="out" data-a="logout">Logout</button></header><div class="wrap">${body}</div>
-  <nav>${[['orders', '📦', 'Orders'], ['sup', '🏭', 'Suppliers'], ['prod', '🛍️', 'Products']].map(([t, i, l]) => `<button class="${S.tab === t ? 'on' : ''}" data-a="tab" data-v="${t}"><i>${i}</i>${l}</button>`).join('')}</nav>`;
+  <nav>${[['orders', '📦', 'Orders'], ['sup', '🏭', 'Suppliers'], ['pay', '💰', 'Payout'], ['prod', '🛍️', 'Products']].map(([t, i, l]) => `<button class="${S.tab === t ? 'on' : ''}" data-a="tab" data-v="${t}"><i>${i}</i>${l}</button>`).join('')}</nav>`;
   if (aid && $(aid)) { const e = $(aid); e.focus(); try { e.setSelectionRange(pos, pos); } catch (x) {} }
   window.scrollTo(0, sy);
 }
@@ -204,6 +232,13 @@ document.addEventListener('click', async e => {
   }
   else if (a === 'paid') { try { await updateDoc(doc(db, 'orders', id), { payStatus: 'Paid' }); toast('Paid ✓'); } catch (x) { toast('Nahi hua'); } }
   else if (a === 'refunded') { try { await updateDoc(doc(db, 'orders', id), { refund: 'done' }); toast('Refund done ✓'); } catch (x) { toast('Nahi hua'); } }
+  else if (a === 'payopen') { S.pay = S.pay === id ? null : id; render(); }
+  else if (a === 'setcomm') { const u = S.users.find(x => x.id === id); const n = prompt('Commission % (jaise 15). Aapka hissa is supplier ki sale par:', commOf(u)); if (n === null) return; const c = Number(n); if (!(c >= 0 && c <= 90)) { toast('0 se 90 ke beech likho'); return; } try { await updateDoc(doc(db, 'users', id), { commission: c }); toast('Commission ' + c + '% ✓'); } catch (x) { toast('Nahi hua: ' + x.code + ' (Rules update kiye?)'); } }
+  else if (a === 'paysup') {
+    const L = supLines(id).filter(x => !x.paid), tot = Math.round(L.reduce((s, x) => s + x.share, 0));
+    if (!L.length || !confirm(supName(id) + ' ko ' + rupee(tot) + ' de diye? (' + L.length + ' orders paid mark honge)')) return;
+    try { await Promise.all(L.map(x => updateDoc(doc(db, 'orders', x.o.id), { payoutPaid: arrayUnion(id) }))); toast('Payout mark ho gaya ✓'); } catch (x) { toast('Nahi hua: ' + x.code); }
+  }
   else if (a === 'mksup') { const u = S.users.find(x => x.id === id); const n = prompt('Supplier ka business naam (optional)', (u && u.name) || ''); if (n === null) return; await setRole(id, 'supplier', n.trim() ? { supplierName: n.trim() } : {}); S.uq = ''; render(); }
   else if (a === 'unsup') { if (confirm('Is supplier ko hata dein? Iske products isi ke naam par rahenge.')) await setRole(id, 'customer'); }
   else if (a === 'delp') { if (confirm('Ye product delete kar dein?')) { try { await deleteDoc(doc(db, 'products', id)); toast('Delete ho gaya'); } catch (x) { toast('Nahi hua'); } } }

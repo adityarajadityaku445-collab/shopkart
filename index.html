@@ -394,6 +394,17 @@ nav .badge{top:0;left:55%}
 .ptr.go img{animation:none!important}
 body.refreshing .hdr .logo img{animation:pspin .9s linear infinite}
 
+/* floating bottom bar */
+main{padding-bottom:104px}
+nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid rgba(0,0,0,.05);border-radius:28px;padding:4px 6px;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 28px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.08);max-width:560px;margin:0 auto}
+nav button.on{color:var(--p)}
+nav button.on span{background:var(--p);color:#fff;transform:translateY(-6px);box-shadow:0 6px 14px rgba(232,93,4,.4)}
+nav button.on svg{stroke:#fff}
+/* delivery confirm */
+.rcv{background:#FFF8E1;border:1px solid #FFE0A3;border-radius:12px;padding:12px}
+.rcv .rcvb{display:flex;gap:8px;margin-top:8px}.rcv .rcvb .btn{flex:1;margin:0}
+.note.ok{background:#E8F5E9;color:#2E7D32}
+
 </style>
 </head>
 <body>
@@ -1047,6 +1058,7 @@ function orderCard(o, admin){
   if (st !== 'Cancelled') btns.push(`<button class="btn ghost" data-action="bill" data-id="${esc(o.docId)}">🧾 ${T('View / Download bill', 'बिल देखें / डाउनलोड करें')}</button>`);
   if (!admin) {
     if (st === 'Placed') btns.push(`<button class="btn ghost" data-action="cancel" data-id="${esc(o.docId)}">Order cancel karo</button>`);
+    if (st === 'Delivered' && !o.receivedConfirm) btns.push(`<div class="rcv"><b>📦 ${T('Did you receive your order?', 'क्या आपको ऑर्डर मिल गया?')}</b><div class="sm">${T('Please confirm so we know it reached you.', 'कृपया कन्फर्म करें ताकि हमें पता चले कि ऑर्डर आप तक पहुँचा।')}</div><div class="rcvb"><button class="btn" data-action="gotit" data-id="${esc(o.docId)}">✅ ${T('Yes, received', 'हाँ, मिल गया')}</button><button class="btn ghost red" data-action="notgot" data-id="${esc(o.docId)}">❌ ${T('Not received', 'नहीं मिला')}</button></div></div>`);
     if (st === 'Delivered') {
       const left = returnLeft(o);
       btns.push(left > 0 ? `<button class="btn ghost" data-action="retreq" data-id="${esc(o.docId)}">${T('Request Return / Replace', 'रिटर्न / रिप्लेस माँगें')} (${left} ${T('days left', 'दिन बचे')})</button>` : `<div class="sm">${orderRetDays(o) <= 0 ? T('This product has no return policy.', 'इस प्रोडक्ट पर रिटर्न नहीं है।') : T('Return window (' + orderRetDays(o) + ' days) is over.', 'रिटर्न का समय (' + orderRetDays(o) + ' दिन) खत्म हो गया।')}</div>`);
@@ -1077,6 +1089,7 @@ function orderCard(o, admin){
     <div class="otot"><span>Total</span><b>${rupee(o.total)}</b></div>
     ${admin ? (o.phoneVerified ? `<div class="sm" style="color:var(--g);margin-top:4px">✔ ${T('Phone verified by OTP', 'फ़ोन OTP से वेरिफाइड')}</div>` : `<div class="sm" style="color:#c62828;margin-top:4px">⚠ ${T('Phone NOT verified - confirm before shipping', 'फ़ोन वेरिफाई नहीं है - भेजने से पहले कन्फर्म करें')}</div>`) : ''}
     ${o.payMethod ? `<div class="sm" style="margin-top:4px">Payment: ${esc(o.payMethod)} · <b>${esc(payTxt(o.payStatus))}</b>${admin && o.payUtr ? ' · UTR ' + esc(o.payUtr) : ''}</div>` : ''}
+    ${st === 'Delivered' ? (o.receivedConfirm === 'yes' ? `<div class="note ok">✅ ${T('Delivered and confirmed received', 'डिलीवर हुआ और प्राप्त होने की पुष्टि हुई')}${o.receivedAt ? ' · ' + new Date(o.receivedAt).toLocaleDateString('en-IN') : ''}</div>` : o.receivedConfirm === 'no' ? `<div class="note x">⚠ ${T('Customer says: order NOT received', 'ग्राहक का कहना है: ऑर्डर नहीं मिला')}${o.receivedNote ? ' · ' + esc(o.receivedNote) : ''}</div>` : `<div class="note w">${admin ? '⏳ ' + T('Waiting for customer to confirm receipt', 'ग्राहक की पुष्टि बाकी है') : '🚚 ' + T('Marked delivered by seller', 'सेलर ने डिलीवर मार्क किया')}${o.deliveredAt ? ' · ' + new Date(o.deliveredAt).toLocaleDateString('en-IN') : ''}</div>`) : ''}
     ${st === 'Cancelled' ? `<div class="note x">Order cancel hua. Karan: ${esc(o.cancelReason || '-')}${o.refund === 'pending' ? (admin ? '' : '. Aapka UPI payment seller wapas bhejega.') : o.refund === 'done' ? '. Refund ho gaya ✓' : ''}</div>` : ''}
     ${st === 'Return requested' ? `<div class="note w">Return maanga gaya. Karan: ${esc(o.returnReason || '-')}${admin ? '' : '. Seller jald sampark karega.'}</div>` : ''}
     ${st === 'Return approved' ? `<div class="note w">Return manzoor ho gaya.${admin ? '' : ' Seller aapse sampark karega.'}</div>` : ''}
@@ -1602,6 +1615,17 @@ const actions = {
     if (o.payMethod === 'UPI') d.refund = 'pending';
     await upd(o.docId, d, 'Order cancel ho gaya', 'Cancel nahi hua. Shayad order ship ho chuka hai.');
     notifySeller('❌ Order cancelled ' + o.orderNo, orderMsg(o) + '\n\nReason: ' + d.cancelReason + (o.payMethod === 'UPI' ? '\nUPI refund is pending.' : '') + '\nAsk the supplier to stop this order.');
+  },
+  async gotit(t){
+    const o = orderOf(t); if (!o || o.status !== 'Delivered') return;
+    await upd(o.docId, { receivedConfirm: 'yes', receivedAt: Date.now() }, T('Thank you! Delivery confirmed ✅', 'धन्यवाद! डिलीवरी कन्फर्म ✅'), 'Nahi hua. Dobara try karo.');
+    notifySeller('✅ Delivery confirmed ' + o.orderNo, orderMsg(o) + '\n\nCustomer confirmed: order received.');
+  },
+  async notgot(t){
+    const o = orderOf(t); if (!o || o.status !== 'Delivered') return;
+    const note = prompt(T('What happened? (e.g. not delivered, wrong item)', 'क्या हुआ? (जैसे डिलीवर नहीं हुआ, गलत सामान)')); if (note === null) return;
+    await upd(o.docId, { receivedConfirm: 'no', receivedAt: Date.now(), receivedNote: note.trim().slice(0, 200) }, T('Noted. We will contact you soon.', 'नोट कर लिया। हम जल्द संपर्क करेंगे।'), 'Nahi hua. Dobara try karo.');
+    notifySeller('⚠️ Customer says NOT received ' + o.orderNo, orderMsg(o) + '\n\nNote: ' + note.trim());
   },
   async retreq(t){
     const o = orderOf(t); if (!o || o.status !== 'Delivered') return;
