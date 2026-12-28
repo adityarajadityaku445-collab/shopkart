@@ -553,9 +553,10 @@ const auth = getAuth(fbApp);
 const db = getFirestore(fbApp);
 
 /* ---------- constants & helpers ---------- */
-const CATS = ['Sab','Favourite','Kurtis','Sarees','Men','Kids','Home','Beauty','Electronics'];
-const CATI = { Sab: '🛍️', Kurtis: '👗', Sarees: '🥻', Men: '👔', Kids: '🧒', Home: '🏠', Beauty: '💄', Electronics: '🎧' };
-const CATL = c => c === 'Sab' ? T('All', 'सभी') : c;
+const CATS = ['Sab','Favourite','Kurtis','Sarees','Men','Kids','Home','Beauty','Electronics','Electrical','Footwear','Jewellery','Bags','Watches','Mobile','Kitchen','Toys','Sports','Stationery','Tools'];
+const CATI = { Sab: '🛍️', Kurtis: '👗', Sarees: '🥻', Men: '👔', Kids: '🧒', Home: '🏠', Beauty: '💄', Electronics: '🎧', Electrical: '💡', Footwear: '👟', Jewellery: '💍', Bags: '👜', Watches: '⌚', Mobile: '📱', Kitchen: '🍳', Toys: '🧸', Sports: '🏏', Stationery: '✏️', Tools: '🔧' };
+const CATHI = { Footwear: 'फुटवियर', Jewellery: 'ज्वेलरी', Bags: 'बैग्स', Watches: 'घड़ियाँ', Mobile: 'मोबाइल', Kitchen: 'किचन', Toys: 'खिलौने', Sports: 'स्पोर्ट्स', Stationery: 'स्टेशनरी', Tools: 'टूल्स' };
+const CATL = c => c === 'Sab' ? T('All', 'सभी') : c === 'Electrical' ? T('Electrical', 'इलेक्ट्रिकल') : CATHI[c] ? T(c, CATHI[c]) : c;
 const PCATS = CATS.filter(c => c !== 'Sab' && c !== 'Favourite');
 const STATUS = ['Placed','Shipped','Delivered'];
 const RETURN_OPTS = [0, 3, 7, 10, 15, 30];
@@ -2195,7 +2196,7 @@ function loginView(){
     ${form}
     <section class="about"><h1>Miskart: Shop Smart. Live Better.</h1>
       <p>Miskart ek online shopping app hai jahan aapko achhe daam par roz ke zaroori saaman milte hain, seedha ghar tak, Free Delivery aur Cash on Delivery ke saath.</p>
-      <ul><li>Kurtis</li><li>Sarees</li><li>Men</li><li>Kids</li><li>Home</li><li>Beauty</li><li>Electronics</li></ul></section>
+      <ul><li>Kurtis</li><li>Sarees</li><li>Men</li><li>Kids</li><li>Home</li><li>Beauty</li><li>Electronics</li><li>Electrical</li><li>Footwear</li><li>Jewellery</li><li>Bags</li><li>Watches</li><li>Mobile</li><li>Kitchen</li><li>Toys</li><li>Sports</li><li>Stationery</li><li>Tools</li></ul></section>
   </div>`;
 }
 
@@ -2497,7 +2498,7 @@ function recentHtml(){
 
 const PLATFORM_FEE = 10;
 const GST_ON = false; // GST registration milne par true kar do (index.html me sirf ye ek line badalni hai)
-const GST_CAT = { Kurtis: 5, Sarees: 5, Men: 5, Kids: 5, Home: 18, Beauty: 18, Electronics: 18 };
+const GST_CAT = { Kurtis: 5, Sarees: 5, Men: 5, Kids: 5, Home: 18, Beauty: 18, Electronics: 18, Electrical: 18, Footwear: 5, Jewellery: 3, Bags: 18, Watches: 18, Mobile: 18, Kitchen: 18, Toys: 12, Sports: 12, Stationery: 12, Tools: 18 };
 const gstRate = (cat, unit) => { const r = GST_CAT[cat]; if (r === 5) return unit > 2500 ? 18 : 5; return r == null ? 18 : r; };
 function billTotals(items){
   const sub = items.reduce((s, c) => s + c.line, 0);
@@ -2744,6 +2745,7 @@ function autoDesc(name, cat){
     Kids: [['Choose the size as per the child\'s age. Skin friendly.', 'Care: gentle hand wash or machine wash.'], ['बच्चे की उम्र के हिसाब से साइज़ चुनें। त्वचा के लिए सुरक्षित।', 'देखभाल: हल्के हाथ या मशीन में धोएँ।']],
     Home: [['For everyday home use. Good quality material and sturdy finish.', 'Care: wipe with a clean dry cloth or mild detergent.'], ['घर के रोज़ के इस्तेमाल के लिए। बढ़िया क्वालिटी और मज़बूत फिनिश।', 'देखभाल: साफ़ सूखे कपड़े या हल्के डिटर्जेंट से साफ़ करें।']],
     Beauty: [['Do a patch test before use. For external use only.', 'Keep away from eyes. Store in a cool, dry place.'], ['इस्तेमाल से पहले पैच टेस्ट ज़रूर करें। सिर्फ बाहरी उपयोग के लिए।', 'आँखों से दूर रखें। ठंडी, सूखी जगह पर रखें।']],
+    Electrical: [['Check voltage (220-240V) and plug type before use. ISI / quality marked product.', 'Safety: switch off the main supply before fitting. Get it installed by a qualified electrician.'], ['उपयोग से पहले वोल्टेज (220-240V) और प्लग का प्रकार देखें। गुणवत्ता मानक वाला प्रोडक्ट।', 'सुरक्षा: लगाने से पहले मेन सप्लाई बंद करें। किसी योग्य इलेक्ट्रीशियन से लगवाएँ।']],
     Electronics: [['In the box: product + charging cable. Comes with seller warranty.', 'Keep away from water and moisture. Use the original charger only.'], ['बॉक्स में: प्रोडक्ट + चार्जिंग केबल। सेलर वारंटी के साथ।', 'पानी और नमी से बचाएँ। सिर्फ ओरिजिनल चार्जर इस्तेमाल करें।']]
   }[cat] || [['Good quality for everyday use.', ''], ['रोज़ के इस्तेमाल के लिए बढ़िया क्वालिटी।', '']];
   const i = LANG === 'hi' ? 1 : 0;
