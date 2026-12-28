@@ -7,7 +7,7 @@
 <meta name="google-site-verification" content="FsetyyqU4cLB5eIKaf0WOmGmiMmUld4Pkgsr8s2_6yo" />
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
 <title>Miskart - Shop Smart. Live Better. | Online Shopping</title>
@@ -1809,7 +1809,7 @@ function celebrate(no){
 function splash(){
   return '<div class="splash"><img src="icon-512.png" alt=""><div class="brand">' +
     'Miskart'.split('').map((c, i) => `<span class="${i > 2 ? 'o' : ''}" style="--i:${i}">${c}</span>`).join('') +
-    '</div><div class="dots"><i></i><i></i><i></i></div><small>Shop Smart. Live Better.</small></div>';
+    '</div><div class="dots"><i></i><i></i><i></i></div><small>Shop Smart. Live Better.</small><small style="opacity:.7;margin-top:4px">Miskart™</small></div>';
 }
 function loadCart(){ try { return JSON.parse(localStorage.getItem(CK)) || []; } catch(e){ return []; } }
 
@@ -2204,7 +2204,7 @@ function whyHtml(){
   return `<div class="why"><b>${T('Why shop on Miskart?', 'Miskart पर क्यों खरीदें?')}</b><div class="whyg">
     <div><span>🚚</span>${T('Free delivery', 'फ्री डिलीवरी')}</div><div><span>💵</span>${T('Cash on delivery', 'कैश ऑन डिलीवरी')}</div>
     <div><span>↩️</span>${T('Easy returns', 'आसान रिटर्न')}</div><div><span>🔒</span>${T('Safe & secure', 'सुरक्षित और भरोसेमंद')}</div></div>
-    <div class="sm" style="text-align:center;margin-top:10px">Miskart · Shop Smart. Live Better. 🇮🇳</div></div>`;
+    <div class="sm" style="text-align:center;margin-top:10px">Miskart™ · Shop Smart. Live Better. 🇮🇳<br>© 2026 Miskart. All rights reserved.</div></div>`;
 }
 function gridHtml(){
   if (!S.productsLoaded) return Array(6).fill('<div class="skel"></div>').join('');
@@ -2484,13 +2484,13 @@ function returnLeft(o){
   if (d <= 0) return 0;
   return Math.ceil((base + d * 864e5 - Date.now()) / 864e5);
 }
-const BIZ = { name: 'Miskart', tag: 'Shop Smart. Live Better.', address: '', gstin: '', phone: '' };   // bill par dikhne wali seller jaankari (khaali ho to nahi dikhegi)
+const BIZ = { name: 'Miskart', tag: 'Shop Smart. Live Better.', legal: '© 2026 Miskart™. All rights reserved.', address: '', gstin: '', phone: '' };   // bill par dikhne wali seller jaankari (khaali ho to nahi dikhegi)
 function billHtml(o){
   const rows = (o.items || []).map((i, n) => { const u = Number(i.unit || i.price || 0), q = Number(i.qty || 1); return `<tr><td>${n + 1}</td><td>${esc(i.name)}</td><td class="r">${q}</td><td class="r">${u ? rupee(u) : '-'}</td><td class="r">${u ? rupee(u * q) : '-'}</td></tr>`; }).join('');
   const d = new Date(o.createdAt || Date.now()).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
   const pay = o.payMethod === 'UPI' ? 'UPI' : T('Cash on Delivery', 'कैश ऑन डिलीवरी');
   const paid = o.payStatus === 'Paid' ? T('Paid', 'भुगतान हो गया') : o.payMethod === 'UPI' ? T('Verification pending', 'वेरिफिकेशन बाकी') : T('Pay on delivery', 'डिलीवरी पर दें');
-  return `<div class="bill" id="bill"><div class="bh"><img src="icon-192.png" alt=""><div><b class="bt">${esc(BIZ.name)}</b><div class="sm">${esc(BIZ.tag)}</div>${BIZ.address ? `<div class="sm">${esc(BIZ.address)}</div>` : ''}${BIZ.phone ? `<div class="sm">${T('Phone', 'फ़ोन')}: ${esc(BIZ.phone)}</div>` : ''}${BIZ.gstin ? `<div class="sm">GSTIN: ${esc(BIZ.gstin)}</div>` : ''}</div></div>
+  return `<div class="bill" id="bill"><div class="bh"><img src="icon-192.png" alt=""><div><b class="bt">${esc(BIZ.name)}™</b><div class="sm">${esc(BIZ.tag)}</div>${BIZ.address ? `<div class="sm">${esc(BIZ.address)}</div>` : ''}${BIZ.phone ? `<div class="sm">${T('Phone', 'फ़ोन')}: ${esc(BIZ.phone)}</div>` : ''}${BIZ.gstin ? `<div class="sm">GSTIN: ${esc(BIZ.gstin)}</div>` : ''}</div></div>
     <div class="bti">${T('INVOICE / BILL', 'बिल / इनवॉइस')}</div>
     <div class="bm"><div><span>${T('Bill no.', 'बिल नंबर')}</span><b>${esc(o.orderNo)}</b></div><div><span>${T('Date', 'तारीख')}</span><b>${d}</b></div></div>
     <div class="bto"><span>${T('Billed to', 'बिल किसके नाम')}</span><b>${esc(o.name)}</b><div>${esc(o.phone)}</div><div class="sm">${esc(o.address)}</div></div>
