@@ -51,6 +51,7 @@ h3{margin:14px 0 8px}
 .empty{text-align:center;color:#999;padding:30px}
 .sel{padding:8px;border:1px solid var(--b);border-radius:8px;background:#fff}
 .ptr{text-align:center;color:#999;font-size:12px;padding:4px}
+.alerts{background:#fff7ed;border:1.5px solid #fed7aa;border-radius:14px;padding:12px;margin:0 0 10px}.alerts.ok{background:#ecfdf5;border-color:#a7f3d0;color:#065f46;font-weight:700}.al{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:14px}.al span{font-size:22px}.al div{flex:1}
 </style>
 </head>
 <body>
@@ -120,13 +121,29 @@ function loginView(){
   <input id="em" type="email" placeholder="Email" autocapitalize="none" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password">
   <button class="btn" style="width:100%;padding:12px" data-a="login">${S.busy ? 'Ruko...' : 'Login'}</button></div>`;
 }
+function alertsHtml(){
+  const day = 864e5, now = Date.now(), A = [];
+  const live = S.orders.filter(o => !['Cancelled', 'Returned', 'Delivered'].includes(o.status));
+  const stuck = live.filter(o => o.status === 'Placed' && now - (Number(o.createdAt) || now) > day);
+  const upi = live.filter(o => o.payMethod === 'UPI' && o.payStatus === 'Verify pending');
+  const ret = S.orders.filter(o => o.status === 'Return requested');
+  const late = live.filter(o => o.status === 'Shipped' && now - (Number(o.shippedAt) || Number(o.createdAt) || now) > 10 * day);
+  const low = S.products.filter(p => Number(p.stock) <= 3);
+  if (stuck.length) A.push(['⏰', stuck.length + ' order(s) 24 ghante se zyada se "Placed" hain. Jaldi ship karo.', 'Placed']);
+  if (upi.length) A.push(['📲', upi.length + ' UPI payment verify karna baaki hai (UTR check karo).', 'Placed']);
+  if (ret.length) A.push(['↩️', ret.length + ' return request aayi hai.', 'Returns']);
+  if (late.length) A.push(['🚚', late.length + ' order 10 din se zyada se Shipped hain, deliver nahi hue. Courier se pucho.', 'Shipped']);
+  if (low.length) A.push(['📉', low.length + ' product ka stock 3 ya kam hai: ' + low.slice(0, 3).map(p => esc(p.name)).join(', ') + (low.length > 3 ? '...' : ''), null]);
+  if (!A.length) return `<div class="alerts ok">✅ Sab theek hai. Koi pending alert nahi.</div>`;
+  return `<div class="alerts"><b>🤖 Smart alerts</b>${A.map(x => `<div class="al"><span>${x[0]}</span><div>${x[1]}</div>${x[2] ? `<button class="btn k" data-a="st" data-v="${x[2]}">Dekho</button>` : ''}</div>`).join('')}</div>`;
+}
 function ordersView(){
   const all = S.orders, list = filtered();
   const live = all.filter(o => !['Cancelled', 'Returned'].includes(o.status));
   const sales = live.reduce((s, o) => s + (o.total || 0), 0);
   const pend = all.filter(o => ['Placed', 'Return requested'].includes(o.status)).length;
   const chips = ['All', 'Placed', 'Shipped', 'Delivered', 'Cancelled', 'Returns'];
-  return `<div class="stats"><div><b>${all.length}</b>Orders</div><div><b>${pend}</b>Action baaki</div><div><b>${rupee(sales)}</b>Sales</div><div><b>${all.filter(o => o.status === 'Delivered').length}</b>Delivered</div></div>
+  return alertsHtml() + `<div class="stats"><div><b>${all.length}</b>Orders</div><div><b>${pend}</b>Action baaki</div><div><b>${rupee(sales)}</b>Sales</div><div><b>${all.filter(o => o.status === 'Delivered').length}</b>Delivered</div></div>
   <div class="bar"><input id="q" placeholder="Order no, naam, phone, address..." value="${esc(S.q)}"></div>
   <div class="chips">${chips.map(c => `<button class="${S.st === c ? 'on' : ''}" data-a="st" data-v="${c}">${c}</button>`).join('')}</div>
   <div class="bar"><select id="sup"><option value="All">Sab suppliers</option>${suppliers().map(u => `<option value="${u.id}" ${S.sup === u.id ? 'selected' : ''}>${esc(supName(u.id))}</option>`).join('')}</select>
