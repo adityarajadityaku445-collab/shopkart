@@ -461,6 +461,24 @@ nav button.on svg{stroke:#fff}
 .savep{margin-left:8px;background:#E8F5E9;color:#2E7D32;padding:3px 10px;border-radius:10px;font-size:12.5px;font-weight:800}
 .dlrow{margin-top:8px;background:#F1F8FF;border:1px solid #D6E8FA;color:#1F5C99;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600}
 
+.cbar.one{padding:8px}.cbar.one .btn{flex:1;margin:0;padding:14px}
+
+/* notifications */
+.hbell{position:relative;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;font-size:18px;margin-left:8px;display:grid;place-items:center;flex:none;padding:0}
+.hbell .badge{top:-3px;right:-3px;left:auto;min-width:17px;text-align:center}
+.hdr .logo .hfav{padding:7px 11px;font-size:14px;margin-left:8px}
+.nfset{margin:10px}.nfset .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tgl{flex:none;width:48px;height:28px;border-radius:16px;background:#ccc;position:relative;transition:.2s;padding:0}
+.tgl i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.2s}
+.tgl.on{background:var(--g)}.tgl.on i{left:23px}
+.nfh{display:flex;justify-content:space-between;align-items:center;padding:6px 14px}
+.nfh .lnk{background:none;color:var(--p);font-weight:700;font-size:13px}
+.nfi{display:flex;gap:12px;align-items:center;margin:0 10px 8px;padding:10px;background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.07);cursor:pointer}
+.nfi.new{border-left:4px solid var(--p);background:#FFF8F2}
+.nfi img,.nfi .noim{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none;background:#eee;display:grid;place-items:center;font-size:22px}
+.nfb{min-width:0}.nfb b{display:block;font-size:14px}.nfb .nft{opacity:.7}
+.hdr .logo .hfav span{display:none}.hdr .logo .hfav{padding:8px 11px;font-size:17px}
+
 </style>
 </head>
 <body>
@@ -1770,6 +1788,69 @@ function splash(){
     '</div><div class="dots"><i></i><i></i><i></i></div><small>Shop Smart. Live Better.</small></div>';
 }
 function loadCart(){ try { return JSON.parse(localStorage.getItem(CK)) || []; } catch(e){ return []; } }
+
+// ===== notifications (in-app feed + phone alerts) =====
+const NKEY = () => 'miskart_nf_' + (S.user ? S.user.uid : 'x');
+const nBlank = () => ({ l: [], on: 1, pt: 0, st: {}, ini: 0 });
+function nLoad(){ try { const d = JSON.parse(localStorage.getItem(NKEY()) || 'null'); return d && Array.isArray(d.l) ? Object.assign(nBlank(), d) : nBlank(); } catch (e) { return nBlank(); } }
+function nSave(){ try { localStorage.setItem(NKEY(), JSON.stringify(S.nf)); } catch (e) {} }
+const nUnread = () => (S.nf ? S.nf.l.filter(x => !x.r).length : 0);
+const bellBtn = () => `<button class="hbell" data-action="notifs" aria-label="${T('Notifications', 'नोटिफिकेशन')}">🔔${nUnread() ? `<i class="badge">${nUnread() > 9 ? '9+' : nUnread()}</i>` : ''}</button>`;
+function devNotify(e){
+  try {
+    if (document.visibilityState === 'visible') { toast(e.title + (e.body ? ' · ' + e.body : '')); return; }
+    if (!('Notification' in window) || Notification.permission !== 'granted' || !navigator.serviceWorker) return;
+    navigator.serviceWorker.ready.then(r => r.showNotification(e.title, { body: e.body, icon: 'icon-192.png', badge: 'bag-192.png', tag: e.id, data: { pid: e.pid || '', url: SITE_URL + (e.pid ? '#p=' + e.pid : '') } })).catch(() => {});
+  } catch (x) {}
+}
+function nAdd(e, live){
+  if (S.nf.l.some(x => x.id === e.id)) return false;
+  S.nf.l.unshift(Object.assign({ ts: Date.now(), r: 0 }, e)); S.nf.l = S.nf.l.slice(0, 40); nSave();
+  if (live && S.nf.on) devNotify(e);
+  return true;
+}
+function nScanProducts(){
+  if (!S.user || !S.profile || isDelivery() || !S.products.length) return;
+  if (!S.nf || S.nfUid !== S.user.uid) { S.nf = nLoad(); S.nfUid = S.user.uid; S.nfLive = false; }
+  const maxTs = Math.max(0, ...S.products.map(p => p.createdAt || 0));
+  const fresh = S.products.filter(p => (p.createdAt || 0) > S.nf.pt && p.sellerUid !== S.user.uid);
+  let added = 0;
+  if (!S.nf.ini) { fresh.filter(p => Date.now() - p.createdAt < 3 * 864e5).slice(0, 3).forEach(p => { nAdd(nProdEntry(p), false) && added++; }); S.nf.ini = 1; }
+  else fresh.slice(0, 10).reverse().forEach(p => { nAdd(nProdEntry(p), S.nfLive) && added++; });
+  if (maxTs > S.nf.pt) S.nf.pt = maxTs; nSave(); S.nfLive = true;
+  if (added) render();
+}
+function nProdEntry(p){
+  const off = p.mrp > p.price ? Math.round((p.mrp - p.price) / p.mrp * 100) : 0;
+  return { id: 'p_' + p.id, t: 'p', pid: p.id, img: /^https?:/.test(p.image) ? p.image : '', title: '🆕 ' + p.name, body: rupee(p.price) + (off ? ' · ' + off + '% off' : '') + ' · ' + p.category };
+}
+function nScanOrders(){
+  if (!S.user || !S.profile || isStaff() || isDelivery()) return;
+  if (!S.nf || S.nfUid !== S.user.uid) { S.nf = nLoad(); S.nfUid = S.user.uid; S.nfLive = false; }
+  const msg = { Shipped: ['🚚 Order on the way', 'आपका ऑर्डर निकल गया 🚚'], Delivered: ['📦 Order delivered', 'ऑर्डर डिलीवर हुआ 📦'], Cancelled: ['❌ Order cancelled', 'ऑर्डर रद्द हुआ ❌'], 'Return requested': ['↩️ Return requested', 'रिटर्न रिक्वेस्ट मिली ↩️'] };
+  let added = 0;
+  S.orders.filter(o => o.uid === S.user.uid).forEach(o => {
+    const prev = S.nf.st[o.orderNo];
+    if (prev !== o.status) {
+      S.nf.st[o.orderNo] = o.status;
+      if (prev !== undefined && msg[o.status]) { const it = (o.items || [])[0]; if (nAdd({ id: 'o_' + o.orderNo + '_' + o.status, t: 'o', title: T(msg[o.status][0], msg[o.status][1]), body: o.orderNo + (it ? ' · ' + it.name : ''), img: it && it.image || '' }, true)) added++; }
+    }
+  });
+  nSave(); if (added) render();
+}
+function notifView(){
+  const nf = S.nf || nBlank(), supported = 'Notification' in window, perm = supported ? Notification.permission : 'denied';
+  const newSet = S.nfNew || [];
+  return `<div class="hdr"><button class="back" data-action="nav" data-view="home">← ${T('Back', 'वापस')}</button><div class="logo" style="margin:8px 0 0">🔔 ${T('Notifications', 'नोटिफिकेशन')}</div></div>
+  <div class="box nfset"><div class="row"><div><b>${T('New product alerts', 'नए प्रोडक्ट के अलर्ट')}</b><div class="sm">${T('Get notified with name and price when a new product is added', 'नया प्रोडक्ट आने पर नाम और दाम के साथ सूचना पाएँ')}</div></div><button class="tgl ${nf.on ? 'on' : ''}" data-action="ntoggle" aria-label="toggle"><i></i></button></div>
+    ${supported && perm !== 'granted' ? `<button class="btn" style="margin-top:10px" data-action="nperm">📲 ${T('Allow phone notifications', 'फ़ोन पर नोटिफिकेशन चालू करें')}</button>${perm === 'denied' ? `<div class="sm" style="margin-top:6px;color:var(--r)">${T('Blocked. Open the app/browser Settings → Notifications and allow Miskart.', 'ब्लॉक है। ऐप/ब्राउज़र सेटिंग्स → नोटिफिकेशन में Miskart को अनुमति दें।')}</div>` : ''}` : supported ? `<div class="sm" style="margin-top:8px;color:var(--g)">✅ ${T('Phone notifications are on', 'फ़ोन नोटिफिकेशन चालू हैं')}</div>` : `<div class="sm" style="margin-top:8px">${T('This browser does not support phone notifications. You will still see them here.', 'यह ब्राउज़र फ़ोन नोटिफिकेशन सपोर्ट नहीं करता। आपको ये यहाँ दिखेंगे।')}</div>`}</div>
+  ${nf.l.length ? `<div class="nfh"><span class="sm">${nf.l.length} ${T('notifications', 'नोटिफिकेशन')}</span><button class="lnk" data-action="nclear">${T('Clear all', 'सब हटाएँ')}</button></div>
+    ${nf.l.map(e => `<div class="nfi ${newSet.includes(e.id) ? 'new' : ''}" data-action="nopen" data-id="${esc(e.id)}">${e.img ? `<img src="${esc(e.img)}" alt="">` : `<span class="noim">${e.t === 'o' ? '📦' : '🛍️'}</span>`}<div class="nfb"><b>${esc(e.title)}</b><div class="sm">${esc(e.body)}</div><div class="sm nft">${new Date(e.ts).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div></div>`).join('')}`
+    : `<div class="empty big"><div class="eic">🔔</div><b>${T('No notifications yet', 'अभी कोई नोटिफिकेशन नहीं')}</b><p>${T('New products and order updates will show up here.', 'नए प्रोडक्ट और ऑर्डर अपडेट यहाँ दिखेंगे।')}</p></div>`}
+  <div style="height:90px"></div>`;
+}
+if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.serviceWorker.addEventListener('message', ev => { const d = ev.data || {}; if (d.type === 'open' && d.pid && typeof getP === 'function' && getP(d.pid)) actions.open({ dataset: { id: d.pid } }); }); } catch (e) {} }
+
 const RK = 'miskart_recent_v1';
 function loadRecent(){ try { return JSON.parse(localStorage.getItem(RK)) || []; } catch (e) { return []; } }
 function parseDeep(){
@@ -2248,7 +2329,7 @@ function installBar(){
   return `<div class="inst"><span>📲 ${T('Install the Miskart app on your phone', 'Miskart ऐप अपने फ़ोन में इंस्टॉल करें')}</span><button data-action="installapp">${T('Install', 'इंस्टॉल')}</button><button class="x" data-action="dismissinstall" aria-label="Close">✕</button></div>`;
 }
 function homeView(){
-  return `<div class="hdr"><div class="logo"><img src="bag-192.png" alt=""><b class="bn">Mis<em>kart</em></b>${langBtn()}<button class="hfav ${S.cat === 'Favourite' ? 'on' : ''}" data-action="favtop" aria-label="Favourite"><em>${S.wish.length ? '❤️' : '🤍'}</em><span>Favourite</span>${S.wish.length ? `<i class="badge">${S.wish.length}</i>` : ''}</button></div>
+  return `<div class="hdr"><div class="logo"><img src="bag-192.png" alt=""><b class="bn">Mis<em>kart</em></b>${langBtn()}${bellBtn()}<button class="hfav ${S.cat === 'Favourite' ? 'on' : ''}" data-action="favtop" aria-label="Favourite"><em>${S.wish.length ? '❤️' : '🤍'}</em><span>Favourite</span>${S.wish.length ? `<i class="badge">${S.wish.length}</i>` : ''}</button></div>
     <div class="sb"><span class="si">🔍</span><input id="q" placeholder="${T('Search for kurtis, sarees, earbuds...', 'कुर्ती, साड़ी, ईयरबड खोजें...')}" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"><button class="sx" id="qx" data-action="qclear" aria-label="Clear" ${S.q ? '' : 'hidden'}>✕</button>${SR ? `<button class="mic ${S.listening ? 'on' : ''}" id="mic" data-action="mic" aria-label="Voice search">🎤</button>` : ''}<button class="mic scan" data-action="photo" aria-label="Search by photo">${svg('<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/>')}</button><input type="file" id="ph_file" accept="image/*" hidden><button class="mic scan" data-action="scan" aria-label="Scan product">${svg('<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M7 12h10"/>')}</button></div><div class="sug" id="sug" hidden></div></div>
     ${newArrivals()}
     <div class="hero"><h2>Shop Smart. Live Better.</h2><p>Best prices, seedha ghar tak.</p>
@@ -2286,7 +2367,7 @@ function productView(){
     <div class="box"><button class="btn" data-action="addcart" ${out ? 'disabled' : ''}>${out ? 'Out of stock' : 'Cart mein daalo'}</button>
       <div class="trust"><span>🚚<br>Free Delivery</span><span>💵<br>Cash on Delivery</span>${UPI_ID ? '<span>📲<br>UPI Payment</span>' : ''}<span>↩️<br>${retDays(p) > 0 ? T(retDays(p) + ' days return', retDays(p) + ' दिन रिटर्न') : T('No return', 'रिटर्न नहीं')}</span></div></div>
     ${similarHtml(p)}<div style="height:84px"></div>
-    <div class="cbar"><div><small>${T('Price', 'दाम')}</small><b>${rupee(p.price + (isSeller() ? 0 : (S.prefM || 0)))}</b></div><button class="btn" data-action="addcart" ${out ? 'disabled' : ''}>${out ? T('Out of stock', 'स्टॉक खत्म') : T('Add to cart', 'कार्ट में डालें')}</button></div>`;
+    <div class="cbar one"><button class="btn" data-action="addcart" ${out ? 'disabled' : ''}>${out ? T('Out of stock', 'स्टॉक खत्म') : T('Add to cart', 'कार्ट में डालें')}</button></div>`;
 }
 function similarHtml(p){
   const list = S.products.filter(x => x.category === p.category && x.id !== p.id).slice(0, 4);
@@ -2299,9 +2380,19 @@ function recentHtml(){
   return `<div class="rvh">${T('Recently viewed', 'हाल ही में देखे')}</div><div class="rv">${list.map(p => `<div class="rvc" data-action="open" data-id="${esc(p.id)}"><img src="${esc(p.image)}" alt=""><div>${esc(p.name)}</div><b>${rupee(p.price)}</b></div>`).join('')}</div>`;
 }
 
+const PLATFORM_FEE = 10;
+const GST_ON = false; // GST registration milne par true kar do (index.html me sirf ye ek line badalni hai)
+const GST_CAT = { Kurtis: 5, Sarees: 5, Men: 5, Kids: 5, Home: 18, Beauty: 18, Electronics: 18 };
+const gstRate = (cat, unit) => { const r = GST_CAT[cat]; if (r === 5) return unit > 2500 ? 18 : 5; return r == null ? 18 : r; };
+function billTotals(items){
+  const sub = items.reduce((s, c) => s + c.line, 0);
+  const gst = !GST_ON ? 0 : items.reduce((s, c) => s + Math.round(c.line * gstRate(c.p.category, c.unit) / 100), 0);
+  return { sub, gst, fee: PLATFORM_FEE, total: sub + gst + PLATFORM_FEE };
+}
+const feeRows = b => `${GST_ON ? `<div class="row"><span>${T('GST (tax)', 'जीएसटी (टैक्स)')}</span><span>+ ${rupee(b.gst)}</span></div>` : ''}<div class="row"><span>${T('Platform fee', 'प्लेटफ़ॉर्म फीस')}</span><span>+ ${rupee(b.fee)}</span></div>`;
 function cartView(){
   const items = cartItems();
-  const total = items.reduce((s, c) => s + c.line, 0);
+  const bt = billTotals(items), total = bt.total;
   const margin = items.reduce((s, c) => s + (c.margin || 0) * c.qty, 0);
   const mrpTotal = items.reduce((s, c) => s + Math.max(c.p.mrp || 0, c.p.price) * c.qty, 0);
   const baseTotal = items.reduce((s, c) => s + c.p.price * c.qty, 0);
@@ -2321,13 +2412,14 @@ function cartView(){
     ${saved > 0 ? `<div class="row g"><span>${T('Discount', 'छूट')}</span><span>− ${rupee(saved)}</span></div>` : ''}
     <div class="row"><span>${T('Delivery', 'डिलीवरी')}</span><span class="gfree">${T('FREE', 'फ्री')}</span></div>
     ${margin > 0 && isSeller() ? `<div class="row g"><span>Aapki kamai</span><span>${rupee(margin)}</span></div>` : ''}
+    ${feeRows(bt)}
     <div class="row tot"><b>${T('Order Total', 'कुल रकम')}</b><b>${rupee(total)}</b></div>
     ${saved > 0 ? `<div class="savb">🎉 ${T('You will save ' + rupee(saved) + ' on this order', 'इस ऑर्डर पर आप ' + rupee(saved) + ' बचाएँगे')}</div>` : ''}</div>
   <div style="height:84px"></div><div class="cbar"><div><small>${T('Total', 'कुल')}</small><b>${rupee(total)}</b></div><button class="btn" data-action="checkout">Checkout karo</button></div>`;
 }
 function checkoutView(){
   const items = cartItems();
-  const total = items.reduce((s, c) => s + c.line, 0);
+  const bt = billTotals(items), total = bt.total;
   const list = myAddrs(), sel = curAddrSel();
   const chosen = list.find(a => a.id === sel);
   return `<div class="hdr"><button class="back" data-action="nav" data-view="cart">← Cart</button></div>
@@ -2339,6 +2431,7 @@ function checkoutView(){
     <label class="chk big"><input type="checkbox" id="c_confirm"> Maine address aur mobile number dobara check kar liya, sab sahi hai</label>
     <h3>Order summary</h3>
     <div class="box" style="margin:0 0 10px">${items.map(c => `<div class="row"><span>${esc(c.p.name)} x ${c.qty}</span><span>${rupee(c.line)}</span></div>`).join('')}
+      ${feeRows(bt)}
       <div class="row" style="border-top:1px solid var(--b);padding-top:8px;margin-top:6px"><b>Total (Free delivery)</b><b>${rupee(total)}</b></div></div>
     <h3>Payment ka tareeka</h3>
     <div class="pm ${S.pay === 'cod' || !UPI_ID ? 'on' : ''}" data-action="pay" data-m="cod"><span class="ic">💵</span><span class="tx"><b>Cash on Delivery</b><small>Saaman milne par paisa do</small></span><span class="rd"></span></div>
@@ -2373,7 +2466,7 @@ function billHtml(o){
     <div class="bm"><div><span>${T('Bill no.', 'बिल नंबर')}</span><b>${esc(o.orderNo)}</b></div><div><span>${T('Date', 'तारीख')}</span><b>${d}</b></div></div>
     <div class="bto"><span>${T('Billed to', 'बिल किसके नाम')}</span><b>${esc(o.name)}</b><div>${esc(o.phone)}</div><div class="sm">${esc(o.address)}</div></div>
     <table><thead><tr><th>#</th><th>${T('Item', 'सामान')}</th><th class="r">${T('Qty', 'मात्रा')}</th><th class="r">${T('Price', 'दाम')}</th><th class="r">${T('Amount', 'रकम')}</th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="bsum"><div><span>${T('Delivery', 'डिलीवरी')}</span><b>${T('Free', 'फ्री')}</b></div><div class="bg"><span>${T('Total', 'कुल')}</span><b>${rupee(o.total)}</b></div></div>
+    <div class="bsum">${o.subtotal != null ? `<div><span>${T('Items total', 'सामान का कुल')}</span><b>${rupee(o.subtotal)}</b></div>${o.gst > 0 ? `<div><span>${T('GST (tax)', 'जीएसटी (टैक्स)')}</span><b>${rupee(o.gst)}</b></div>` : ''}<div><span>${T('Platform fee', 'प्लेटफ़ॉर्म फीस')}</span><b>${rupee(o.platformFee || 0)}</b></div>` : ''}<div><span>${T('Delivery', 'डिलीवरी')}</span><b>${T('Free', 'फ्री')}</b></div><div class="bg"><span>${T('Total', 'कुल')}</span><b>${rupee(o.total)}</b></div></div>
     <div class="bpay">${T('Payment', 'पेमेंट')}: <b>${pay}</b> · ${paid}${o.status === 'Cancelled' ? ' · <b>' + T('CANCELLED', 'रद्द') + '</b>' : ''}</div>
     <div class="bqr">${qrSvg(orderQrUrl(o), 92)}<div><b>${T('Delivery QR', 'डिलीवरी QR')}</b><div class="sm">${T('Delivery partner: scan to open this order', 'डिलीवरी पार्टनर: ऑर्डर खोलने के लिए स्कैन करें')}</div></div></div>
     <div class="bf">${T('Thank you for shopping with Miskart!', 'Miskart से खरीदारी के लिए धन्यवाद!')}</div></div>`;
@@ -2424,6 +2517,7 @@ function orderCard(o, admin){
     ${admin ? `<div>${esc(o.name)} | <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>` : ''}
     <div class="sm">${admin ? '' : '📍 '}${esc(o.address)}</div>${o.geo ? `<div class="sm" style="color:var(--g)">✓ ${T('Exact location pinned', 'सटीक लोकेशन जुड़ी है')}</div>` : ''}
     ${(o.items || []).map(i => { const im = (getP(i.id) && getP(i.id).image) || i.image || ''; return `<div class="oit">${im ? `<img src="${esc(im)}" alt="">` : '<span class="noim">🛍️</span>'}<div class="oin"><div>${esc(i.name)}</div><div class="sm">${T('Qty', 'मात्रा')}: ${esc(i.qty)}</div></div></div>`; }).join('')}
+    ${o.subtotal != null ? `<div class="sm" style="display:flex;justify-content:space-between"><span>${T('Items', 'सामान')} ${rupee(o.subtotal)}${o.gst > 0 ? ' + GST ' + rupee(o.gst) : ''} + ${T('Platform fee', 'प्लेटफ़ॉर्म फीस')} ${rupee(o.platformFee || 0)}</span></div>` : ''}
     <div class="otot"><span>Total</span><b>${rupee(o.total)}</b></div>
     ${admin ? (o.phoneVerified ? `<div class="sm" style="color:var(--g);margin-top:4px">✔ ${T('Phone verified by OTP', 'फ़ोन OTP से वेरिफाइड')}</div>` : `<div class="sm" style="color:#c62828;margin-top:4px">⚠ ${T('Phone NOT verified - confirm before shipping', 'फ़ोन वेरिफाई नहीं है - भेजने से पहले कन्फर्म करें')}</div>`) : ''}
     ${o.payMethod ? `<div class="sm" style="margin-top:4px">Payment: ${esc(o.payMethod)} · <b>${esc(payTxt(o.payStatus))}</b>${admin && o.payUtr ? ' · UTR ' + esc(o.payUtr) : ''}</div>` : ''}
@@ -2636,6 +2730,7 @@ function view(){
     case 'orders': inner = ordersView(); break;
     case 'account': inner = accountView(); break;
     case 'help': inner = helpView(); break;
+    case 'notifs': inner = notifView(); break;
     case 'seller': inner = isStaff() ? sellerView() : homeView(); break;
     case 'deliver': inner = (isDelivery() || isStaff()) ? deliverView() : homeView(); break;
     default: inner = homeView();
@@ -2678,6 +2773,7 @@ function subOrders(){
     part[k] = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
     const m = {}; Object.values(part).forEach(l => l.forEach(o => { m[o.docId] = o; }));
     S.orders = Object.values(m).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    nScanOrders();
     render();
     if (S.deepO && (S.orders.some(o => o.docId === S.deepO) || isDelivery())) { const id = S.deepO; S.deepO = null; try { history.replaceState(null, '', location.pathname); } catch (e) {} scanOrder(id); }
   };
@@ -2708,6 +2804,7 @@ onAuthStateChanged(auth, user => {
   unsubs.push(onSnapshot(collection(db, 'products'), snap => {
     S.products = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     if (!S.productsLoaded) { S.productsLoaded = true; render(S.view === 'home'); } else render();
+    nScanProducts();
     if (S.deep && getP(S.deep.id)) { S.pid = S.deep.id; S.prefM = S.deep.m; addRecent(S.pid); resetRv(S.pid); const d = S.deep; S.deep = null; try { history.replaceState(null, '', location.pathname); } catch (e) {} go('product'); }
   }, () => { S.productsLoaded = true; render(); }));
   render(true);
@@ -2947,14 +3044,14 @@ const actions = {
     const otpR = await askOrderOtp(addr.phone); if (otpR === 'cancel') return;
     const pv = otpR === 'ok';
     S.busy = true; render();
-    const total = items.reduce((s, c) => s + c.line, 0);
+    const bt = billTotals(items), total = bt.total;
     const margin = items.reduce((s, c) => s + (c.margin || 0) * c.qty, 0);
     const order = {
       orderNo: 'ORD' + Date.now().toString().slice(-8), uid: S.user.uid, email: (S.profile && S.profile.email) || '',
       createdAt: Date.now(), name: addr.name, phone: addr.phone, address: addrText(addr), addr: { ...addr },
-      status: 'Placed', total, margin, phoneVerified: pv, supplierIds: [...new Set(items.map(c => c.p.sellerUid).filter(Boolean))], returnDays: Math.min(...items.map(c => retDays(c.p))), geo: addr.geo || null,
+      status: 'Placed', total, subtotal: bt.sub, gst: bt.gst, platformFee: bt.fee, margin, phoneVerified: pv, supplierIds: [...new Set(items.map(c => c.p.sellerUid).filter(Boolean))], returnDays: Math.min(...items.map(c => retDays(c.p))), geo: addr.geo || null,
       payMethod: useUpi ? 'UPI' : 'COD', payUtr: utr, payStatus: useUpi ? 'Verify pending' : 'COD',
-      items: items.map(c => ({ id: c.id, name: c.p.name, qty: c.qty, sellerUid: c.p.sellerUid || '', returnDays: retDays(c.p), unit: c.unit, margin: c.margin || 0, image: /^https?:/.test(c.p.image) ? c.p.image : '' }))
+      items: items.map(c => ({ id: c.id, name: c.p.name, qty: c.qty, sellerUid: c.p.sellerUid || '', returnDays: retDays(c.p), unit: c.unit, gstRate: GST_ON ? gstRate(c.p.category, c.unit) : 0, margin: c.margin || 0, image: /^https?:/.test(c.p.image) ? c.p.image : '' }))
     };
     try {
       await addDoc(collection(db, 'orders'), order);
@@ -2985,6 +3082,14 @@ const actions = {
     await upd(o.docId, { receivedConfirm: 'no', receivedAt: Date.now(), receivedNote: note.trim().slice(0, 200) }, T('Noted. We will contact you soon.', 'नोट कर लिया। हम जल्द संपर्क करेंगे।'), 'Nahi hua. Dobara try karo.');
     notifySeller('⚠️ Customer says NOT received ' + o.orderNo, orderMsg(o) + '\n\nNote: ' + note.trim());
   },
+  notifs(){ S.nf = (S.nf && S.nfUid === S.user.uid) ? S.nf : nLoad(); S.nfUid = S.user.uid; S.nfNew = S.nf.l.filter(x => !x.r).map(x => x.id); S.nf.l.forEach(x => { x.r = 1; }); nSave(); go('notifs'); },
+  ntoggle(){ S.nf.on = S.nf.on ? 0 : 1; nSave(); render(); toast(S.nf.on ? T('Alerts on 🔔', 'अलर्ट चालू 🔔') : T('Alerts off', 'अलर्ट बंद')); },
+  async nperm(){
+    try { const r = await Notification.requestPermission(); if (r === 'granted') { toast(T('Phone notifications on ✅', 'फ़ोन नोटिफिकेशन चालू ✅')); devNotify({ id: 'test', title: 'Miskart 🔔', body: T('Notifications are on', 'नोटिफिकेशन चालू हैं') }); } else toast(T('Permission not given', 'अनुमति नहीं मिली')); } catch (e) { toast(T('Not supported here', 'यहाँ सपोर्ट नहीं है')); }
+    render();
+  },
+  nclear(){ S.nf.l = []; S.nfNew = []; nSave(); render(); },
+  nopen(t){ const e = S.nf.l.find(x => x.id === t.dataset.id); if (!e) return; if (e.pid && getP(e.pid)) actions.open({ dataset: { id: e.pid } }); else if (e.t === 'o') { S.ofilter = 'all'; go('orders'); } },
   async retreq(t){
     const o = orderOf(t); if (!o || o.status !== 'Delivered') return;
     if (returnLeft(o) <= 0) { toast('Return ka time khatam ho gaya'); return; }
