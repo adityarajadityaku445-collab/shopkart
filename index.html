@@ -502,6 +502,16 @@ nav button.on svg{stroke:#fff}
 .pw .ptr2{top:calc(14px + env(safe-area-inset-top));right:14px;gap:10px}
 .pw .pimg{border-radius:0 0 26px 26px}
 .pw::after{content:"";position:absolute;left:0;right:0;top:0;height:90px;background:linear-gradient(rgba(0,0,0,.28),transparent);border-radius:0;pointer-events:none;z-index:1}
+.szbox{margin-top:12px;padding:12px;border:1.5px solid #eee;border-radius:14px;background:#fffaf5}
+.szh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.szs{display:flex;flex-wrap:wrap;gap:8px}
+.szb{min-width:48px;height:44px;padding:0 14px;border-radius:12px;border:1.5px solid #d6d6d6;background:#fff;font-weight:800;font-size:15px;color:#333}
+.szb.on{border-color:var(--p);background:var(--p);color:#fff;box-shadow:0 4px 12px rgba(255,106,0,.35)}
+.szt{font-size:13px;color:#555;margin:2px 0}
+.shake{animation:shk .5s}@keyframes shk{0%,100%{transform:none}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.scov{display:grid;place-items:center;background:rgba(0,0,0,.55)}
+.scbox{background:#fff;border-radius:18px;padding:18px;width:min(86vw,340px)}
+.scbox table{width:100%;border-collapse:collapse;margin:10px 0}.scbox th,.scbox td{border-bottom:1px solid #eee;padding:8px;text-align:center}.scbox th{background:#fff3e8}
 
 </style>
 </head>
@@ -1970,7 +1980,7 @@ function syncUser(){
   if (!S.user || hydratedFor !== S.user.uid) return;
   clearTimeout(syncT);
   syncT = setTimeout(() => {
-    updateDoc(doc(db, 'users', S.user.uid), { cart: S.cart.map(c => ({ id: c.id, qty: c.qty, margin: c.margin || 0 })), wish: S.wish.slice(), lang: LANG }).catch(() => {});
+    updateDoc(doc(db, 'users', S.user.uid), { cart: S.cart.map(c => ({ id: c.id, qty: c.qty, margin: c.margin || 0, size: c.size || '' })), wish: S.wish.slice(), lang: LANG }).catch(() => {});
   }, 1500);
 }
 function hydrate(){
@@ -1978,7 +1988,7 @@ function hydrate(){
   hydratedFor = S.user.uid;
   const p = S.profile || {};
   if (Array.isArray(p.wish)) p.wish.forEach(id => { if (!S.wish.includes(id)) S.wish.push(id); });
-  if (Array.isArray(p.cart)) p.cart.forEach(c => { if (c && c.id && !S.cart.find(x => x.id === c.id)) S.cart.push({ id: c.id, qty: Math.max(1, Number(c.qty) || 1), margin: Number(c.margin) || 0 }); });
+  if (Array.isArray(p.cart)) p.cart.forEach(c => { if (c && c.id && !S.cart.find(x => x.id === c.id && (x.size || '') === (c.size || ''))) S.cart.push({ id: c.id, qty: Math.max(1, Number(c.qty) || 1), margin: Number(c.margin) || 0, size: String(c.size || '') }); });
   let hasLang = false; try { hasLang = !!localStorage.getItem(LK); } catch (e) {}
   if (!hasLang && (p.lang === 'hi' || p.lang === 'en') && p.lang !== LANG) { LANG = p.lang; document.documentElement.lang = LANG; S.chat = []; }
   try { localStorage.setItem(CK, JSON.stringify(S.cart)); localStorage.setItem(WK, JSON.stringify(S.wish)); } catch (e) {}
@@ -2374,16 +2384,17 @@ function productView(){
   const p = getP(S.pid);
   if (!p) return `<div class="hdr"><button class="back" data-action="back">← Wapas</button></div><div class="empty">Product nahi mila</div>`;
   const out = p.stock <= 0, w = S.wish.includes(p.id);
-  if (S.pqPid !== p.id) { S.pqPid = p.id; S.pq = 1; }
+  if (S.pqPid !== p.id) { S.pqPid = p.id; S.pq = 1; S.psz = ''; }
   const maxq = Math.max(1, Math.min(10, p.stock));
   return `<div class="pw"><button class="pbtn pback" data-action="back" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="ptr2"><button class="pbtn" data-action="share" aria-label="Share"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button><button class="pbtn" data-action="wish" data-id="${esc(p.id)}" aria-label="Save" class2><svg viewBox="0 0 24 24" width="22" height="22" fill="${w ? '#e11d48' : 'none'}" stroke="${w ? '#e11d48' : 'currentColor'}" stroke-width="2.2" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.5-9.2C1.1 8.5 3 5 6.4 5c2 0 3.6 1.1 5.6 3.2C14 6.1 15.600 5 17.600 5 21 5 22.900 8.500 21.500 11.800 19.500 16.400 12 21 12 21z"/></svg></button></div>
     <img class="pimg" data-action="zoom" src="${esc(p.image)}" alt="">${p.mrp > p.price ? `<span class="offb big">${Math.round((p.mrp - p.price) / p.mrp * 100)}% OFF</span>` : ''}</div>
     <div class="box"><div style="display:flex;gap:10px;justify-content:space-between"><div style="font-size:18px;font-weight:700;line-height:1.3">${esc(p.name)}</div></div>
       <div style="margin-top:6px"><span class="price" style="font-size:24px">${rupee(p.price + (isSeller() ? 0 : (S.prefM || 0)))}</span><span class="mrp">${rupee(p.mrp)}</span>${p.mrp > p.price ? `<span class="savep">${T('You save ', 'बचत ')}${rupee(p.mrp - p.price)}</span>` : ''}</div>
-      <div class="dlrow">🚚 ${T('Free delivery · Arrives in 5-8 days', 'फ्री डिलीवरी · 5-8 दिन में पहुँचेगा')}</div>
+      <div class="dlrow">🚚 ${T('Free delivery · Get it by ' + dlvRange(), 'फ्री डिलीवरी · ' + dlvRange() + ' तक पहुँचेगा')}</div>
       ${ratingOf(p.id).n ? `<div class="rt" style="margin-top:4px"><span>★ ${ratingOf(p.id).avg.toFixed(1)}</span> (${T(ratingOf(p.id).n + ' reviews', ratingOf(p.id).n + ' रिव्यू')})</div>` : ''}
       <div class="sm" style="margin-top:6px">Category: ${esc(p.category)} | Stock: ${esc(p.stock)}</div>
+      ${sizesOf(p).length ? `<div class="szbox" id="szbox"><div class="szh"><b>${T('Select size', 'साइज़ चुनें')}</b><button class="lnk2" data-action="sizechart">📏 ${T('Size chart', 'साइज़ चार्ट')}</button></div><div class="szs">${sizesOf(p).map(z => `<button class="szb ${S.psz === z ? 'on' : ''}" data-action="psize" data-z="${esc(z)}">${esc(z)}</button>`).join('')}</div></div>` : ''}
       ${!out ? `<div class="qrow"><b>${T('Quantity', 'मात्रा')}</b><div class="stp"><button data-action="pq" data-d="-1" aria-label="-">−</button><b>${S.pq}</b><button data-action="pq" data-d="1" aria-label="+">+</button></div></div>` : ''}
       ${p.stock > 0 && p.stock <= 5 ? `<div style="color:#C77700;font-weight:700;margin-top:6px">${T('⚡ Hurry! Only ' + p.stock + ' left', '⚡ जल्दी करें! सिर्फ ' + p.stock + ' बचे')}</div>` : ''}</div>
     <div class="box"><h3>Details</h3><div>${esc(p.description)}</div></div>
@@ -2431,11 +2442,11 @@ function cartView(){
   return `<div class="title"><div>${T('My Cart', 'मेरा कार्ट')}<small>${T(count + (count > 1 ? ' items' : ' item'), count + ' आइटम')}</small></div></div>
   <div class="fdb">🚚 ${T('Free Delivery on this order', 'इस ऑर्डर पर फ्री डिलीवरी')}</div>
   ${items.map(c => { const off = c.p.mrp > c.p.price ? Math.round((1 - c.p.price / c.p.mrp) * 100) : 0; return `<div class="citem"><img src="${esc(c.p.image)}" alt="" data-action="open" data-id="${esc(c.id)}">
-    <div class="cin"><div class="cnm">${esc(c.p.name)}</div>
+    <div class="cin"><div class="cnm">${esc(c.p.name)}</div>${c.size ? `<div class="szt">${T('Size', 'साइज़')}: <b>${esc(c.size)}</b></div>` : ''}
       <div class="cpr"><b>${rupee(c.unit)}</b>${c.p.mrp > c.p.price ? `<s>${rupee(c.p.mrp)}</s><span class="coff">${off}% off</span>` : ''}</div>
       ${c.margin > 0 && isSeller() ? `<div class="off">Margin: ${rupee(c.margin)} / piece</div>` : ''}
-      <div class="cqr"><div class="stp"><button data-action="qty" data-id="${esc(c.id)}" data-d="-1" aria-label="-">−</button><b>${c.qty}</b><button data-action="qty" data-id="${esc(c.id)}" data-d="1" aria-label="+">+</button></div>
-        <button class="crm" data-action="remove" data-id="${esc(c.id)}">🗑 ${T('Remove', 'हटाएँ')}</button></div></div></div>`; }).join('')}
+      <div class="cqr"><div class="stp"><button data-action="qty" data-id="${esc(c.id)}" data-sz="${esc(c.size || '')}" data-d="-1" aria-label="-">−</button><b>${c.qty}</b><button data-action="qty" data-id="${esc(c.id)}" data-sz="${esc(c.size || '')}" data-d="1" aria-label="+">+</button></div>
+        <button class="crm" data-action="remove" data-id="${esc(c.id)}" data-sz="${esc(c.size || '')}">🗑 ${T('Remove', 'हटाएँ')}</button></div></div></div>`; }).join('')}
   <div class="pdet"><h4>${T('Price details', 'दाम का विवरण')}</h4>
     <div class="row"><span>${T('Total MRP', 'कुल MRP')} (${count})</span><span>${rupee(mrpTotal)}</span></div>
     ${saved > 0 ? `<div class="row g"><span>${T('Discount', 'छूट')}</span><span>− ${rupee(saved)}</span></div>` : ''}
@@ -2703,6 +2714,7 @@ function sellerView(){
       ${ep ? `<div class="note w"><b>${T('Editing product', 'प्रोडक्ट बदल रहे हैं')}</b></div>` : ''}
       <input id="s_name" placeholder="Product ka naam" value="${esc(ep ? ep.name : '')}">
       <div class="two"><input id="s_price" type="number" inputmode="numeric" placeholder="Price ₹" value="${ep ? esc(ep.price) : ''}"><input id="s_mrp" type="number" inputmode="numeric" placeholder="MRP ₹" value="${ep ? esc(ep.mrp) : ''}"><input id="s_stock" type="number" inputmode="numeric" placeholder="Stock" value="${ep ? esc(ep.stock) : ''}"></div>
+      <input id="s_sizes" placeholder="${T('Sizes (comma separated): S,M,L,XL — empty = no sizes', 'साइज़ (कॉमा से): S,M,L,XL — खाली = साइज़ नहीं')}" value="${ep ? esc(sizesOf(ep).join(',')) : ''}">
       <div class="sm" style="margin:2px 0 4px">↩️ ${T('Return policy for this product', 'इस प्रोडक्ट की रिटर्न पॉलिसी')}</div>
       <select id="s_ret">${RETURN_OPTS.map(d => `<option value="${d}" ${(ep ? retDays(ep) : RETURN_DAYS) === d ? 'selected' : ''}>${d === 0 ? T('No return', 'रिटर्न नहीं') : T(d + ' days return', d + ' दिन रिटर्न')}</option>`).join('')}</select>
       <select id="s_cat">${PCATS.map(c => `<option value="${c}" ${ep && ep.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
@@ -2913,11 +2925,20 @@ async function upd(id, data, okMsg, failMsg){
   catch (e) { toast(failMsg || 'Nahi hua. Dobara try karo.'); return false; }
 }
 
+const sizesOf = p => Array.isArray(p && p.sizes) ? p.sizes.filter(Boolean).map(String) : [];
+const parseSizes = v => Array.from(new Set(String(v || '').split(/[,\/|]+/).map(x => x.trim().toUpperCase()).filter(Boolean))).slice(0, 12);
+const SIZE_CHART = [['S', '36', '28'], ['M', '38', '30'], ['L', '40', '32'], ['XL', '42', '34'], ['XXL', '44', '36']];
+function dlvRange(){
+  const f = n => { const d = new Date(Date.now() + n * 864e5); return d.getDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]; };
+  return f(5) + ' - ' + f(8);
+}
 function addToCart(){
   const p = getP(S.pid); if (!p || p.stock <= 0) return false;
   const m = isSeller() ? Math.max(0, parseInt(val('margin'), 10) || 0) : (S.prefM || 0);
-  const q = Math.max(1, S.pq || 1), f = S.cart.find(c => c.id === p.id);
-  if (f) { f.qty = Math.min(f.qty + q, Math.max(1, p.stock)); f.margin = m; } else S.cart.push({ id: p.id, qty: Math.min(q, Math.max(1, p.stock)), margin: m });
+  const szs = sizesOf(p), sz = szs.length ? (S.psz && szs.includes(S.psz) ? S.psz : '') : '';
+  if (szs.length && !sz) { toast(T('Please select a size first 👆', 'पहले साइज़ चुनें 👆')); const el = document.getElementById('szbox'); if (el) { el.classList.add('shake'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => el.classList.remove('shake'), 700); } return false; }
+  const q = Math.max(1, S.pq || 1), f = S.cart.find(c => c.id === p.id && (c.size || '') === sz);
+  if (f) { f.qty = Math.min(f.qty + q, Math.max(1, p.stock)); f.margin = m; } else S.cart.push({ id: p.id, qty: Math.min(q, Math.max(1, p.stock)), margin: m, size: sz });
   saveCart(); return true;
 }
 const actions = {
@@ -3028,13 +3049,19 @@ const actions = {
     const ov = document.createElement('div'); ov.className = 'zoomov'; ov.innerHTML = `<button class="zx" aria-label="Close">✕</button><img src="${esc(src)}" alt="">`;
     ov.onclick = () => ov.remove(); document.body.appendChild(ov);
   },
+  psize(t){ S.psz = t.dataset.z; render(); },
+  sizechart(){
+    const ov = document.createElement('div'); ov.className = 'zoomov scov';
+    ov.innerHTML = `<div class="scbox"><b>📏 ${T('Size chart (inches)', 'साइज़ चार्ट (इंच)')}</b><table><tr><th>Size</th><th>${T('Chest', 'छाती')}</th><th>${T('Waist', 'कमर')}</th></tr>${SIZE_CHART.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table><p class="sm">${T('Approximate sizes. Measure yourself and choose the closest size.', 'अंदाज़न साइज़। अपना नाप लेकर नज़दीकी साइज़ चुनें।')}</p><button class="btn" style="margin-top:8px">OK</button></div>`;
+    ov.onclick = e => { if (e.target === ov || e.target.tagName === 'BUTTON') ov.remove(); }; document.body.appendChild(ov);
+  },
   qty(t){
-    const c = S.cart.find(x => x.id === t.dataset.id); if (!c) return;
+    const c = S.cart.find(x => x.id === t.dataset.id && (x.size || '') === (t.dataset.sz || '')); if (!c) return;
     c.qty += Number(t.dataset.d);
     if (c.qty <= 0) S.cart = S.cart.filter(x => x !== c);
     saveCart(); render();
   },
-  remove(t){ S.cart = S.cart.filter(x => x.id !== t.dataset.id); saveCart(); render(); },
+  remove(t){ S.cart = S.cart.filter(x => !(x.id === t.dataset.id && (x.size || '') === (t.dataset.sz || ''))); saveCart(); render(); },
   checkout: () => { S.pin = {}; go('checkout'); },
   pay: t => { S.pay = t.dataset.m; render(); },
   seladdr: t => { S.addrSel = t.dataset.id; S.pin = {}; render(); },
@@ -3088,7 +3115,7 @@ const actions = {
       createdAt: Date.now(), name: addr.name, phone: addr.phone, address: addrText(addr), addr: { ...addr },
       status: 'Placed', total, subtotal: bt.sub, gst: bt.gst, platformFee: bt.fee, margin, phoneVerified: pv, supplierIds: [...new Set(items.map(c => c.p.sellerUid).filter(Boolean))], returnDays: Math.min(...items.map(c => retDays(c.p))), geo: addr.geo || null,
       payMethod: useUpi ? 'UPI' : 'COD', payUtr: utr, payStatus: useUpi ? 'Verify pending' : 'COD',
-      items: items.map(c => ({ id: c.id, name: c.p.name, qty: c.qty, sellerUid: c.p.sellerUid || '', returnDays: retDays(c.p), unit: c.unit, gstRate: GST_ON ? gstRate(c.p.category, c.unit) : 0, margin: c.margin || 0, image: /^https?:/.test(c.p.image) ? c.p.image : '' }))
+      items: items.map(c => ({ id: c.id, size: c.size || '', name: c.p.name + (c.size ? ' (Size: ' + c.size + ')' : ''), qty: c.qty, sellerUid: c.p.sellerUid || '', returnDays: retDays(c.p), unit: c.unit, gstRate: GST_ON ? gstRate(c.p.category, c.unit) : 0, margin: c.margin || 0, image: /^https?:/.test(c.p.image) ? c.p.image : '' }))
     };
     try {
       await addDoc(collection(db, 'orders'), order);
@@ -3138,7 +3165,7 @@ const actions = {
   },
   reorder(t){
     const o = orderOf(t); if (!o) return; let n = 0;
-    (o.items || []).forEach(i => { if (getP(i.id)) { const f = S.cart.find(c => c.id === i.id); if (f) f.qty += i.qty; else S.cart.push({ id: i.id, qty: i.qty, margin: i.margin || 0 }); n++; } });
+    (o.items || []).forEach(i => { if (getP(i.id)) { const f = S.cart.find(c => c.id === i.id && (c.size || '') === (i.size || '')); if (f) f.qty += i.qty; else S.cart.push({ id: i.id, qty: i.qty, margin: i.margin || 0, size: i.size || '' }); n++; } });
     saveCart(); if (n) { toast('Cart mein daal diya'); go('cart'); } else toast('Yeh products ab available nahi hain');
   },
 
@@ -3242,7 +3269,7 @@ const actions = {
     try {
       await addDoc(collection(db, 'products'), {
         name, price, mrp: Number(val('s_mrp')) || price, category: val('s_cat') || 'Home',
-        stock: Number(val('s_stock')) || 0, description: val('s_desc'), returnDays: Number(val('s_ret')),
+        stock: Number(val('s_stock')) || 0, sizes: parseSizes(val('s_sizes')), description: val('s_desc'), returnDays: Number(val('s_ret')),
         image: S.imgData || val('s_img') || `https://picsum.photos/seed/${Date.now()}/500/500`,
         sellerUid: S.user.uid, createdAt: Date.now()
       });
@@ -3257,7 +3284,7 @@ const actions = {
     if (!name || !(price > 0)) { toast('Naam aur price zaroori hai'); return; }
     S.busy = true; render();
     try {
-      await updateDoc(doc(db, 'products', id), { name, price, mrp: Number(val('s_mrp')) || price, category: val('s_cat') || ep.category, stock: Number(val('s_stock')) || 0, description: val('s_desc'), returnDays: Number(val('s_ret')), image: S.imgData || val('s_img') || ep.image });
+      await updateDoc(doc(db, 'products', id), { name, price, mrp: Number(val('s_mrp')) || price, category: val('s_cat') || ep.category, stock: Number(val('s_stock')) || 0, sizes: parseSizes(val('s_sizes')), description: val('s_desc'), returnDays: Number(val('s_ret')), image: S.imgData || val('s_img') || ep.image });
       S.busy = false; S.editId = null; S.imgData = null; render(true); toast(T('Product updated', 'प्रोडक्ट अपडेट हो गया'));
     } catch (e) { S.busy = false; render(); toast(T('Could not update. Is your account a seller?', 'अपडेट नहीं हुआ। क्या आपका अकाउंट सेलर है?')); }
   },
