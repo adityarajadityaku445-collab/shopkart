@@ -496,6 +496,12 @@ nav button.on svg{stroke:#fff}
 .pw .offb.big{top:auto!important;bottom:14px;left:12px}
 .cbar.two{position:fixed;left:0;right:0;bottom:calc(92px + env(safe-area-inset-bottom));z-index:40}
 .anim main{animation:fadeUp .3s backwards}
+.pbtn{width:44px;height:44px;background:rgba(255,255,255,.82)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.7);box-shadow:0 4px 14px rgba(0,0,0,.22)!important;color:#1f2937;transition:transform .15s}
+.pbtn:active{transform:scale(.88)}
+.pw .pback{top:calc(14px + env(safe-area-inset-top));left:14px}
+.pw .ptr2{top:calc(14px + env(safe-area-inset-top));right:14px;gap:10px}
+.pw .pimg{border-radius:0 0 26px 26px}
+.pw::after{content:"";position:absolute;left:0;right:0;top:0;height:90px;background:linear-gradient(rgba(0,0,0,.28),transparent);border-radius:0;pointer-events:none;z-index:1}
 
 </style>
 </head>
@@ -2173,7 +2179,7 @@ function card(p, i){
   const w = S.wish.includes(p.id);
   const rr = ratingOf(p.id);
   return `<div class="card" style="--d:${i || 0}" data-action="open" data-id="${esc(p.id)}">
-    <button class="heart ${w ? 'on' : ''}" data-action="wish" data-id="${esc(p.id)}" aria-label="Save">${w ? '❤️' : '🤍'}</button>
+    <button class="heart ${w ? 'on' : ''}" data-action="wish" data-id="${esc(p.id)}" aria-label="Save" class2><svg viewBox="0 0 24 24" width="22" height="22" fill="${w ? '#e11d48' : 'none'}" stroke="${w ? '#e11d48' : 'currentColor'}" stroke-width="2.2" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.5-9.2C1.1 8.5 3 5 6.4 5c2 0 3.6 1.1 5.6 3.2C14 6.1 15.600 5 17.600 5 21 5 22.900 8.500 21.500 11.800 19.500 16.400 12 21 12 21z"/></svg></button>
     <div class="im"><img src="${esc(p.image)}" alt="" loading="lazy">
       ${off >= 5 ? `<span class="offb">${off}% OFF</span>` : ''}
       ${(Date.now() - (p.createdAt || 0)) < 7 * 864e5 ? '<span class="newb">NEW</span>' : ''}
@@ -2370,8 +2376,8 @@ function productView(){
   const out = p.stock <= 0, w = S.wish.includes(p.id);
   if (S.pqPid !== p.id) { S.pqPid = p.id; S.pq = 1; }
   const maxq = Math.max(1, Math.min(10, p.stock));
-  return `<div class="pw"><button class="pbtn pback" data-action="back" aria-label="Back">←</button>
-    <div class="ptr2"><button class="pbtn" data-action="share" aria-label="Share">↗</button><button class="pbtn" data-action="wish" data-id="${esc(p.id)}" aria-label="Save">${w ? '❤️' : '🤍'}</button></div>
+  return `<div class="pw"><button class="pbtn pback" data-action="back" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="ptr2"><button class="pbtn" data-action="share" aria-label="Share"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button><button class="pbtn" data-action="wish" data-id="${esc(p.id)}" aria-label="Save" class2><svg viewBox="0 0 24 24" width="22" height="22" fill="${w ? '#e11d48' : 'none'}" stroke="${w ? '#e11d48' : 'currentColor'}" stroke-width="2.2" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.5-9.2C1.1 8.5 3 5 6.4 5c2 0 3.6 1.1 5.6 3.2C14 6.1 15.600 5 17.600 5 21 5 22.900 8.500 21.500 11.800 19.500 16.400 12 21 12 21z"/></svg></button></div>
     <img class="pimg" data-action="zoom" src="${esc(p.image)}" alt="">${p.mrp > p.price ? `<span class="offb big">${Math.round((p.mrp - p.price) / p.mrp * 100)}% OFF</span>` : ''}</div>
     <div class="box"><div style="display:flex;gap:10px;justify-content:space-between"><div style="font-size:18px;font-weight:700;line-height:1.3">${esc(p.name)}</div></div>
       <div style="margin-top:6px"><span class="price" style="font-size:24px">${rupee(p.price + (isSeller() ? 0 : (S.prefM || 0)))}</span><span class="mrp">${rupee(p.mrp)}</span>${p.mrp > p.price ? `<span class="savep">${T('You save ', 'बचत ')}${rupee(p.mrp - p.price)}</span>` : ''}</div>
