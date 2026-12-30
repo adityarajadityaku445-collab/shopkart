@@ -551,6 +551,30 @@ nav button.on svg{stroke:#fff}
 .pst{display:flex;margin-top:14px;border-top:1px solid #f1f1f1;padding-top:12px}.pst div{flex:1;text-align:center}.pst b{display:block;font-size:17px}.pst small{color:#888;font-size:12px}
 .avpick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.avb{width:46px;height:46px;border-radius:50%;border:2px solid #eee;background:#fff;font-size:24px}.avb.on{border-color:var(--p);background:#fff3e8}
 .pcard label{display:block;margin:8px 0 4px}
+.bprods{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:4px;scrollbar-width:none}.bprods::-webkit-scrollbar{display:none}
+.bp{flex:0 0 112px;background:#fff;border:1.5px solid #eee;border-radius:14px;padding:6px;text-align:left;color:#222}.bp img{width:100%;height:100px;object-fit:cover;border-radius:10px;display:block}.bp b{display:block;margin-top:4px;color:var(--p)}.bp small{display:block;font-size:11.5px;line-height:1.2;max-height:28px;overflow:hidden}
+.asst{display:none!important}
+.dym{grid-column:1/-1;background:#fff8ee;border:1.5px dashed #ffc58a;border-radius:12px;padding:10px 12px;font-size:14px;margin:2px 0 4px}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:0 0 26px 26px}.gal::-webkit-scrollbar{display:none}
+.gal .gi{flex:0 0 100%;scroll-snap-align:center;width:100%;border-radius:0!important;box-shadow:none!important;object-fit:cover}
+.pw .gdots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:6px;z-index:3;pointer-events:none}
+.gdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:0 1px 3px rgba(0,0,0,.4)}.gdots i.on{width:20px;border-radius:5px;background:#fff}
+.pw .gcnt{position:absolute;right:14px;bottom:44px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:3px 9px;border-radius:12px;z-index:3}
+.xph{margin:6px 0}.xrow{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}.xi{position:relative;width:70px;height:70px}.xi img{width:100%;height:100%;object-fit:cover;border-radius:10px}.xi button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#e11d48;color:#fff;font-size:12px}
+.xadd{width:70px;height:70px;border:2px dashed #ccc;border-radius:10px;display:grid;place-items:center;font-size:28px;color:#999}
+.cfr{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;align-items:center}.cfr::-webkit-scrollbar{display:none}
+.fch{flex:none;border:1.5px solid #e5e5e5;background:#fff;border-radius:18px;padding:6px 12px;font-size:12.5px;font-weight:600;color:#444;white-space:nowrap}.fch.on{background:var(--p);border-color:var(--p);color:#fff}.fch.rs{border-color:#e11d48;color:#e11d48}
+.cfl{font-size:12px;color:#888;font-weight:700;flex:none}
+.pw .gth{position:absolute;left:0;right:0;bottom:-0px;display:none}
+.gth{display:flex;gap:8px;overflow-x:auto;padding:10px 14px 2px;scrollbar-width:none}.gth::-webkit-scrollbar{display:none}
+.gt{flex:none;width:56px;height:56px;border-radius:12px;border:2px solid #eee;padding:0;overflow:hidden;background:#fff;opacity:.75}.gt img{width:100%;height:100%;object-fit:cover;display:block}.gt.on{border-color:var(--p);opacity:1}
+.pw .gth{position:static;display:flex}
+.pw .gth{position:absolute;left:0;right:0;bottom:10px;display:flex;padding:0 12px;z-index:3;justify-content:center;gap:8px;background:none}
+.pw .gt{width:48px;height:48px;border:2px solid rgba(255,255,255,.8);box-shadow:0 2px 8px rgba(0,0,0,.3)}.pw .gt.on{border-color:var(--p)}
+.pw .gdots{display:none}
+.pw .gcnt{bottom:70px}
+.pw:has(.gth) .offb.big{bottom:70px}
+.pw .gth{justify-content:safe center}
 
 </style>
 </head>
@@ -1889,7 +1913,7 @@ function nScanProducts(){
   const maxTs = Math.max(0, ...S.products.map(p => p.createdAt || 0));
   const fresh = S.products.filter(p => (p.createdAt || 0) > S.nf.pt && p.sellerUid !== S.user.uid);
   let added = 0;
-  if (!S.nf.ini) { fresh.filter(p => Date.now() - p.createdAt < 3 * 864e5).slice(0, 3).forEach(p => { nAdd(nProdEntry(p), false) && added++; }); S.nf.ini = 1; }
+  if (!S.nf.ini) { fresh.filter(p => Date.now() - p.createdAt < 3 * 864e5).slice(0, 7).forEach(p => { nAdd(nProdEntry(p), false) && added++; }); S.nf.ini = 1; }
   else fresh.slice(0, 10).reverse().forEach(p => { nAdd(nProdEntry(p), S.nfLive) && added++; });
   if (maxTs > S.nf.pt) S.nf.pt = maxTs; nSave(); S.nfLive = true;
   if (added) render();
@@ -1993,14 +2017,56 @@ function reviewsHtml(p){
       ${r.text ? `<div>${esc(r.text)}</div>` : ''}${r.photo ? `<img class="rvimg" src="${esc(r.photo)}" alt="">` : ''}</div>`).join('')}
     ${form}</div>`;
 }
+
+function lev(a, b){
+  if (a === b) return 0; const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+const normW = w => w.toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g, '').replace(/ph/g, 'f').replace(/k/g, 'c').replace(/(.)\1+/g, '$1');
+const SKIPW = new Set(['for', 'the', 'and', 'with', 'new', 'best', 'cheap', 'sasta', 'wala', 'wali', 'ka', 'ki', 'ke', 'me', 'in', 'of', 'a']);
+function vocabOf(p){
+  if (p._voc) return p._voc;
+  const cs = (typeof CATSYN !== 'undefined' && CATSYN[p.category]) || [];
+  const raw = (p.name + ' ' + p.category + ' ' + cs.join(' ')).split(/\s+/).filter(Boolean); p._orig = {};
+  raw.forEach(w => { const n = normW(w); if (n.length > 1 && !p._orig[n]) p._orig[n] = w.toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g, ''); });
+  return (p._voc = Object.keys(p._orig));
+}
+function fuzzyMatch(qw, voc){
+  let best = null;
+  for (const v of voc) {
+    let d; const q = qw;
+    if (v === q) return { w: v, d: 0 };
+    if (v.startsWith(q) && q.length >= 3) d = 0.3; else if (q.startsWith(v) && v.length >= 4) d = 0.6;
+    else { const lim = q.length <= 3 ? 0 : q.length <= 5 ? 1 : q.length <= 8 ? 2 : 3; if (Math.abs(v.length - q.length) > lim) continue; d = lev(q, v); if (d > lim) continue; }
+    if (!best || d < best.d) best = { w: v, d };
+  }
+  return best;
+}
+function smartSearch(q, pool){
+  const rawT = q.split(/\s+/).filter(Boolean), toks = rawT.map(normW).filter(w => w.length > 1 && !SKIPW.has(w)), rawOf = {}; rawT.forEach(r => { rawOf[normW(r)] = r.toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g, ''); });
+  if (!toks.length) return { list: [], fix: '' };
+  const fixes = {}; const out = [];
+  for (const p of pool) {
+    const voc = vocabOf(p); let score = 0, hit = 0;
+    for (const t of toks) { const m = fuzzyMatch(t, voc); if (m) { hit++; score += 3 - Math.min(2.5, m.d); const o = (p._orig && p._orig[m.w]) || m.w; if (o !== rawOf[t] && !fixes[t]) fixes[t] = o; } }
+    if (hit && hit >= Math.ceil(toks.length / 2)) out.push([p, score + hit * 2]);
+  }
+  out.sort((a, b) => b[1] - a[1]);
+  const fix = toks.map(t => fixes[t] || rawOf[t] || t).join(' ');
+  return { list: out.map(x => x[0]), fix: Object.keys(fixes).length ? fix : '' };
+}
 function sugHtml(){
   const q = S.q.trim().toLowerCase();
   if (!q) {
     const rs = loadRS();
     return (rs.length ? `<div class="sgh">${T('Recent searches', 'हाल की खोजें')}<button data-action="rsclear">${T('Clear', 'साफ़ करें')}</button></div>` + rs.map(x => `<div class="sgr" data-action="rspick" data-q="${esc(x)}">🕘 ${esc(x)}</div>`).join('') : '')
+      + (S.products.length ? `<div class="sgh">🔥 ${T('Trending searches', 'ट्रेंडिंग सर्च')}</div><div class="sgc">${Array.from(new Set(S.products.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map(p => p.name.split(' ').slice(0, 2).join(' ')))).slice(0, 6).map(x => `<button class="chip" data-action="rspick" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : '')
       + `<div class="sgh">${T('Popular categories', 'लोकप्रिय कैटेगरी')}</div><div class="sgc">${PCATS.map(c => `<button class="chip" data-action="catpick" data-c="${c}">${c}</button>`).join('')}</div>`;
   }
   const m = S.products.filter(p => (p.name + ' ' + p.category).toLowerCase().includes(q)).sort((a, b) => (b.name.toLowerCase().startsWith(q) ? 1 : 0) - (a.name.toLowerCase().startsWith(q) ? 1 : 0)).slice(0, 6);
+  if (!m.length) { const r = smartSearch(q, S.products); if (r.list.length) return `<div class="sgh">${T('Did you mean', 'क्या आप ये ढूंढ रहे हैं')} <b>${esc(r.fix || q)}</b>?</div>` + r.list.slice(0, 6).map(p => `<div class="sgr p" data-action="sugopen" data-id="${esc(p.id)}"><img src="${esc(p.image)}" alt=""><span class="n">${esc(p.name)}</span><b>${rupee(p.price)}</b></div>`).join(''); }
   if (!m.length) return `<div class="sgh">${T('No results for', 'कोई नतीजा नहीं')} "${esc(S.q.trim())}"</div><div class="sgc">${PCATS.map(c => `<button class="chip" data-action="catpick" data-c="${c}">${c}</button>`).join('')}</div>`;
   return m.map(p => `<div class="sgr p" data-action="sugopen" data-id="${esc(p.id)}"><img src="${esc(p.image)}" alt=""><span class="n">${esc(p.name)}</span><b>${rupee(p.price)}</b></div>`).join('');
 }
@@ -2292,8 +2358,6 @@ window.__errLog = [];
   const friendly = m => { window.__errLog.push(String(m).slice(0, 160)); if (window.__errLog.length > 20) window.__errLog.shift(); const n = Date.now(); if (n - lastT < 15000) return; lastT = n; try { toast(T('Something went wrong. Please try again. Tap 🤖 for help.', 'कुछ गड़बड़ हुई। कृपया दोबारा कोशिश करें। मदद के लिए 🤖 दबाएं।')); } catch (e) {} };
   window.addEventListener('error', e => { if (!e.message || /Script error|ResizeObserver/i.test(e.message)) return; friendly(e.message); });
   window.addEventListener('unhandledrejection', e => { const m = (e.reason && (e.reason.message || e.reason)) || 'rejection'; if (/permission|network|offline|abort/i.test(String(m))) { friendly(m); return; } friendly(m); });
-  const ab = document.createElement('button'); ab.className = 'asst'; ab.setAttribute('aria-label', 'Help'); ab.innerHTML = '🤖'; ab.onclick = () => { try { actions.openasst(); } catch (e) {} }; document.body.appendChild(ab);
-  setInterval(() => { try { ab.style.display = (S.user && ['home', 'orders', 'account'].includes(S.view) && !isStaff() && !isDelivery()) ? 'grid' : 'none'; } catch (e) { ab.style.display = 'none'; } }, 400);
 }
 function whyHtml(){
   return referHtml() + faqHtml() + `<div class="why"><b>${T('Why shop on Miskart?', 'Miskart पर क्यों खरीदें?')}</b><div class="whyg">
@@ -2312,6 +2376,13 @@ function gridHtml(){
   if (S.sort === 'rating') list = list.slice().sort((a, b) => ratingOf(b.id).avg - ratingOf(a.id).avg || ratingOf(b.id).n - ratingOf(a.id).n);
   else if (S.sort === 'low') list = list.slice().sort((a, b) => a.price - b.price);
   else if (S.sort === 'high') list = list.slice().sort((a, b) => b.price - a.price);
+  if (!list.length && q && S.cat !== 'Favourite') {
+    const pool = S.products.filter(p => S.cat === 'Sab' || p.category === S.cat), r = smartSearch(q, pool);
+    if (r.list.length) {
+      if (S.pr) { const [lo, hi] = S.pr.split('-').map(Number); r.list = r.list.filter(p => p.price >= lo && p.price <= hi); }
+      if (r.list.length) return `<div class="dym">🔎 ${r.fix ? T('Showing results for', 'इनके नतीजे दिखा रहे हैं') + ' <b>' + esc(r.fix) + '</b>' : T('Showing similar products', 'मिलते-जुलते प्रोडक्ट')} <span class="sm">(${T('you typed', 'आपने लिखा')} "${esc(q)}")</span></div>` + r.list.map(card).join('');
+    }
+  }
   if (!list.length) return `<div class="empty">${S.cat === 'Favourite' ? 'Abhi koi Favourite nahi hai. Kisi bhi product par 🤍 dabaiye.' : (S.products.length ? 'Koi product nahi mila' : 'Abhi store mein products nahi hain')}</div>`;
   return list.map(card).join('');
 }
@@ -2471,7 +2542,7 @@ function productView(){
   const maxq = Math.max(1, Math.min(10, p.stock));
   return `<div class="pw"><button class="pbtn pback" data-action="back" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="ptr2"><button class="pbtn" data-action="share" aria-label="Share"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button><button class="pbtn" data-action="wish" data-id="${esc(p.id)}" aria-label="Save" class2><svg viewBox="0 0 24 24" width="22" height="22" fill="${w ? '#e11d48' : 'none'}" stroke="${w ? '#e11d48' : 'currentColor'}" stroke-width="2.2" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.5-9.2C1.1 8.5 3 5 6.4 5c2 0 3.6 1.1 5.6 3.2C14 6.1 15.600 5 17.600 5 21 5 22.900 8.500 21.500 11.800 19.500 16.400 12 21 12 21z"/></svg></button></div>
-    <img class="pimg" data-action="zoom" src="${esc(p.image)}" alt="">${p.mrp > p.price ? `<span class="offb big">${Math.round((p.mrp - p.price) / p.mrp * 100)}% OFF</span>` : ''}</div>
+    ${galleryHtml(p)}${p.mrp > p.price ? `<span class="offb big">${Math.round((p.mrp - p.price) / p.mrp * 100)}% OFF</span>` : ''}</div>
     <div class="box"><div style="display:flex;gap:10px;justify-content:space-between"><div style="font-size:18px;font-weight:700;line-height:1.3">${esc(p.name)}</div></div>
       <div style="margin-top:6px"><span class="price" style="font-size:24px">${rupee(p.price + (isSeller() ? 0 : (S.prefM || 0)))}</span><span class="mrp">${rupee(p.mrp)}</span>${p.mrp > p.price ? `<span class="savep">${T('You save ', 'बचत ')}${rupee(p.mrp - p.price)}</span>` : ''}</div>
       <div class="dlrow">🚚 ${T('Free delivery · Get it by ' + dlvRange(), 'फ्री डिलीवरी · ' + dlvRange() + ' तक पहुँचेगा')}</div>
@@ -2496,6 +2567,14 @@ function simList(p){
   const sc = x => (x.category === p.category ? 100 : 0) - Math.min(60, Math.abs(x.price - p.price) / Math.max(50, p.price) * 60) + (x.stock > 0 ? 10 : -50);
   return S.products.filter(x => x.id !== p.id).sort((a, b) => sc(b) - sc(a));
 }
+
+const imgsOf = p => [p.image].concat(Array.isArray(p.images) ? p.images : []).filter(Boolean).slice(0, 8);
+function galleryHtml(p){
+  const L = imgsOf(p);
+  if (L.length < 2) return `<img class="pimg" data-action="zoom" src="${esc(p.image)}" alt="">`;
+  return `<div class="gal" id="gal">${L.map((u, i) => `<img class="pimg gi" data-action="zoom" src="${esc(u)}" alt="" ${i ? 'loading="lazy"' : ''}>`).join('')}</div><div class="gdots" id="gdots">${L.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div><span class="gcnt" id="gcnt">1/${L.length}</span><div class="gth" id="gth">${L.map((u, i) => `<button class="gt ${i ? '' : 'on'}" data-action="gopic" data-i="${i}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>`;
+}
+document.addEventListener('scroll', e => { const g = e.target; if (!g || g.id !== 'gal') return; const i = Math.round(g.scrollLeft / g.clientWidth); document.querySelectorAll('#gdots i').forEach((d, k) => d.classList.toggle('on', k === i)); document.querySelectorAll('#gth .gt').forEach((d, k) => d.classList.toggle('on', k === i)); const c = document.getElementById('gcnt'); if (c) c.textContent = (i + 1) + '/' + g.children.length; }, true);
 const SIM_STEP = 6;
 function similarHtml(p){
   const all = simList(p); if (!all.length) return '';
@@ -2681,13 +2760,29 @@ function ordersView(){
 }
 
 const APP_VERSION = '1.0.0', APP_BUILD = '29 Dec 2026';
+const CF_PR = [['', 'All prices', 'सभी दाम'], ['0-299', 'Under ₹299', '₹299 से कम'], ['300-599', '₹300 - ₹599', '₹300 - ₹599'], ['600-999', '₹600 - ₹999', '₹600 - ₹999'], ['1000-99999', '₹1000+', '₹1000+']];
+function cfActive(){ const f = S.cf || {}; return (f.pr ? 1 : 0) + (f.sz ? 1 : 0) + (f.stock ? 1 : 0) + (f.sort ? 1 : 0); }
 function categoryView(){
-  const cats = CATS.filter(c => c !== 'Favourite');
+  const cats = CATS.filter(c => c !== 'Favourite'), f = S.cf = S.cf || { pr: '', sz: '', sort: '', stock: false };
   if (!S.ccat || !cats.includes(S.ccat)) S.ccat = 'Sab';
-  const list = (S.ccat === 'Sab' ? S.products.slice() : S.products.filter(p => p.category === S.ccat)).sort((a, b) => (b.stock > 0) - (a.stock > 0));
+  let base = S.ccat === 'Sab' ? S.products.slice() : S.products.filter(p => p.category === S.ccat);
+  const sizes = Array.from(new Set(base.flatMap(p => sizesOf(p)))).slice(0, 10);
+  let list = base.slice();
+  if (f.pr) { const [lo, hi] = f.pr.split('-').map(Number); list = list.filter(p => p.price >= lo && p.price <= hi); }
+  if (f.sz) list = list.filter(p => sizesOf(p).includes(f.sz));
+  if (f.stock) list = list.filter(p => p.stock > 0);
+  if (f.sort === 'low') list.sort((a, b) => a.price - b.price); else if (f.sort === 'high') list.sort((a, b) => b.price - a.price);
+  else if (f.sort === 'rating') list.sort((a, b) => ratingOf(b.id).avg - ratingOf(a.id).avg || ratingOf(b.id).n - ratingOf(a.id).n);
+  else if (f.sort === 'new') list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  else list.sort((a, b) => (b.stock > 0) - (a.stock > 0));
   const side = cats.map(c => `<button class="cs ${S.ccat === c ? 'on' : ''}" data-action="ccat" data-c="${esc(c)}"><span>${CATI[c] || '🛍️'}</span><small>${esc(CATL(c))}</small></button>`).join('');
-  return `<div class="cwrap"><div class="cside">${side}</div><div class="cmain"><div class="cmh"><b>${esc(CATL(S.ccat))}</b><span class="sm">${list.length} ${T('products', 'प्रोडक्ट')}</span></div>
-    ${list.length ? `<div class="grid cgrid">${list.map(card).join('')}</div>` : `<div class="empty">${T('No products in this category yet', 'इस कैटेगरी में अभी कोई प्रोडक्ट नहीं')}</div>`}</div></div>`;
+  const chip = (act, key, val, label, on) => `<button class="fch ${on ? 'on' : ''}" data-action="${act}" data-k="${key}" data-v="${esc(val)}">${label}</button>`;
+  const filt = `<div class="cfr">${[['', 'Popular', 'लोकप्रिय'], ['low', 'Price ↑', 'दाम ↑'], ['high', 'Price ↓', 'दाम ↓'], ['rating', '★ Top rated', '★ टॉप रेटेड'], ['new', 'New', 'नया']].map(x => chip('cfset', 'sort', x[0], T(x[1], x[2]), (f.sort || '') === x[0])).join('')}</div>
+    <div class="cfr">${CF_PR.map(x => chip('cfset', 'pr', x[0], T(x[1], x[2]), (f.pr || '') === x[0])).join('')}</div>
+    ${sizes.length ? `<div class="cfr"><span class="cfl">${T('Size', 'साइज़')}</span>${chip('cfset', 'sz', '', T('All', 'सभी'), !f.sz)}${sizes.map(z => chip('cfset', 'sz', z, esc(z), f.sz === z)).join('')}</div>` : ''}
+    <div class="cfr">${chip('cftog', 'stock', '', '✓ ' + T('In stock only', 'सिर्फ़ स्टॉक में'), f.stock)}${cfActive() ? `<button class="fch rs" data-action="cfreset">✕ ${T('Reset', 'रीसेट')}</button>` : ''}</div>`;
+  return `<div class="cwrap"><div class="cside">${side}</div><div class="cmain"><div class="cmh"><b>${esc(CATL(S.ccat))}</b><span class="sm">${list.length} ${T('products', 'प्रोडक्ट')}</span></div>${filt}
+    ${list.length ? `<div class="grid cgrid">${list.map(card).join('')}</div>` : `<div class="empty">${base.length ? T('No product matches these filters', 'इन फ़िल्टर से कोई प्रोडक्ट नहीं मिला') : T('No products in this category yet', 'इस कैटेगरी में अभी कोई प्रोडक्ट नहीं')}</div>`}</div></div>`;
 }
 const POLICY = {
   terms: [['Terms & Conditions', 'नियम और शर्तें'], [
@@ -2779,7 +2874,7 @@ function accountView(){
 }
 
 /* ---------- Miskart Assistant (free, rule-based) ---------- */
-const QUICK = () => LANG === 'hi' ? ['मेरा ऑर्डर कहाँ है?', 'ऑर्डर कैसे रद्द करें?', 'रिटर्न / रिप्लेस कैसे होगा?', 'डिलीवरी कितने दिन में होगी?', 'मेरा बिल दिखाओ', 'पेमेंट कैसे करें?', 'ऐप में दिक्कत है'] : ['Where is my order?', 'Show my bill', 'How do returns / replacements work?', 'How many days for delivery?', 'How do I pay?', 'I want to change my address', 'Report a problem'];
+const QUICK = () => LANG === 'hi' ? ['500 से कम कुर्ती दिखाओ', 'मेरा ऑर्डर कहाँ है?', 'ऑर्डर कैसे रद्द करें?', 'रिटर्न / रिप्लेस कैसे होगा?', 'डिलीवरी कितने दिन में होगी?', 'मेरा बिल दिखाओ', 'पेमेंट कैसे करें?', 'ऐप में दिक्कत है'] : ['Show kurti under 500', 'Where is my order?', 'Show my bill', 'How do returns / replacements work?', 'How many days for delivery?', 'How do I pay?', 'I want to change my address', 'Report a problem'];
 function myOrders(){ return S.orders.filter(o => o.uid === S.user.uid).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); }
 function notifySeller(subject, message){
   if (!EMAILJS.service || !EMAILJS.template || !EMAILJS.key) return;
@@ -2794,11 +2889,35 @@ function orderMsg(o){
     `\n\nCustomer: ${o.name}\nPhone: ${o.phone}\nAddress: ${o.address}\n` + (o.geo ? `Location: ${mapsUrl(o.geo)}\n` : '') +
     (o.payMethod === 'UPI' ? `Payment: UPI (UTR ${o.payUtr || '-'}), verify and mark Paid` : `Payment: COD, collect ${rupee(o.total)}`) + `\nTotal: ${rupee(o.total)}`;
 }
+
+const CATSYN = { Kurtis: ['kurti', 'kurta', 'kurtis', 'कुर्ती'], Sarees: ['saree', 'sari', 'sarees', 'साड़ी', 'साडी'], Men: ['men', 'mens', 'shirt', 'tshirt', 't-shirt', 'jeans', 'पुरुष'], Kids: ['kids', 'kid', 'child', 'baby', 'bachche', 'बच्चे'], Home: ['home', 'decor', 'bedsheet', 'ghar'], Beauty: ['beauty', 'makeup', 'lipstick', 'cream', 'सौंदर्य'], Electronics: ['earbuds', 'earphone', 'headphone', 'charger', 'speaker', 'electronics'], Electrical: ['bulb', 'led', 'switch', 'fan', 'light'], Footwear: ['shoes', 'shoe', 'sandal', 'chappal', 'slipper', 'footwear', 'जूते'], Jewellery: ['jewellery', 'jewelry', 'necklace', 'ring', 'earring', 'गहने'], Bags: ['bag', 'bags', 'purse', 'backpack', 'बैग'], Watches: ['watch', 'watches', 'घड़ी'], Mobile: ['mobile', 'phone', 'cover', 'case'], Kitchen: ['kitchen', 'cooker', 'bottle', 'tiffin'], Toys: ['toy', 'toys', 'game', 'खिलौने'], Sports: ['sports', 'cricket', 'bat', 'ball', 'gym'], Stationery: ['pen', 'notebook', 'stationery', 'copy'], Tools: ['tool', 'tools', 'drill', 'hammer'] };
+function findProducts(q){
+  const raw = q.toLowerCase(), tk = raw.replace(/[^a-z0-9\u0900-\u097f ]/g, ' ').split(/\s+/).filter(Boolean);
+  if (/order|bill|track|cancel|return|refund|payment|delivery|address|login|otp/.test(raw)) return null;
+  const nm = raw.replace(/,/g, '').match(/(\d{2,6})/); let max = null, min = null;
+  if (nm) { const n = Number(nm[1]); if (/(under|below|less|se kam|tak|max|upto|up to|kam|के अंदर|से कम)/.test(raw)) max = n; else if (/(above|over|more|se zyada|se jyada|से ज़्यादा)/.test(raw)) min = n; else if (/₹|rs|rupee|रुपये|budget/.test(raw)) max = n; }
+  let cat = null; for (const c in CATSYN) if (CATSYN[c].some(w => tk.includes(w) || raw.includes(w))) { cat = c; break; }
+  if (!cat) for (const c in CATSYN) if (tk.some(t => t.length > 3 && CATSYN[c].some(w => w.length > 3 && /^[a-z]+$/.test(w) && lev(normW(t), normW(w)) <= (t.length <= 5 ? 1 : 2)))) { cat = c; break; }
+  const want = /(show|dikha|dikhao|chahiye|chahie|want|need|find|suggest|best|cheap|sasta|latest|new|top|दिखा|चाहिए|सस्ता|बेस्ट|नया)/.test(raw);
+  const words = tk.filter(w => w.length > 2 && !['show', 'give', 'the', 'for', 'and', 'under', 'below', 'above', 'products', 'product', 'dikhao', 'chahiye', 'mujhe', 'muje', 'koi', 'accha', 'achha', 'good', 'best', 'cheap', 'sasta', 'latest', 'new', 'want', 'need', 'find', 'with', 'tak', 'kam', 'wala', 'wali'].includes(w) && !/^\d+$/.test(w));
+  if (!cat && max == null && min == null && !want && !S.products.some(p => words.some(w => p.name.toLowerCase().includes(w)))) return null;
+  let list = S.products.filter(p => p.stock > 0);
+  if (cat) list = list.filter(p => p.category === cat);
+  else if (words.length) { let m = list.filter(p => words.some(w => p.name.toLowerCase().includes(w))); if (!m.length) m = smartSearch(words.join(' '), list).list; if (m.length) list = m; else if (max == null && min == null) return { none: true }; }
+  if (max != null) list = list.filter(p => p.price <= max);
+  if (min != null) list = list.filter(p => p.price >= min);
+  const cheap = /(cheap|sasta|सस्ता|lowest)/.test(raw), top = /(best|top|बेस्ट)/.test(raw);
+  list.sort((a, b) => cheap ? a.price - b.price : top ? (ratingOf(b.id).avg - ratingOf(a.id).avg) : (b.createdAt || 0) - (a.createdAt || 0));
+  return { list: list.slice(0, 6), cat, max, min };
+}
 function botReply(q){
   const t = ' ' + q.toLowerCase().replace(/[^a-z0-9\u0900-\u097f ]/g, ' ') + ' ';
   const has = (...w) => w.some(x => t.includes(x));
   const go2 = (en, hi, view) => ({ label: T(en, hi), view });
   if (has('hello', ' hi ', 'hey', 'namaste', 'नमस्ते')) return { t: T('Hello! 👋 I am Miskart Help. You can ask me about orders, delivery, returns or payment.', 'नमस्ते! 👋 मैं Miskart मदद हूँ। आप ऑर्डर, डिलीवरी, रिटर्न या पेमेंट के बारे में पूछ सकते हैं।') };
+  { const f = findProducts(q);
+    if (f && f.none) return { t: T('I could not find a matching product right now. Try another word, or open the Categories tab.', 'अभी मिलता-जुलता प्रोडक्ट नहीं मिला। दूसरा शब्द लिखें, या Categories टैब खोलें।'), b: [go2('Open categories', 'कैटेगरी खोलें', 'category')] };
+    if (f) return f.list.length ? { t: T('Here are ' + f.list.length + ' products' + (f.max != null ? ' under ' + rupee(f.max) : '') + (f.min != null ? ' above ' + rupee(f.min) : '') + ' 👇', f.list.length + ' प्रोडक्ट' + (f.max != null ? ' ' + rupee(f.max) + ' से कम' : '') + (f.min != null ? ' ' + rupee(f.min) + ' से ऊपर' : '') + ' 👇'), prods: f.list } : { t: (f.max == null && f.min == null) ? T('No products in this category yet. New products are added often, please check again soon.', 'इस कैटेगरी में अभी कोई प्रोडक्ट नहीं है। नए प्रोडक्ट जुड़ते रहते हैं, जल्द फिर देखें।') : T('No product found in that range right now. Try a higher budget or another category.', 'इस रेंज में अभी कोई प्रोडक्ट नहीं मिला। बजट बढ़ाएं या दूसरी कैटेगरी देखें।'), b: [go2('Open categories', 'कैटेगरी खोलें', 'category')] }; }
   if (has('bill', 'invoice', 'gst', 'fee', 'total', 'amount', 'kitna', 'hisab', 'बिल', 'इनवॉइस', 'कुल', 'फीस')) {
     const o = myOrders()[0];
     if (!o) return { t: T('You have no orders yet, so there is no bill. Your bill appears here after you place an order.', 'अभी कोई ऑर्डर नहीं है, इसलिए बिल नहीं है। ऑर्डर करने के बाद बिल यहाँ दिखेगा।'), b: [go2('Start shopping', 'शॉपिंग करें', 'home')] };
@@ -2829,10 +2948,10 @@ function botReply(q){
 }
 
 function helpView(){
-  const msgs = S.chat.length ? S.chat : [{ me: false, t: T('Hello! 👋 I am Miskart Help. Pick a question below or type your own.', 'नमस्ते! 👋 मैं Miskart मदद हूँ। नीचे से सवाल चुनें या खुद लिखें।') }];
-  return `<div class="hdr"><button class="back" data-action="nav" data-view="orders">← Wapas</button><div class="logo" style="margin:8px 0 0"><img src="icon-192.png" alt="">Miskart Help${langBtn()}</div></div>
+  const msgs = S.chat.length ? S.chat : [{ me: false, t: T('Hello! 👋 I am Miskart Assistant. Ask me for products (like "kurti under 500"), your bill, order status or any problem.', 'नमस्ते! 👋 मैं Miskart असिस्टेंट हूँ। प्रोडक्ट (जैसे "500 से कम कुर्ती"), बिल, ऑर्डर स्टेटस या कोई समस्या पूछें।') }];
+  return `<div class="hdr"><button class="back" data-action="nav" data-view="account">← ${T('Back', 'वापस')}</button><div class="logo" style="margin:8px 0 0"><img src="icon-192.png" alt="">Miskart Assistant ✨${langBtn()}</div></div>
   <div class="chat">
-    ${msgs.map(m => `<div class="bub ${m.me ? 'me' : ''}">${esc(m.t)}${(m.b || []).map(b => `<button class="chip" data-action="nav" data-view="${b.view}">${esc(b.label)}</button>`).join('')}${m.rep ? `<button class="chip" data-action="reportissue">📨 ${T('Send problem report', 'समस्या रिपोर्ट भेजें')}</button>` : ''}${m.wa ? `<a class="chip" href="https://wa.me/${SUPPORT_WA}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}</div>`).join('')}
+    ${msgs.map(m => `<div class="bub ${m.me ? 'me' : ''}">${esc(m.t)}${(m.b || []).map(b => `<button class="chip" data-action="nav" data-view="${b.view}">${esc(b.label)}</button>`).join('')}${m.prods ? `<div class="bprods">${m.prods.map(p => `<div class="bp" data-action="open" data-id="${esc(p.id)}"><img src="${esc(p.image)}" alt="" loading="lazy"><b>${rupee(p.price)}</b><small>${esc(p.name)}</small></div>`).join('')}</div>` : ''}${m.rep ? `<button class="chip" data-action="reportissue">📨 ${T('Send problem report', 'समस्या रिपोर्ट भेजें')}</button>` : ''}${m.wa ? `<a class="chip" href="https://wa.me/${SUPPORT_WA}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}</div>`).join('')}
     <div class="qchips">${QUICK().map(q => `<button class="chip" data-action="ask" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
   </div>
   <div class="chatin"><input id="h_in" placeholder="Apna sawal likhiye..." autocomplete="off"><button class="send" data-action="ask">➤</button></div>`;
@@ -2868,7 +2987,7 @@ function sellerSummary(){
   if (ret) lines.push(T(`↩️ ${ret} return request(s) to answer`, `↩️ ${ret} रिटर्न रिक्वेस्ट का जवाब देना है`));
   if (refund) lines.push(T(`💸 ${refund} refund(s) pending`, `💸 ${refund} रिफंड देना बाकी`));
   if (shipped) lines.push(T(`🚚 ${shipped} order(s) on the way, mark as delivered`, `🚚 ${shipped} ऑर्डर रास्ते में, डिलीवर मार्क करना बाकी`));
-  if (low.length) lines.push(T(`📉 Low stock: ${low.slice(0, 3).join(', ')}${low.length > 3 ? ' +' + (low.length - 3) + ' more' : ''}`, `📉 स्टॉक कम: ${low.slice(0, 3).join(', ')}${low.length > 3 ? ' +' + (low.length - 3) + ' और' : ''}`));
+  if (low.length) lines.push(T(`📉 Low stock: ${low.slice(0, 7).join(', ')}${low.length > 3 ? ' +' + (low.length - 3) + ' more' : ''}`, `📉 स्टॉक कम: ${low.slice(0, 7).join(', ')}${low.length > 3 ? ' +' + (low.length - 3) + ' और' : ''}`));
   return `<div class="note"><b>📋 Aaj ka summary</b> <span class="sm">Aaj ${today.length} order, ${rupee(today.reduce((a, x) => a + (x.total || 0), 0))}</span>
     ${lines.length ? lines.map(l => `<div>${esc(l)}</div>`).join('') : '<div>✅ Sab kaam ho chuka hai, kuch baaki nahi.</div>'}
     ${placed ? '<button class="btn ghost" style="margin-top:8px" data-action="sendpending">📤 Saare naye orders supplier ko bhejo</button>' : ''}</div>`;
@@ -2908,6 +3027,7 @@ function sellerView(){
       <select id="s_cat">${PCATS.map(c => `<option value="${c}" ${ep && ep.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
       ${prev ? `<img class="upv" src="${esc(prev)}" alt="">` : ''}
       <label class="upl">📷 ${prev ? T('Change photo', 'फोटो बदलें') : T('Upload product photo', 'प्रोडक्ट की फोटो डालें')}<input type="file" id="s_file" accept="image/*" hidden></label>
+      <div class="xph"><b class="sm">${T('More photos (up to 7, total 8) — swipe gallery', 'और फोटो (7 तक, कुल 8) — स्वाइप गैलरी')}</b><div class="xrow">${(S.xImgs || []).map((u, i) => `<div class="xi"><img src="${esc(u)}" alt=""><button data-action="xdel" data-i="${i}" aria-label="Remove">✕</button></div>`).join('')}${(S.xImgs || []).length < 7 ? `<label class="xadd">＋<input type="file" id="s_more" accept="image/*" multiple hidden></label>` : ''}</div></div>
       <input id="s_img" type="url" placeholder="${T('...or paste an image link (https://...)', '...या इमेज लिंक डालें (https://...)')}" autocapitalize="none">
       <textarea id="s_desc" placeholder="Description">${esc(ep ? ep.description : '')}</textarea>
       <button class="btn ghost" data-action="autodesc" style="margin-bottom:10px">✨ Description apne aap likho</button>
@@ -3412,7 +3532,10 @@ const actions = {
     S.busy = false; render();
   },
   openasst(){ go('help'); },
-  ccat(t){ S.ccat = t.dataset.c; render(); window.scrollTo(0, 0); },
+  ccat(t){ S.ccat = t.dataset.c; S.cf = { pr: '', sz: '', sort: '', stock: false }; render(); window.scrollTo(0, 0); },
+  cfset(t){ S.cf = S.cf || {}; S.cf[t.dataset.k] = t.dataset.v; render(); },
+  cftog(t){ S.cf = S.cf || {}; S.cf.stock = !S.cf.stock; render(); },
+  cfreset(){ S.cf = { pr: '', sz: '', sort: '', stock: false }; render(); },
   catgo(t){ S.cat = t.dataset.c; S.q = ''; S.photo = null; go('home'); window.scrollTo(0, 0); },
   policy(t){ showPolicy(t.dataset.k); },
   partner(t){
@@ -3435,7 +3558,7 @@ const actions = {
   ask(t){
     const q = (t.dataset.q || val('h_in')).trim(); if (!q) return;
     S.chat.push({ me: true, t: q });
-    const r = botReply(q); S.chat.push({ me: false, t: r.t, b: r.b, wa: r.wa, rep: r.rep });
+    const r = botReply(q); S.chat.push({ me: false, t: r.t, b: r.b, wa: r.wa, rep: r.rep, prods: r.prods });
     if ($id('h_in')) $id('h_in').value = '';
     render(); window.scrollTo(0, document.body.scrollHeight);
   },
@@ -3508,22 +3631,24 @@ const actions = {
       await addDoc(collection(db, 'products'), {
         name, price, mrp: Number(val('s_mrp')) || price, category: val('s_cat') || 'Home',
         stock: Number(val('s_stock')) || 0, sizes: parseSizes(val('s_sizes')), description: val('s_desc'), returnDays: Number(val('s_ret')),
-        image: S.imgData || val('s_img') || `https://picsum.photos/seed/${Date.now()}/500/500`,
+        image: S.imgData || val('s_img') || `https://picsum.photos/seed/${Date.now()}/500/500`, images: (S.xImgs || []).slice(0, 7),
         sellerUid: S.user.uid, createdAt: Date.now()
       });
-      S.busy = false; S.imgData = null; render(true); toast('Product add ho gaya');
+      S.busy = false; S.imgData = null; S.xImgs = []; render(true); toast('Product add ho gaya');
     } catch (e) { S.busy = false; render(); toast('Add nahi hua. Aapka account seller hai?'); }
   },
-  editprod: t => { S.editId = t.dataset.id; S.imgData = null; render(true); },
-  editcancel: () => { S.editId = null; S.imgData = null; render(true); },
+  editprod: t => { S.editId = t.dataset.id; S.imgData = null; const ep0 = getP(t.dataset.id); S.xImgs = ep0 && Array.isArray(ep0.images) ? ep0.images.slice(0, 7) : []; render(true); },
+  gopic: t => { const g = document.getElementById('gal'); if (g) g.scrollTo({ left: g.clientWidth * Number(t.dataset.i), behavior: 'smooth' }); },
+  xdel: t => { (S.xImgs || []).splice(Number(t.dataset.i), 1); render(); },
+  editcancel: () => { S.editId = null; S.imgData = null; S.xImgs = []; render(true); },
   async updproduct(){
     const id = S.editId, ep = S.products.find(x => x.id === id); if (!ep) return;
     const name = val('s_name'), price = Number(val('s_price'));
     if (!name || !(price > 0)) { toast('Naam aur price zaroori hai'); return; }
     S.busy = true; render();
     try {
-      await updateDoc(doc(db, 'products', id), { name, price, mrp: Number(val('s_mrp')) || price, category: val('s_cat') || ep.category, stock: Number(val('s_stock')) || 0, sizes: parseSizes(val('s_sizes')), description: val('s_desc'), returnDays: Number(val('s_ret')), image: S.imgData || val('s_img') || ep.image });
-      S.busy = false; S.editId = null; S.imgData = null; render(true); toast(T('Product updated', 'प्रोडक्ट अपडेट हो गया'));
+      await updateDoc(doc(db, 'products', id), { name, price, mrp: Number(val('s_mrp')) || price, category: val('s_cat') || ep.category, stock: Number(val('s_stock')) || 0, sizes: parseSizes(val('s_sizes')), images: (S.xImgs || []).slice(0, 7), description: val('s_desc'), returnDays: Number(val('s_ret')), image: S.imgData || val('s_img') || ep.image });
+      S.busy = false; S.editId = null; S.imgData = null; S.xImgs = []; render(true); toast(T('Product updated', 'प्रोडक्ट अपडेट हो गया'));
     } catch (e) { S.busy = false; render(); toast(T('Could not update. Is your account a seller?', 'अपडेट नहीं हुआ। क्या आपका अकाउंट सेलर है?')); }
   },
   ofilter: t => { S.ofilter = t.dataset.f; render(); },
@@ -3639,6 +3764,15 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id
 document.addEventListener('change', async e => {
   const id = e.target.id;
   if (id === 'ph_file' && e.target.files && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; toast(T('Searching by photo...', 'फोटो से खोज रहे हैं...')); try { await photoSearch(f); } catch (x) { toast(T('Photo search failed', 'फोटो खोज नहीं हो सकी')); } return; }
+  if (id === 's_more' && e.target.files && e.target.files[0]) {
+    const fs = Array.from(e.target.files).slice(0, 7); e.target.value = '';
+    try {
+      toast(T('Preparing photos...', 'फोटो तैयार हो रही हैं...'));
+      for (const f of fs) { if ((S.xImgs || []).length >= 7) break; const data = await compressImage(f, 700, 65000); S.xImgs = (S.xImgs || []).concat(data); }
+      render();
+    } catch (x) { render(); toast(T('Could not use a photo. Try another.', 'कोई फोटो इस्तेमाल नहीं हो सकी। दूसरी चुनें।')); }
+    return;
+  }
   if ((id === 's_file' || id === 'rv_file') && e.target.files && e.target.files[0]) {
     const f = e.target.files[0];
     try {
