@@ -52,6 +52,7 @@ h3{margin:14px 0 8px}
 .sel{padding:8px;border:1px solid var(--b);border-radius:8px;background:#fff}
 .ptr{text-align:center;color:#999;font-size:12px;padding:4px}
 .alerts{background:#fff7ed;border:1.5px solid #fed7aa;border-radius:14px;padding:12px;margin:0 0 10px}.alerts.ok{background:#ecfdf5;border-color:#a7f3d0;color:#065f46;font-weight:700}.al{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:14px}.al span{font-size:22px}.al div{flex:1}
+.sales{background:#fff;border:1.5px solid #eee;border-radius:14px;padding:12px;margin:0 0 10px}.slh{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px}.slh span{color:#0a7d3c;font-weight:700}.slb{display:flex;gap:6px;align-items:flex-end;height:120px}.slc{flex:1;display:flex;flex-direction:column;align-items:center;height:100%}.sbv{font-size:10px;color:#666;height:14px}.sbr{flex:1;width:100%;display:flex;align-items:flex-end}.sbr i{display:block;width:100%;background:linear-gradient(#ff8a00,#e8470a);border-radius:6px 6px 2px 2px;min-height:2px}.sbl{font-size:11px;color:#888;margin-top:4px}
 </style>
 </head>
 <body>
@@ -121,6 +122,14 @@ function loginView(){
   <input id="em" type="email" placeholder="Email" autocapitalize="none" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password">
   <button class="btn" style="width:100%;padding:12px" data-a="login">${S.busy ? 'Ruko...' : 'Login'}</button></div>`;
 }
+function salesHtml(){
+  const day = 864e5, today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(today.getTime() - (6 - i) * day); return { t: d.getTime(), lb: d.toLocaleDateString('en-IN', { weekday: 'short' }), n: 0, v: 0 }; });
+  let tot = 0, cnt = 0;
+  S.orders.filter(o => !['Cancelled', 'Returned'].includes(o.status)).forEach(o => { const c = Number(o.createdAt) || 0, d = days.find(x => c >= x.t && c < x.t + day); if (d) { d.n++; d.v += Number(o.total) || 0; tot += Number(o.total) || 0; cnt++; } });
+  const mx = Math.max(1, ...days.map(d => d.v));
+  return `<div class="sales"><div class="slh"><b>📈 Last 7 days sales</b><span>₹${tot.toLocaleString('en-IN')} · ${cnt} orders</span></div><div class="slb">${days.map(d => `<div class="slc"><div class="sbv">${d.v ? '₹' + (d.v >= 1000 ? (d.v / 1000).toFixed(1) + 'k' : d.v) : ''}</div><div class="sbr"><i style="height:${Math.round(d.v / mx * 100)}%"></i></div><div class="sbl">${d.lb}</div></div>`).join('')}</div></div>`;
+}
 function alertsHtml(){
   const day = 864e5, now = Date.now(), A = [];
   const live = S.orders.filter(o => !['Cancelled', 'Returned', 'Delivered'].includes(o.status));
@@ -143,7 +152,7 @@ function ordersView(){
   const sales = live.reduce((s, o) => s + (o.total || 0), 0);
   const pend = all.filter(o => ['Placed', 'Return requested'].includes(o.status)).length;
   const chips = ['All', 'Placed', 'Shipped', 'Delivered', 'Cancelled', 'Returns'];
-  return alertsHtml() + `<div class="stats"><div><b>${all.length}</b>Orders</div><div><b>${pend}</b>Action baaki</div><div><b>${rupee(sales)}</b>Sales</div><div><b>${all.filter(o => o.status === 'Delivered').length}</b>Delivered</div></div>
+  return alertsHtml() + salesHtml() + `<div class="stats"><div><b>${all.length}</b>Orders</div><div><b>${pend}</b>Action baaki</div><div><b>${rupee(sales)}</b>Sales</div><div><b>${all.filter(o => o.status === 'Delivered').length}</b>Delivered</div></div>
   <div class="bar"><input id="q" placeholder="Order no, naam, phone, address..." value="${esc(S.q)}"></div>
   <div class="chips">${chips.map(c => `<button class="${S.st === c ? 'on' : ''}" data-a="st" data-v="${c}">${c}</button>`).join('')}</div>
   <div class="bar"><select id="sup"><option value="All">Sab suppliers</option>${suppliers().map(u => `<option value="${u.id}" ${S.sup === u.id ? 'selected' : ''}>${esc(supName(u.id))}</option>`).join('')}</select>

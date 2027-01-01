@@ -587,6 +587,11 @@ nav button.on svg{stroke:#fff}
 .pinmsg a{color:var(--p);font-weight:700}
 .lgw{padding:6px 14px 140px}.lgb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px;border-radius:16px;border:2px solid #e11d48;background:#fff;color:#e11d48;font-weight:800;font-size:16px}.lgb:active{background:#fff1f3}
 .ver{padding-bottom:10px!important}
+.cpbox{background:#fff;border:1.5px solid #eee;border-radius:16px;padding:12px;margin-bottom:12px}.cprow{display:flex;gap:8px}.cprow input{flex:1;text-transform:uppercase;letter-spacing:1px;font-weight:700}.cprow .btn{width:auto;padding:0 18px}
+.cpl{display:flex;gap:8px;overflow-x:auto;margin-top:10px;scrollbar-width:none}.cpl::-webkit-scrollbar{display:none}
+.cpc{flex:none;text-align:left;border:1.5px dashed #ff9a3c;background:#fff8ee;border-radius:12px;padding:8px 12px;max-width:220px}.cpc b{color:var(--p);display:block;letter-spacing:1px}.cpc small{color:#666;font-size:11.5px;line-height:1.2;display:block}
+.cpok{display:flex;justify-content:space-between;align-items:center;background:#ecfdf5;border:1.5px solid #a7f3d0;border-radius:14px;padding:12px;margin-bottom:12px;color:#065f46}
+.rbars{margin:8px 0 12px}.rbr{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#555;margin:3px 0}.rbr>span:first-child{width:26px}.rbr>span:last-child{width:22px;text-align:right}.rbt{flex:1;height:8px;background:#eee;border-radius:5px;overflow:hidden}.rbt i{display:block;height:100%;background:#f59e0b;border-radius:5px}
 
 </style>
 </head>
@@ -1927,6 +1932,13 @@ function nScanProducts(){
   let added = 0;
   if (!S.nf.ini) { fresh.filter(p => Date.now() - p.createdAt < 3 * 864e5).slice(0, 7).forEach(p => { nAdd(nProdEntry(p), false) && added++; }); S.nf.ini = 1; }
   else fresh.slice(0, 10).reverse().forEach(p => { nAdd(nProdEntry(p), S.nfLive) && added++; });
+  try {
+    const wk = 'miskart_wp_' + S.user.uid; let wp = {}; try { wp = JSON.parse(localStorage.getItem(wk) || '{}') || {}; } catch (e) {}
+    (S.wish || []).forEach(id => { const p = S.products.find(x => x.id === id); if (!p) return; const old = wp[id];
+      if (old && p.price < old && nAdd({ id: 'pd_' + id + '_' + p.price, t: 'p', pid: id, img: /^https?:/.test(p.image) ? p.image : '', title: '📉 ' + T('Price drop', 'दाम घटे') + ': ' + p.name, body: rupee(old) + ' → ' + rupee(p.price) }, S.nfLive)) added++;
+      wp[id] = p.price; });
+    localStorage.setItem(wk, JSON.stringify(wp));
+  } catch (e) {}
   if (maxTs > S.nf.pt) S.nf.pt = maxTs; nSave(); S.nfLive = true;
   if (added) render();
 }
@@ -2012,6 +2024,10 @@ const starStr = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n
 function canReview(p){ return S.orders.some(o => o.uid === S.user.uid && o.status === 'Delivered' && (o.items || []).some(i => i.id === p.id)); }
 function myReview(pid){ return S.reviews.find(x => x.pid === pid && x.uid === S.user.uid); }
 function resetRv(pid){ const m = pid && myReview(pid); S.rv = m ? { rating: m.rating, photo: m.photo || null, text: m.text || '' } : { rating: 0, photo: null, text: '' }; }
+function rbars(pid){
+  const r = S.reviews.filter(x => x.pid === pid), n = r.length; if (!n) return '';
+  return `<div class="rbars">${[5, 4, 3, 2, 1].map(k => { const c = r.filter(x => Math.round(x.rating) === k).length; return `<div class="rbr"><span>${k}★</span><div class="rbt"><i style="width:${Math.round(c / n * 100)}%"></i></div><span>${c}</span></div>`; }).join('')}</div>`;
+}
 function reviewsHtml(p){
   const rt = ratingOf(p.id), list = S.reviews.filter(x => x.pid === p.id).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 15);
   const mine = myReview(p.id), can = canReview(p) || !!mine;
@@ -2023,7 +2039,7 @@ function reviewsHtml(p){
       <button class="btn" data-action="rvsubmit" ${S.busy ? 'disabled' : ''}>${mine ? T('Update review', 'रिव्यू अपडेट करें') : T('Submit review', 'रिव्यू भेजें')}</button></div>`
     : `<div class="sm" style="margin-top:8px">${T('Only customers who received this product can write a review.', 'सिर्फ वही ग्राहक रिव्यू लिख सकते हैं जिन्हें यह प्रोडक्ट मिल चुका है।')}</div>`;
   return `<div class="box"><h3>${T('Ratings & Reviews', 'रेटिंग और रिव्यू')}</h3>
-    ${rt.n ? `<div class="rsum"><span class="big">${rt.avg.toFixed(1)}</span><span class="st5">${starStr(rt.avg)}</span><span class="sm">${T(rt.n + ' review' + (rt.n > 1 ? 's' : ''), rt.n + ' रिव्यू')}</span></div>` : `<div class="sm">${T('No reviews yet.', 'अभी कोई रिव्यू नहीं।')}</div>`}
+    ${rt.n ? `<div class="rsum"><span class="big">${rt.avg.toFixed(1)}</span><span class="st5">${starStr(rt.avg)}</span><span class="sm">${T(rt.n + ' review' + (rt.n > 1 ? 's' : ''), rt.n + ' रिव्यू')}</span></div>${rbars(p.id)}` : `<div class="sm">${T('No reviews yet.', 'अभी कोई रिव्यू नहीं।')}</div>`}
     ${list.map(r => `<div class="rv1"><div class="rvh1"><b>${esc(r.name || T('Customer', 'ग्राहक'))}</b><span class="st5 s">${starStr(r.rating)}</span>${isSeller() || r.uid === S.user.uid ? `<button class="lnk2 red" data-action="rvdel" data-id="${esc(r.id)}">${T('Delete', 'हटाएँ')}</button>` : ''}</div>
       <div class="sm">${r.verified ? '✔ ' + T('Verified purchase', 'सत्यापित खरीद') + ' · ' : ''}${new Date(r.createdAt || Date.now()).toLocaleDateString('en-IN')}</div>
       ${r.text ? `<div>${esc(r.text)}</div>` : ''}${r.photo ? `<img class="rvimg" src="${esc(r.photo)}" alt="">` : ''}</div>`).join('')}
@@ -2614,12 +2630,34 @@ const PLATFORM_FEE = 10;
 const GST_ON = false; // GST registration milne par true kar do (index.html me sirf ye ek line badalni hai)
 const GST_CAT = { Kurtis: 5, Sarees: 5, Men: 5, Kids: 5, Home: 18, Beauty: 18, Electronics: 18, Electrical: 18, Footwear: 5, Jewellery: 3, Bags: 18, Watches: 18, Mobile: 18, Kitchen: 18, Toys: 12, Sports: 12, Stationery: 12, Tools: 18 };
 const gstRate = (cat, unit) => { const r = GST_CAT[cat]; if (r === 5) return unit > 2500 ? 18 : 5; return r == null ? 18 : r; };
-function billTotals(items){
+/* Coupons: edit this list to change offers. Discount comes from YOUR margin, keep it small. */
+const COUPONS = {
+  WELCOME50: { type: 'flat', off: 50, min: 499, first: true, en: '₹50 off on your first order (above ₹499)', hi: 'पहले ऑर्डर पर ₹50 की छूट (₹499 से ऊपर)' },
+  SAVE10: { type: 'pct', pct: 10, max: 100, min: 999, en: '10% off up to ₹100 (above ₹999)', hi: '10% छूट, ज़्यादा से ज़्यादा ₹100 (₹999 से ऊपर)' }
+};
+function couponCalc(code, sub){
+  const c = COUPONS[String(code || '').toUpperCase()];
+  if (!c) return { ok: false, msg: T('Invalid coupon code', 'कूपन कोड सही नहीं है') };
+  if (sub < c.min) return { ok: false, msg: T('Add items worth ₹' + (c.min - sub) + ' more to use this coupon', 'इस कूपन के लिए ₹' + (c.min - sub) + ' का और सामान जोड़ें') };
+  if (c.first && S.user && S.orders.some(o => o.uid === S.user.uid && o.status !== 'Cancelled')) return { ok: false, msg: T('This coupon is only for your first order', 'यह कूपन सिर्फ़ पहले ऑर्डर के लिए है') };
+  const off = c.type === 'flat' ? c.off : Math.min(c.max, Math.round(sub * c.pct / 100));
+  return { ok: true, off, c };
+}
+function billTotals(items, code){
   const sub = items.reduce((s, c) => s + c.line, 0);
   const gst = !GST_ON ? 0 : items.reduce((s, c) => s + Math.round(c.line * gstRate(c.p.category, c.unit) / 100), 0);
-  return { sub, gst, fee: PLATFORM_FEE, total: sub + gst + PLATFORM_FEE };
+  const cp = code ? couponCalc(code, sub) : null, disc = cp && cp.ok ? Math.min(cp.off, sub) : 0;
+  return { sub, gst, fee: PLATFORM_FEE, disc, coupon: disc ? String(code).toUpperCase() : '', total: Math.max(0, sub + gst + PLATFORM_FEE - disc) };
 }
-const feeRows = b => `${GST_ON ? `<div class="row"><span>${T('GST (tax)', 'जीएसटी (टैक्स)')}</span><span>+ ${rupee(b.gst)}</span></div>` : ''}<div class="row"><span>${T('Platform fee', 'प्लेटफ़ॉर्म फीस')}</span><span>+ ${rupee(b.fee)}</span></div>`;
+const feeRows = b => `${b.disc ? `<div class="row" style="color:var(--g)"><span>🎟️ ${T('Coupon', 'कूपन')} ${esc(b.coupon)}</span><span>− ${rupee(b.disc)}</span></div>` : ''}${GST_ON ? `<div class="row"><span>${T('GST (tax)', 'जीएसटी (टैक्स)')}</span><span>+ ${rupee(b.gst)}</span></div>` : ''}<div class="row"><span>${T('Platform fee', 'प्लेटफ़ॉर्म फीस')}</span><span>+ ${rupee(b.fee)}</span></div>`;
+
+function couponBox(items){
+  const sub = items.reduce((s, c) => s + c.line, 0), ap = S.coupon ? couponCalc(S.coupon, sub) : null;
+  if (S.coupon && ap && ap.ok) return `<h3>🎟️ ${T('Coupon', 'कूपन')}</h3><div class="cpok"><div><b>${esc(S.coupon)}</b> ${T('applied', 'लग गया')} 🎉<div class="sm">${T('You save', 'आपकी बचत')} ${rupee(ap.off)}</div></div><button class="lnk2" data-action="cprem">✕ ${T('Remove', 'हटाएं')}</button></div>`;
+  const err = S.coupon && ap && !ap.ok ? `<div class="err">${esc(ap.msg)}</div>` : '';
+  return `<h3>🎟️ ${T('Have a coupon?', 'कूपन कोड है?')}</h3><div class="cpbox"><div class="cprow"><input id="cp_in" placeholder="${T('Enter code', 'कोड डालें')}" value="${esc(S.coupon || '')}" autocapitalize="characters" maxlength="16"><button class="btn" data-action="cpapply">${T('Apply', 'लगाएं')}</button></div>${err}
+    <div class="cpl">${Object.keys(COUPONS).map(k => `<button class="cpc" data-action="cppick" data-c="${k}"><b>${k}</b><small>${T(COUPONS[k].en, COUPONS[k].hi)}</small></button>`).join('')}</div></div>`;
+}
 function cartView(){
   const items = cartItems();
   const bt = billTotals(items), total = bt.total;
@@ -2649,7 +2687,7 @@ function cartView(){
 }
 function checkoutView(){
   const items = cartItems();
-  const bt = billTotals(items), total = bt.total;
+  const bt = billTotals(items, S.coupon), total = bt.total;
   const list = myAddrs(), sel = curAddrSel();
   const chosen = list.find(a => a.id === sel);
   return `<div class="hdr"><button class="back" data-action="nav" data-view="cart">← Cart</button></div>
@@ -2659,6 +2697,7 @@ function checkoutView(){
     ${sel === 'new' ? addrForm('c') + `<label class="chk"><input type="checkbox" id="c_save" checked> Is address ko save karo (agli baar aasani)</label>` : ''}
     ${chosen ? `<div class="addrbox"><b>📍 Delivery yahan hogi:</b><div>${esc(chosen.name)} | ${esc(chosen.phone)}</div><div>${esc(addrText(chosen))}</div></div>` : ''}
     <label class="chk big"><input type="checkbox" id="c_confirm"> Maine address aur mobile number dobara check kar liya, sab sahi hai</label>
+    ${couponBox(items)}
     <h3>Order summary</h3>
     <div class="box" style="margin:0 0 10px">${items.map(c => `<div class="row"><span>${esc(c.p.name)} x ${c.qty}</span><span>${rupee(c.line)}</span></div>`).join('')}
       ${feeRows(bt)}
@@ -2696,7 +2735,7 @@ function billHtml(o){
     <div class="bm"><div><span>${T('Bill no.', 'बिल नंबर')}</span><b>${esc(o.orderNo)}</b></div><div><span>${T('Date', 'तारीख')}</span><b>${d}</b></div></div>
     <div class="bto"><span>${T('Billed to', 'बिल किसके नाम')}</span><b>${esc(o.name)}</b><div>${esc(o.phone)}</div><div class="sm">${esc(o.address)}</div></div>
     <table><thead><tr><th>#</th><th>${T('Item', 'सामान')}</th><th class="r">${T('Qty', 'मात्रा')}</th><th class="r">${T('Price', 'दाम')}</th><th class="r">${T('Amount', 'रकम')}</th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="bsum">${o.subtotal != null ? `<div><span>${T('Items total', 'सामान का कुल')}</span><b>${rupee(o.subtotal)}</b></div>${o.gst > 0 ? `<div><span>${T('GST (tax)', 'जीएसटी (टैक्स)')}</span><b>${rupee(o.gst)}</b></div>` : ''}<div><span>${T('Platform fee', 'प्लेटफ़ॉर्म फीस')}</span><b>${rupee(o.platformFee || 0)}</b></div>` : ''}<div><span>${T('Delivery', 'डिलीवरी')}</span><b>${T('Free', 'फ्री')}</b></div><div class="bg"><span>${T('Total', 'कुल')}</span><b>${rupee(o.total)}</b></div></div>
+    <div class="bsum">${o.subtotal != null ? `<div><span>${T('Items total', 'सामान का कुल')}</span><b>${rupee(o.subtotal)}</b></div>${o.gst > 0 ? `<div><span>${T('GST (tax)', 'जीएसटी (टैक्स)')}</span><b>${rupee(o.gst)}</b></div>` : ''}<div><span>${T('Platform fee', 'प्लेटफ़ॉर्म फीस')}</span><b>${rupee(o.platformFee || 0)}</b></div>${o.discount > 0 ? `<div><span>${T('Coupon', 'कूपन')} ${esc(o.coupon || '')}</span><b>− ${rupee(o.discount)}</b></div>` : ''}` : ''}<div><span>${T('Delivery', 'डिलीवरी')}</span><b>${T('Free', 'फ्री')}</b></div><div class="bg"><span>${T('Total', 'कुल')}</span><b>${rupee(o.total)}</b></div></div>
     <div class="bpay">${T('Payment', 'पेमेंट')}: <b>${pay}</b> · ${paid}${o.status === 'Cancelled' ? ' · <b>' + T('CANCELLED', 'रद्द') + '</b>' : ''}</div>
     <div class="bqr">${qrSvg(orderQrUrl(o), 92)}<div><b>${T('Delivery QR', 'डिलीवरी QR')}</b><div class="sm">${T('Delivery partner: scan to open this order', 'डिलीवरी पार्टनर: ऑर्डर खोलने के लिए स्कैन करें')}</div></div></div>
     <div class="bf">${T('Thank you for shopping with Miskart!', 'Miskart से खरीदारी के लिए धन्यवाद!')}</div></div>`;
@@ -3438,18 +3477,18 @@ const actions = {
     const otpR = await askOrderOtp(addr.phone); if (otpR === 'cancel') return;
     const pv = otpR === 'ok';
     S.busy = true; render();
-    const bt = billTotals(items), total = bt.total;
+    const bt = billTotals(items, S.coupon), total = bt.total;
     const margin = items.reduce((s, c) => s + (c.margin || 0) * c.qty, 0);
     const order = {
       orderNo: 'ORD' + Date.now().toString().slice(-8), uid: S.user.uid, email: (S.profile && S.profile.email) || '',
       createdAt: Date.now(), name: addr.name, phone: addr.phone, address: addrText(addr), addr: { ...addr },
-      status: 'Placed', total, subtotal: bt.sub, gst: bt.gst, platformFee: bt.fee, margin, phoneVerified: pv, supplierIds: [...new Set(items.map(c => c.p.sellerUid).filter(Boolean))], returnDays: Math.min(...items.map(c => retDays(c.p))), geo: addr.geo || null,
+      status: 'Placed', total, subtotal: bt.sub, gst: bt.gst, platformFee: bt.fee, coupon: bt.coupon || '', discount: bt.disc || 0, margin, phoneVerified: pv, supplierIds: [...new Set(items.map(c => c.p.sellerUid).filter(Boolean))], returnDays: Math.min(...items.map(c => retDays(c.p))), geo: addr.geo || null,
       payMethod: useUpi ? 'UPI' : 'COD', payUtr: utr, payStatus: useUpi ? 'Verify pending' : 'COD',
       items: items.map(c => ({ id: c.id, size: c.size || '', name: c.p.name + (c.size ? ' (Size: ' + c.size + ')' : ''), qty: c.qty, sellerUid: c.p.sellerUid || '', returnDays: retDays(c.p), unit: c.unit, gstRate: GST_ON ? gstRate(c.p.category, c.unit) : 0, margin: c.margin || 0, image: /^https?:/.test(c.p.image) ? c.p.image : '' }))
     };
     try {
       await addDoc(collection(db, 'orders'), order);
-      S.cart = []; saveCart(); S.busy = false; S.pay = 'cod'; S.addrSel = null; S.geoDraft.c = null;
+      S.cart = []; S.coupon = ""; saveCart(); S.busy = false; S.pay = 'cod'; S.addrSel = null; S.geoDraft.c = null;
       if (isNew && $id('c_save') && $id('c_save').checked) { try { const l = myAddrs().concat([addr]); await persistAddrs(l, S.profile.defaultAddress || addr.id); } catch (e) {} }
       notifySeller('🆕 New order ' + order.orderNo + ' (' + rupee(total) + ')', orderMsg(order));
       celebrate(order.orderNo); go('orders');
@@ -3548,6 +3587,9 @@ const actions = {
     S.busy = false; render();
   },
   openasst(){ go('help'); },
+  cpapply(){ const v = (($id('cp_in') || {}).value || '').trim().toUpperCase(); if (!v) { toast(T('Enter a coupon code', 'कूपन कोड डालें')); return; } S.coupon = v; const r = couponCalc(v, cartItems().reduce((a, c) => a + c.line, 0)); if (r.ok) toast(T('Coupon applied 🎉', 'कूपन लग गया 🎉')); render(true); },
+  cppick(t){ S.coupon = t.dataset.c; const r = couponCalc(S.coupon, cartItems().reduce((a, c) => a + c.line, 0)); if (r.ok) toast(T('Coupon applied 🎉', 'कूपन लग गया 🎉')); render(true); },
+  cprem(){ S.coupon = ''; render(true); },
   logoutask(){
     const ov = document.createElement('div'); ov.className = 'zoomov scov';
     ov.innerHTML = `<div class="scbox"><b style="font-size:18px">${T('Log out?', 'लॉग आउट करें?')}</b><p class="sm" style="margin:10px 0">${T('You can log in again anytime. Your cart and addresses stay saved.', 'आप कभी भी फिर लॉग इन कर सकते हैं। आपका कार्ट और पते सेव रहेंगे।')}</p><button class="btn red" data-x="y">${T('Yes, log out', 'हाँ, लॉग आउट')}</button><button class="btn ghost" data-x="n" style="margin-top:8px">${T('Stay logged in', 'रुकें')}</button></div>`;
