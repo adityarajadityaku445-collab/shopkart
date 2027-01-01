@@ -575,6 +575,18 @@ nav button.on svg{stroke:#fff}
 .pw .gcnt{bottom:70px}
 .pw:has(.gth) .offb.big{bottom:70px}
 .pw .gth{justify-content:safe center}
+.addrbx{padding:14px}.abh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.abh h3{margin:0}
+.adc{display:flex;gap:12px;border:1.5px solid #eee;border-radius:16px;padding:12px;margin-bottom:10px;background:#fff}.adc.def{border-color:#ffb877;background:#fffaf5}
+.adi{width:44px;height:44px;border-radius:14px;background:#fff3e8;display:grid;place-items:center;font-size:24px;flex:none}.adb{flex:1;min-width:0}
+.adt{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.adn{font-size:13.5px;margin:2px 0;color:#333}
+.ada{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ada button,.ada a{border:1.5px solid #e5e5e5;background:#fff;border-radius:16px;padding:5px 10px;font-size:12px;font-weight:700;color:#444;text-decoration:none}.ada .red{color:#e11d48;border-color:#fbc4d0}
+.adempty{display:flex;gap:12px;align-items:center;background:#fffaf5;border:1.5px dashed #ffc58a;border-radius:14px;padding:14px;font-size:32px}
+.adcta{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.ckopt{display:flex;gap:10px;margin:10px 0}.ckb{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border:1.5px solid #e5e5e5;border-radius:16px;background:#fff;text-align:center}.ckb span{font-size:26px}.ckb b{font-size:13.5px;color:#222}.ckb small{color:#888;font-size:11.5px}.ckb.on{border-color:var(--p);background:#fff3e8}
+.spin2{display:inline-block;width:14px;height:14px;border:2px solid #ddd;border-top-color:var(--p);border-radius:50%;animation:spn .8s linear infinite;vertical-align:-2px}
+.pinmsg a{color:var(--p);font-weight:700}
+.lgw{padding:6px 14px 140px}.lgb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px;border-radius:16px;border:2px solid #e11d48;background:#fff;color:#e11d48;font-weight:800;font-size:16px}.lgb:active{background:#fff1f3}
+.ver{padding-bottom:10px!important}
 
 </style>
 </head>
@@ -2641,9 +2653,9 @@ function checkoutView(){
   const list = myAddrs(), sel = curAddrSel();
   const chosen = list.find(a => a.id === sel);
   return `<div class="hdr"><button class="back" data-action="nav" data-view="cart">← Cart</button></div>
-  <div class="pad"><h3>Delivery address</h3>
+  <div class="pad"><h3>${T('Delivery address', 'डिलीवरी का पता')}</h3>
     ${list.map(a => addrCard(a, a.id === sel, `data-action="seladdr" data-id="${esc(a.id)}"`)).join('')}
-    ${list.length ? `<div class="ad new ${sel === 'new' ? 'on' : ''}" data-action="seladdr" data-id="new">➕ Naya address jodo</div>` : ''}
+    <div class="ckopt"><button class="ckb ${sel === 'new' && S.geoDraft.c ? 'on' : ''}" data-action="useloc" data-p="c"><span>📍</span><b>${T('Use my current location', 'मेरी मौजूदा लोकेशन')}</b><small>${T('Auto-fill address', 'पता अपने आप भरें')}</small></button><button class="ckb ${sel === 'new' && !S.geoDraft.c ? 'on' : ''}" data-action="seladdr" data-id="new"><span>✍️</span><b>${T('Add address manually', 'हाथ से पता डालें')}</b><small>${T('Type your own address', 'अपना पता खुद लिखें')}</small></button></div>
     ${sel === 'new' ? addrForm('c') + `<label class="chk"><input type="checkbox" id="c_save" checked> Is address ko save karo (agli baar aasani)</label>` : ''}
     ${chosen ? `<div class="addrbox"><b>📍 Delivery yahan hogi:</b><div>${esc(chosen.name)} | ${esc(chosen.phone)}</div><div>${esc(addrText(chosen))}</div></div>` : ''}
     <label class="chk big"><input type="checkbox" id="c_confirm"> Maine address aur mobile number dobara check kar liya, sab sahi hai</label>
@@ -2852,25 +2864,29 @@ function profileCard(){
       <button class="lnk2 pedb" data-action="pedit">✏️ ${T('Edit', 'बदलें')}</button></div>
     <div class="pst"><div><b>${mine.length}</b><small>${T('Orders', 'ऑर्डर')}</small></div><div><b>${rupee(spent)}</b><small>${T('Total spent', 'कुल खर्च')}</small></div><div><b>${(S.wish || []).length}</b><small>${T('Saved', 'पसंदीदा')}</small></div></div></div>`;
 }
-function accountView(){
-  const list = myAddrs(), f = S.acctForm;
+function addrIcon(l){ return l === 'Work' ? '🏢' : l === 'Other' ? '📌' : '🏠'; }
+function acctAddrBox(){
+  const list = myAddrs(), f = S.acctForm, defId = S.profile.defaultAddress;
   const editing = f && f !== 'new' ? list.find(a => a.id === f) : null;
-  return `<div class="title">Mera Account</div>
+  const cards = list.map(a => `<div class="adc ${a.id === defId ? 'def' : ''}"><div class="adi">${addrIcon(a.label)}</div><div class="adb"><div class="adt"><b>${esc(a.label)}</b>${a.id === defId ? `<span class="vb">⭐ ${T('Default', 'डिफ़ॉल्ट')}</span>` : ''}${a.pinOk ? `<span class="vb">✓ ${T('Pincode ok', 'पिनकोड सही')}</span>` : ''}${a.geo ? `<span class="vb">📍 ${T('Pinned', 'पिन')}</span>` : ''}</div>
+      <div class="adn">${esc(a.name)} · ${esc(a.phone)}</div><div class="sm">${esc(addrText(a))}</div>
+      <div class="ada">${a.id === defId ? '' : `<button data-action="defaddr" data-id="${esc(a.id)}">⭐ ${T('Make default', 'डिफ़ॉल्ट बनाएं')}</button>`}<button data-action="editaddr" data-id="${esc(a.id)}">✏️ ${T('Edit', 'बदलें')}</button>${a.geo ? `<a href="https://www.google.com/maps?q=${a.geo.lat},${a.geo.lng}" target="_blank" rel="noopener">🗺️ ${T('Map', 'मैप')}</a>` : ''}<button class="red" data-action="deladdr" data-id="${esc(a.id)}">🗑️ ${T('Delete', 'हटाएं')}</button></div></div></div>`).join('');
+  return `<div class="box addrbx"><div class="abh"><h3>📍 ${T('My addresses', 'मेरे पते')}</h3>${list.length ? `<span class="sm">${list.length} ${T('saved', 'सेव')}</span>` : ''}</div>
+    ${cards || `<div class="adempty">🏠<div><b>${T('No address saved yet', 'अभी कोई पता सेव नहीं है')}</b><div class="sm">${T('Save once, order faster every time.', 'एक बार सेव करें, हर बार तेज़ ऑर्डर करें।')}</div></div></div>`}
+    ${f ? `<div class="adform"><h3 style="margin:10px 0 6px">${editing ? '✏️ ' + T('Edit address', 'पता बदलें') : '➕ ' + T('New address', 'नया पता')}</h3>${addrForm('a', editing)}
+      <button class="btn" data-action="saveaddr" ${S.busy ? 'disabled' : ''}>${T('Save address', 'पता सेव करें')}</button><button class="btn ghost" data-action="canceladdr">${T('Cancel', 'रद्द करें')}</button></div>`
+      : `<div class="adcta"><button class="btn" data-action="useloc" data-p="a">📍 ${T('Use my current location', 'मेरी मौजूदा लोकेशन')}</button><button class="btn ghost" data-action="newaddr">✍️ ${T('Add address manually', 'हाथ से पता डालें')}</button></div>`}</div>`;
+}
+function accountView(){
+  return `<div class="title">${T('My Account', 'मेरा अकाउंट')}</div>
   ${profileCard()}
+  ${acctAddrBox()}
   ${partnerBox()}
-  <div class="box"><h3>Mere addresses</h3>
-    ${list.length ? list.map(a => `<div class="ad ${a.id === S.profile.defaultAddress ? 'on' : ''}">${addrCard(a, false).replace(/^<div class="ad ">|<\/div>$/g, '')}
-        <div class="arow">${a.id === S.profile.defaultAddress ? '<span class="vb">Default</span>' : `<button class="lnk2" data-action="defaddr" data-id="${esc(a.id)}">Default banao</button>`}
-        <button class="lnk2" data-action="editaddr" data-id="${esc(a.id)}">Badlo</button><button class="lnk2 red" data-action="deladdr" data-id="${esc(a.id)}">Hatao</button></div></div>`).join('')
-      : '<div class="sm" style="margin-bottom:8px">Abhi koi address save nahi hai.</div>'}
-    ${f ? `<h3 style="margin-top:10px">${editing ? 'Address badlo' : 'Naya address'}</h3>${addrForm('a', editing)}
-      <button class="btn" data-action="saveaddr" ${S.busy ? 'disabled' : ''}>Address save karo</button><button class="btn ghost" data-action="canceladdr">Cancel</button>`
-      : '<button class="btn ghost" data-action="newaddr">➕ Naya address jodo</button>'}</div>
-  <div class="box"><button class="btn ghost" data-action="shareapp">📲 Miskart dosto ko bhejo</button>
-    ${SUPPORT_WA ? `<a class="btn ghost" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="https://wa.me/${SUPPORT_WA}">💬 Madad chahiye? WhatsApp</a>` : ''}
-    <button class="btn ghost red" data-action="logout" style="margin-top:8px">Logout</button></div>
+  <div class="box"><button class="btn ghost" data-action="shareapp">📲 ${T('Share Miskart with friends', 'Miskart दोस्तों को भेजें')}</button>
+    ${SUPPORT_WA ? `<a class="btn ghost" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="https://wa.me/${SUPPORT_WA}">💬 ${T('Need help? WhatsApp', 'मदद चाहिए? WhatsApp')}</a>` : ''}</div>
   ${settingsBox()}
-  <div class="ver">Miskart™ · ${T('Version', 'वर्ज़न')} ${APP_VERSION} (${APP_BUILD})<br>© 2026 Miskart. All rights reserved.</div>`;
+  <div class="ver">Miskart™ · ${T('Version', 'वर्ज़न')} ${APP_VERSION} (${APP_BUILD})<br>© 2026 Miskart. All rights reserved.</div>
+  <div class="lgw"><button class="lgb" data-action="logoutask"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>${T('Log out', 'लॉग आउट')}</button></div>`;
 }
 
 /* ---------- Miskart Assistant (free, rule-based) ---------- */
@@ -3532,6 +3548,18 @@ const actions = {
     S.busy = false; render();
   },
   openasst(){ go('help'); },
+  logoutask(){
+    const ov = document.createElement('div'); ov.className = 'zoomov scov';
+    ov.innerHTML = `<div class="scbox"><b style="font-size:18px">${T('Log out?', 'लॉग आउट करें?')}</b><p class="sm" style="margin:10px 0">${T('You can log in again anytime. Your cart and addresses stay saved.', 'आप कभी भी फिर लॉग इन कर सकते हैं। आपका कार्ट और पते सेव रहेंगे।')}</p><button class="btn red" data-x="y">${T('Yes, log out', 'हाँ, लॉग आउट')}</button><button class="btn ghost" data-x="n" style="margin-top:8px">${T('Stay logged in', 'रुकें')}</button></div>`;
+    ov.onclick = e => { const x = e.target.dataset && e.target.dataset.x; if (e.target === ov || x === 'n') { ov.remove(); return; } if (x === 'y') { ov.remove(); actions.logout(); } };
+    document.body.appendChild(ov);
+  },
+  useloc(t){
+    const p = t.dataset.p;
+    if (p === 'c') { S.addrSel = 'new'; S.pin = {}; } else { S.acctForm = 'new'; S.pin = {}; }
+    S.geoDraft[p] = null; render(true);
+    setTimeout(() => { const b = document.querySelector('[data-action=pinloc][data-p="' + p + '"]'); if (b) { b.scrollIntoView({ block: 'center', behavior: 'smooth' }); actions.pinloc({ dataset: { p, auto: '1' } }); } }, 150);
+  },
   ccat(t){ S.ccat = t.dataset.c; S.cf = { pr: '', sz: '', sort: '', stock: false }; render(); window.scrollTo(0, 0); },
   cfset(t){ S.cf = S.cf || {}; S.cf[t.dataset.k] = t.dataset.v; render(); },
   cftog(t){ S.cf = S.cf || {}; S.cf.stock = !S.cf.stock; render(); },
@@ -3576,19 +3604,23 @@ const actions = {
     else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
   },
   pinloc(t){
-    const p = t.dataset.p, m = $id(p + '_geomsg');
-    if (!navigator.geolocation) { toast(T('Location is not supported on this phone', 'इस फ़ोन में लोकेशन सपोर्ट नहीं है')); return; }
-    if (m) { m.className = 'pinmsg'; m.textContent = T('Getting your location...', 'आपकी लोकेशन ली जा रही है...'); }
+    const p = t.dataset.p, msg = (cls, html) => { const m = $id(p + '_geomsg'); if (m) { m.className = 'pinmsg ' + cls; m.innerHTML = html; } };
+    if (!navigator.geolocation) { msg('bad', T('Location is not supported on this phone', 'इस फ़ोन में लोकेशन सपोर्ट नहीं है')); return; }
+    msg('', '<span class="spin2"></span> ' + T('Getting your location... keep GPS on', 'आपकी लोकेशन ली जा रही है... GPS चालू रखें'));
     navigator.geolocation.getCurrentPosition(pos => {
       const g = { lat: +pos.coords.latitude.toFixed(6), lng: +pos.coords.longitude.toFixed(6), acc: Math.round(pos.coords.accuracy || 0) };
       S.geoDraft[p] = g;
-      const mm = $id(p + '_geomsg'); if (mm) { mm.className = 'pinmsg ok'; mm.textContent = '✓ ' + T('Location pinned', 'लोकेशन जुड़ गई') + (g.acc ? ' (~' + g.acc + ' m)' : ''); }
-      fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&addressdetails=1&lat=' + g.lat + '&lon=' + g.lng).then(r => r.json()).then(j => {
-        const a = (j && j.address) || {}, set = (id, v) => { const e = $id(p + '_' + id); if (e && v && !e.value.trim()) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); } };
-        set('pin', (a.postcode || '').replace(/\D/g, '').slice(0, 6)); set('city', a.city || a.town || a.county || a.state_district || a.village); set('state', a.state); set('area', a.suburb || a.neighbourhood || a.road);
-      }).catch(() => {});
+      const q = g.acc <= 50 ? T('very accurate', 'बहुत सटीक') : g.acc <= 200 ? T('accurate', 'सटीक') : T('approximate, move outside for better', 'अंदाज़न, बेहतर के लिए बाहर जाएं');
+      const link = ` <a href="https://www.google.com/maps?q=${g.lat},${g.lng}" target="_blank" rel="noopener">🗺️ ${T('View on map', 'मैप पर देखें')}</a>`;
+      msg('ok', '✓ ' + T('Location pinned', 'लोकेशन जुड़ गई') + ' (~' + g.acc + ' m, ' + q + ')' + link + '<br><span class="sm">' + T('Finding your address...', 'आपका पता खोज रहे हैं...') + '</span>');
+      fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&addressdetails=1&accept-language=en&lat=' + g.lat + '&lon=' + g.lng).then(r => r.json()).then(j => {
+        const a = (j && j.address) || {}, filled = [], set = (id, v) => { const e = $id(p + '_' + id); if (e && v && !e.value.trim()) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); filled.push(v); } };
+        set('pin', (a.postcode || '').replace(/\D/g, '').slice(0, 6)); set('city', a.city || a.town || a.county || a.state_district || a.village); set('state', a.state);
+        set('area', [a.road, a.suburb || a.neighbourhood].filter(Boolean).join(', ')); set('house', a.house_number);
+        msg('ok', '✓ ' + T('Location pinned', 'लोकेशन जुड़ गई') + ' (~' + g.acc + ' m, ' + q + ')' + link + '<br><span class="sm">' + (filled.length ? T('Address filled: ', 'पता भरा गया: ') + esc(filled.join(', ')) + '. ' + T('Please add house no. and check.', 'कृपया मकान नंबर जोड़ें और जाँच लें।') : T('Please fill the address below.', 'कृपया नीचे पता भरें।')) + '</span>');
+      }).catch(() => msg('ok', '✓ ' + T('Location pinned', 'लोकेशन जुड़ गई') + ' (~' + g.acc + ' m)' + link + '<br><span class="sm">' + T('Could not fetch address automatically. Please fill below.', 'पता अपने आप नहीं मिला। कृपया नीचे भरें।') + '</span>'));
     }, err => {
-      const mm = $id(p + '_geomsg'); if (mm) { mm.className = 'pinmsg bad'; mm.textContent = err && err.code === 1 ? T('Please allow location permission', 'कृपया लोकेशन की अनुमति दें') : T('Could not get location. Try near a window or outside.', 'लोकेशन नहीं मिली। खिड़की के पास या बाहर कोशिश करें।'); }
+      msg('bad', err && err.code === 1 ? T('Location permission is off. Allow location in browser settings and try again.', 'लोकेशन की अनुमति बंद है। ब्राउज़र सेटिंग में लोकेशन चालू करें और फिर कोशिश करें।') : T('Could not get location. Try near a window or outside, then tap again.', 'लोकेशन नहीं मिली। खिड़की के पास या बाहर जाकर फिर दबाएं।'));
     }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
   },
   qrlabel(t){
