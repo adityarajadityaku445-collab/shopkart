@@ -638,11 +638,14 @@ nav button.on svg{stroke:#fff}
 .rtopt{display:flex;align-items:center;gap:8px;padding:8px 0;font-size:14px}.rate{margin:8px 0;padding:10px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a}.rst{display:flex;gap:6px;margin-top:4px}.rst button{background:none;border:0;font-size:30px;color:#f59e0b;padding:0 2px}
 body{top:0!important}.skiptranslate iframe,.goog-te-banner-frame{display:none!important}#gt_el{display:none}.gtl{width:100%}
 
-.bill .bh{align-items:flex-start}.bill .bh>div:nth-child(2){flex:1;min-width:0}.bill .bqs{flex:none;text-align:center;margin-left:auto}.bill .bqs svg{width:58px;height:58px;display:block;border:1px solid #eee;border-radius:4px}.bill .bqs small{display:block;font-size:9px;color:#888;margin-top:2px}
+.bill .bh{align-items:flex-start}.bill .bh>div:nth-child(2){flex:1;min-width:0}.bill .bqs{flex:none;text-align:center;margin-left:auto}.bill .bqs svg{width:88px;height:88px;display:block;border:1px solid #eee;border-radius:4px}.bill .bqs small{display:block;font-size:10px;color:#888;margin-top:2px}
 
 .fltb{margin:10px 12px;padding:10px 14px;border-radius:14px;background:#ecfeff;border:1px solid #67e8f9;display:flex;align-items:center;justify-content:space-between;gap:8px}.fltb button{border:0;background:#0891b2;color:#fff;border-radius:20px;padding:6px 12px;font-weight:700}
 .lowb{position:absolute;left:6px;bottom:6px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:10px}.lowst{margin:8px 0;padding:8px 12px;border-radius:10px;background:#fef2f2;color:#b91c1c;font-weight:800;font-size:14px}
 .bund .bdr{display:flex;align-items:center;gap:8px;margin:8px 0}.bund .bdr>div{flex:1;text-align:center;cursor:pointer}.bund img{width:100%;max-width:120px;height:110px;object-fit:cover;border-radius:12px}.bund small{display:block;font-size:12px;margin-top:4px}.bund .bdr>b{font-size:26px;color:var(--p)}.bund .bdt{display:flex;justify-content:space-between;align-items:center;margin:6px 0 10px;flex-wrap:wrap;gap:4px}
+
+.dnb{margin:0 0 10px}.dsl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.dsc{border:1px solid #d8dbe0;background:#fff;border-radius:18px;padding:6px 12px;font-size:13px}.dsc.on{background:#fce4ec;border-color:#e91e63;color:#c2185b;font-weight:600}.dnb input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dbe0;border-radius:10px;font-size:14px}
+.scov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center}.scbox{background:#fff;border-radius:16px;padding:18px;text-align:center;width:88%;max-width:340px}.scw{position:relative;width:100%;aspect-ratio:2/1;margin:12px 0;border-radius:12px;overflow:hidden;background:#fff8e1}.scp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#e65100}.scw canvas{position:absolute;inset:0;width:100%;height:100%}.scb{background:#ff9800}
 
 
 html.dark{color-scheme:dark;--bg:#121316;--t:#ececf0;--m:#a0a0ab;--b:#2c2d34}
@@ -842,6 +845,12 @@ html.dark .rate{background:#433a13!important;border:1px solid #685a20!important}
 html.dark .bill .bqs svg{border:1px solid #2e2e2e!important}
 html.dark .fltb{background:#134043!important;border:1px solid #266c75!important}
 html.dark .lowst{background:#3d1616!important;color:#ee6d6d!important}
+html.dark .dsc{border:1px solid #373c45!important;background:#1f1f1f!important}
+html.dark .dsc.on{background:#421a27!important;color:#f16a9f!important}
+html.dark .dnb input{border:1px solid #373c45!important}
+html.dark .scbox{background:#1f1f1f!important}
+html.dark .scw{background:#473b15!important}
+html.dark .scp{color:#ff955c!important}
 </style>
 </head>
 <body>
@@ -2247,6 +2256,7 @@ function gtSet(code){
 }
 setTimeout(gtBoot, 0);
 const refUrl = () => SITE_URL + (S.user ? '#ref=' + S.user.uid : '');
+document.addEventListener('input', e => { if (e.target && e.target.id === 'dn_in') { S.dnote = S.dnote || { note: '', slot: '' }; S.dnote.note = e.target.value; } });
 document.addEventListener('input', e => { if (e.target && e.target.id === 'gf_msg') { S.gift = S.gift || { on: true }; S.gift.msg = e.target.value; } });
 const ONESIGNAL_APP_ID = '';   // OneSignal App ID yahan daalo (onesignal.com par free account). Khaali ho to push band rahega.
 function pushBoot(){
@@ -3030,12 +3040,20 @@ function loyalty(){
   const lv = lvlFor(cum), nx = LEVELS.find(l => l.min > cum);
   return { spent: cum, earned, lv, nx };
 }
+const SC_W = [[0, 55], [5, 30], [10, 10], [15, 4], [25, 1]];
+function scReward(id){ let h = 0; for (const ch of String(id || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const r = h % 100; let a = 0; for (const [c, w] of SC_W) { a += w; if (r < a) return c; } return 0; }
+const scSeen = id => { try { return localStorage.getItem('miskart_sc_' + id) === '1'; } catch (e) { return false; } };
+const SLOTS = [['', 'Any time', 'कभी भी'], ['Morning 9-12', 'Morning 9–12', 'सुबह 9–12'], ['Afternoon 12-4', 'Afternoon 12–4', 'दोपहर 12–4'], ['Evening 4-8', 'Evening 4–8', 'शाम 4–8']];
+function dnoteBox(){
+  const d = S.dnote || { note: '', slot: '' };
+  return `<h3>📝 ${T('Delivery note & time', 'डिलीवरी नोट और समय')}</h3><div class="dnb"><div class="dsl">${SLOTS.map(x => `<button class="dsc ${d.slot === x[0] ? 'on' : ''}" data-action="dslot" data-s="${esc(x[0])}">${T(x[1], x[2])}</button>`).join('')}</div><input id="dn_in" maxlength="100" placeholder="${T('e.g. Call before coming, leave at gate', 'जैसे: आने से पहले कॉल करें')}" value="${esc(d.note)}"></div>`;
+}
 function coinBal(){
   if (!S.user) return 0;
   const mine = S.orders.filter(o => o.uid === S.user.uid);
   const earned = loyalty().earned;
   const rc = mine.filter(o => o.status === 'Returned' && o.returnType === 'coins').reduce((a, o) => a + Math.round((Number(o.total) || 0) * (100 + REFUND_COIN_BONUS) / 100), 0);
-  const bonus = rc + mine.some(o => o.status === 'Delivered' && o.refBy) ? REF_BONUS : 0;
+  const bonus = rc + (mine.some(o => o.status === 'Delivered' && o.refBy) ? REF_BONUS : 0) + mine.filter(o => o.status === 'Delivered').reduce((a, o) => a + scReward(o.docId), 0);
   const spent = mine.filter(o => !['Cancelled', 'Returned'].includes(o.status)).reduce((a, o) => a + (Number(o.coinsUsed) || 0), 0);
   return Math.max(0, earned + bonus - spent);
 }
@@ -3073,6 +3091,22 @@ function coinsCard(){
   return `<div class="box coincard"><div class="cch"><span class="ci">🪙</span><div><b>${T('Miskart Coins', 'Miskart कॉइन्स')}</b><div class="sm">${T('Earn ' + L.lv.pct + '% of every delivered order. 1 coin = ₹1', 'हर डिलीवर हुए ऑर्डर पर ' + L.lv.pct + '% कॉइन्स। 1 कॉइन = ₹1')}</div></div><b class="cbal">${bal}</b></div>
     <div class="lvl"><div class="lvh"><b>${L.lv.e} ${L.lv.n} ${T('member', 'सदस्य')}</b>${L.nx ? `<span class="sm">${T('Spend ' + rupee(L.nx.min - L.spent) + ' more for ' + L.nx.e + ' ' + L.nx.n + ' (' + L.nx.pct + '% coins)', rupee(L.nx.min - L.spent) + ' और खर्च करें ' + L.nx.e + ' ' + L.nx.n + ' के लिए (' + L.nx.pct + '% कॉइन्स)')}</span>` : `<span class="sm">🎉 ${T('Top level reached!', 'सबसे ऊँचा लेवल!')}</span>`}</div><div class="lvbar"><i style="width:${pc}%"></i></div></div>
     <div class="sm">${T('Use up to ' + COIN_USE_PCT + '% of an order with coins at checkout.', 'चेकआउट पर ऑर्डर का ' + COIN_USE_PCT + '% तक कॉइन्स से दें।')}</div></div>`;
+}
+function scratchOpen(id){
+  if (scSeen(id)) return; const n = scReward(id);
+  const ov = document.createElement('div'); ov.className = 'scov';
+  ov.innerHTML = `<div class="scbox"><b>🎟️ ${T('Scratch to reveal', 'स्क्रैच करके देखें')}</b><div class="scw"><div class="scp">${n > 0 ? '🪙 ' + n + ' ' + T('Coins!', 'कॉइन्स!') : T('Better luck next time', 'अगली बार किस्मत')}</div><canvas width="300" height="150"></canvas></div><button class="btn" id="scx">${T('Close', 'बंद करें')}</button></div>`;
+  document.body.appendChild(ov);
+  const cv = ov.querySelector('canvas'), cx = cv.getContext('2d'); cx.fillStyle = '#b0b4bb'; cx.fillRect(0, 0, 300, 150); cx.fillStyle = '#8a8f98'; cx.font = 'bold 22px sans-serif'; cx.textAlign = 'center'; cx.fillText('SCRATCH HERE', 150, 82);
+  cx.globalCompositeOperation = 'destination-out'; let down = false, done = false;
+  const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 300 / r.width, (e.clientY - r.top) * 150 / r.height]; };
+  const fin = () => { if (done) return; done = true; try { localStorage.setItem('miskart_sc_' + id, '1'); } catch (e) {} cv.style.transition = 'opacity .4s'; cv.style.opacity = 0; if (n > 0) toast('🎉 +' + n + ' ' + T('coins', 'कॉइन्स')); };
+  const chk = () => { const d = cx.getImageData(0, 0, 300, 150).data; let c = 0; for (let i = 3; i < d.length; i += 64) if (d[i] === 0) c++; if (c / (d.length / 64) > 0.45) fin(); };
+  cv.addEventListener('pointerdown', e => { down = true; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointerup', () => { down = false; chk(); });
+  cv.addEventListener('pointermove', e => { if (!down) return; const [x, y] = pt(e); cx.beginPath(); cx.arc(x, y, 16, 0, 7); cx.fill(); });
+  cv.style.touchAction = 'none';
+  ov.querySelector('#scx').onclick = () => { ov.remove(); render(); };
 }
 const sflKey = () => 'miskart_sfl_' + (S.user ? S.user.uid : 'x');
 function sflList(){ try { return JSON.parse(localStorage.getItem(sflKey()) || '[]') || []; } catch (e) { return []; } }
@@ -3121,7 +3155,7 @@ function checkoutView(){
     ${sel === 'new' ? addrForm('c') + `<label class="chk"><input type="checkbox" id="c_save" checked> Is address ko save karo (agli baar aasani)</label>` : ''}
     ${chosen ? `<div class="addrbox"><b>📍 Delivery yahan hogi:</b><div>${esc(chosen.name)} | ${esc(chosen.phone)}</div><div>${esc(addrText(chosen))}</div></div>` : ''}
     <label class="chk big"><input type="checkbox" id="c_confirm"> Maine address aur mobile number dobara check kar liya, sab sahi hai</label>
-    ${couponBox(items)}${coinBox(items)}${giftBox()}
+    ${couponBox(items)}${coinBox(items)}${giftBox()}${dnoteBox()}
     <h3>Order summary</h3>
     <div class="box" style="margin:0 0 10px">${items.map(c => `<div class="row"><span>${esc(c.p.name)} x ${c.qty}</span><span>${rupee(c.line)}</span></div>`).join('')}
       ${feeRows(bt)}
@@ -3154,7 +3188,7 @@ function billHtml(o){
   const d = new Date(o.createdAt || Date.now()).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
   const pay = o.payMethod === 'UPI' ? 'UPI' : T('Cash on Delivery', 'कैश ऑन डिलीवरी');
   const paid = o.payStatus === 'Paid' ? T('Paid', 'भुगतान हो गया') : o.payMethod === 'UPI' ? T('Verification pending', 'वेरिफिकेशन बाकी') : T('Pay on delivery', 'डिलीवरी पर दें');
-  return `<div class="bill" id="bill"><div class="bh"><img src="icon-192.png" alt=""><div><b class="bt">${esc(BIZ.name)}™</b><div class="sm">${esc(BIZ.tag)}</div>${BIZ.address ? `<div class="sm">${esc(BIZ.address)}</div>` : ''}${BIZ.phone ? `<div class="sm">${T('Phone', 'फ़ोन')}: ${esc(BIZ.phone)}</div>` : ''}${BIZ.gstin ? `<div class="sm">GSTIN: ${esc(BIZ.gstin)}</div>` : ''}</div><div class="bqs">${qrSvg(orderQrUrl(o), 58)}<small>${T('Delivery QR', 'डिलीवरी QR')}</small></div></div>
+  return `<div class="bill" id="bill"><div class="bh"><img src="icon-192.png" alt=""><div><b class="bt">${esc(BIZ.name)}™</b><div class="sm">${esc(BIZ.tag)}</div>${BIZ.address ? `<div class="sm">${esc(BIZ.address)}</div>` : ''}${BIZ.phone ? `<div class="sm">${T('Phone', 'फ़ोन')}: ${esc(BIZ.phone)}</div>` : ''}${BIZ.gstin ? `<div class="sm">GSTIN: ${esc(BIZ.gstin)}</div>` : ''}</div><div class="bqs">${qrSvg(orderQrUrl(o), 88)}<small>${T('Delivery QR', 'डिलीवरी QR')}</small></div></div>
     <div class="bti">${T('INVOICE / BILL', 'बिल / इनवॉइस')}</div>
     <div class="bm"><div><span>${T('Bill no.', 'बिल नंबर')}</span><b>${esc(o.orderNo)}</b></div><div><span>${T('Date', 'तारीख')}</span><b>${d}</b></div></div>
     <div class="bto"><span>${T('Billed to', 'बिल किसके नाम')}</span><b>${esc(o.name)}</b><div>${esc(o.phone)}</div><div class="sm">${esc(o.address)}</div></div>
@@ -3220,6 +3254,8 @@ function orderCard(o, admin){
     ${o.returnPhoto && (st === 'Return requested' || st === 'Return approved' || st === 'Return rejected' || st === 'Returned') ? `<div class="rtp2"><span class="sm">📸 ${T('Return proof', 'रिटर्न का सबूत')}</span><img class="rtph" data-action="zoom" src="${esc(o.returnPhoto)}" alt=""></div>` : ''}
     ${o.returnType === 'coins' && ['Return requested', 'Return approved'].includes(st) ? `<div class="note w">🪙 ${admin ? T('Customer wants the refund as Miskart Coins (+' + REFUND_COIN_BONUS + '% extra)', 'ग्राहक रिफंड Miskart कॉइन्स में चाहता है (+' + REFUND_COIN_BONUS + '% extra)') : T('You chose refund as Miskart Coins (+' + REFUND_COIN_BONUS + '% extra)', 'आपने रिफंड Miskart कॉइन्स में चुना (+' + REFUND_COIN_BONUS + '% extra)')}</div>` : ''}
     ${o.returnType === 'coins' && st === 'Returned' ? `<div class="note ok">🪙 ${T(Math.round((Number(o.total) || 0) * (100 + REFUND_COIN_BONUS) / 100) + ' Miskart Coins added to your account', Math.round((Number(o.total) || 0) * (100 + REFUND_COIN_BONUS) / 100) + ' Miskart कॉइन्स आपके अकाउंट में जुड़ गए')}</div>` : ''}
+    ${o.deliverySlot || o.deliveryNote ? `<div class="note">📝 ${T('Delivery', 'डिलीवरी')}${o.deliverySlot ? ': ' + esc(o.deliverySlot) : ''}${o.deliveryNote ? ' · “' + esc(o.deliveryNote) + '”' : ''}</div>` : ''}
+    ${st === 'Delivered' && !admin ? (scSeen(o.docId) ? (scReward(o.docId) > 0 ? `<div class="note ok">🎟️ ${T('Scratch card: you won ' + scReward(o.docId) + ' coins!', 'स्क्रैच कार्ड: आपने ' + scReward(o.docId) + ' कॉइन्स जीते!')}</div>` : `<div class="note">🎟️ ${T('Scratch card: better luck next time', 'स्क्रैच कार्ड: अगली बार किस्मत आज़माएं')}</div>`) : `<div class="obtn"><button class="btn scb" data-action="scratch" data-id="${esc(o.docId)}">🎟️ ${T('Scratch & win coins', 'स्क्रैच करो, कॉइन्स जीतो')}</button></div>`) : ''}
     ${o.giftFee > 0 ? `<div class="note">🎁 ${T('Gift wrap', 'गिफ्ट रैप')}${o.giftMsg ? ': “' + esc(o.giftMsg) + '”' : ''}</div>` : ''}
     ${st === 'Delivered' && !admin ? (o.deliveryRating ? `<div class="note ok">⭐ ${T('You rated the delivery', 'आपने डिलीवरी को रेटिंग दी')}: ${'★'.repeat(o.deliveryRating)}${'☆'.repeat(5 - o.deliveryRating)}</div>` : `<div class="rate"><b>${T('How was the delivery?', 'डिलीवरी कैसी रही?')}</b><div class="rst">${[1, 2, 3, 4, 5].map(n => `<button data-action="rate" data-id="${esc(o.docId)}" data-n="${n}" aria-label="${n}">★</button>`).join('')}</div></div>`) : ''}
     ${admin && o.deliveryRating ? `<div class="note">⭐ ${T('Delivery rating', 'डिलीवरी रेटिंग')}: ${o.deliveryRating}/5</div>` : ''}
@@ -3376,7 +3412,7 @@ function notifySeller(subject, message){
 const mapsUrl = g => g && g.lat ? 'https://www.google.com/maps?q=' + g.lat + ',' + g.lng : '';
 function orderMsg(o){
   return `Order: ${o.orderNo}\n` + (o.items || []).map(i => `- ${i.name} x ${i.qty}`).join('\n') +
-    `\n\nCustomer: ${o.name}\nPhone: ${o.phone}\nAddress: ${o.address}\n` + (o.geo ? `Location: ${mapsUrl(o.geo)}\n` : '') +
+    `\n\nCustomer: ${o.name}\nPhone: ${o.phone}\nAddress: ${o.address}\n` + (o.geo ? `Location: ${mapsUrl(o.geo)}\n` : '') + (o.deliverySlot ? `Delivery time: ${o.deliverySlot}\n` : '') + (o.deliveryNote ? `Delivery note: ${o.deliveryNote}\n` : '') +
     (o.payMethod === 'UPI' ? `Payment: UPI (UTR ${o.payUtr || '-'}), verify and mark Paid` : `Payment: COD, collect ${rupee(o.total)}`) + `\nTotal: ${rupee(o.total)}`;
 }
 
@@ -3907,6 +3943,8 @@ const actions = {
       if (szs.includes(pick)) { S.psz = pick; ov.querySelector('#fs_go').textContent = T('Select this size', 'यह साइज़ चुनें'); ov.querySelector('#fs_go').onclick = () => { ov.remove(); render(); }; }
     };
   },
+  dslot: t => { S.dnote = S.dnote || { note: '', slot: '' }; S.dnote.slot = t.dataset.s || ''; render(); },
+  scratch: t => scratchOpen(t.dataset.id),
   gifttog: () => { S.gift = { on: !(S.gift && S.gift.on), msg: (S.gift && S.gift.msg) || '' }; render(); },
   rate: t => { const n = Number(t.dataset.n); if (n >= 1 && n <= 5) upd(t.dataset.id, { deliveryRating: n, deliveryRatedAt: Date.now() }, T('Thanks for rating!', 'रेटिंग के लिए धन्यवाद!'), T('Could not save rating', 'रेटिंग सेव नहीं हुई')); },
   sfl: t => { const i = S.cart.findIndex(c => c.id === t.dataset.id && (c.size || '') === (t.dataset.sz || '')); if (i < 0) return; const it = S.cart.splice(i, 1)[0]; const l = sflList().filter(x => !(x.id === it.id && (x.size || '') === (it.size || ''))); l.push({ id: it.id, size: it.size || '', qty: it.qty, margin: it.margin || 0 }); sflSave(l); saveCart(); toast(T('Saved for later', 'बाद के लिए सेव हो गया')); render(); },
@@ -4057,13 +4095,13 @@ const actions = {
     const order = {
       orderNo: 'ORD' + Date.now().toString().slice(-8), uid: S.user.uid, email: (S.profile && S.profile.email) || '',
       createdAt: Date.now(), name: addr.name, phone: addr.phone, address: addrText(addr), addr: { ...addr },
-      status: 'Placed', total, subtotal: bt.sub, gst: bt.gst, platformFee: bt.fee, coupon: bt.coupon || '', discount: bt.disc || 0, upiDiscount: bt.upi || 0, bulkDiscount: bt.bulk || 0, giftWrap: bt.gift > 0, giftFee: bt.gift || 0, giftMsg: bt.gift > 0 ? String((S.gift && S.gift.msg) || '').trim().slice(0, 120) : '', refBy: refForOrder(), coinsUsed: bt.coins || 0, margin, phoneVerified: pv, supplierIds: [...new Set(items.map(c => c.p.sellerUid).filter(Boolean))], returnDays: Math.min(...items.map(c => retDays(c.p))), geo: addr.geo || null,
+      status: 'Placed', total, subtotal: bt.sub, gst: bt.gst, platformFee: bt.fee, coupon: bt.coupon || '', discount: bt.disc || 0, upiDiscount: bt.upi || 0, bulkDiscount: bt.bulk || 0, giftWrap: bt.gift > 0, giftFee: bt.gift || 0, deliveryNote: String((S.dnote && S.dnote.note) || '').trim().slice(0, 100), deliverySlot: (S.dnote && S.dnote.slot) || '', giftMsg: bt.gift > 0 ? String((S.gift && S.gift.msg) || '').trim().slice(0, 120) : '', refBy: refForOrder(), coinsUsed: bt.coins || 0, margin, phoneVerified: pv, supplierIds: [...new Set(items.map(c => c.p.sellerUid).filter(Boolean))], returnDays: Math.min(...items.map(c => retDays(c.p))), geo: addr.geo || null,
       payMethod: useUpi ? 'UPI' : 'COD', payUtr: utr, payStatus: useUpi ? 'Verify pending' : 'COD',
       items: items.map(c => ({ id: c.id, size: c.size || '', name: c.p.name + (c.size ? ' (Size: ' + c.size + ')' : ''), qty: c.qty, sellerUid: c.p.sellerUid || '', returnDays: retDays(c.p), unit: c.unit, gstRate: GST_ON ? gstRate(c.p.category, c.unit) : 0, margin: c.margin || 0, image: /^https?:/.test(c.p.image) ? c.p.image : '' }))
     };
     try {
       await addDoc(collection(db, 'orders'), order);
-      S.cart = []; S.coupon = ""; S.useCoins = false; S.gift = null; saveCart(); S.busy = false; S.pay = 'cod'; S.addrSel = null; S.geoDraft.c = null;
+      S.cart = []; S.coupon = ""; S.useCoins = false; S.gift = null; S.dnote = null; saveCart(); S.busy = false; S.pay = 'cod'; S.addrSel = null; S.geoDraft.c = null;
       if (isNew && $id('c_save') && $id('c_save').checked) { try { const l = myAddrs().concat([addr]); await persistAddrs(l, S.profile.defaultAddress || addr.id); } catch (e) {} }
       notifySeller('🆕 New order ' + order.orderNo + ' (' + rupee(total) + ')', orderMsg(order));
       celebrate(order.orderNo); go('orders');

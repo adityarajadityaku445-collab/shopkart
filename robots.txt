@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /shopkart/admin.html
+
+Sitemap: https://adityarajadityaku445-collab.github.io/shopkart/sitemap.xml
