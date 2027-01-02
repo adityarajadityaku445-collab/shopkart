@@ -638,6 +638,12 @@ nav button.on svg{stroke:#fff}
 .rtopt{display:flex;align-items:center;gap:8px;padding:8px 0;font-size:14px}.rate{margin:8px 0;padding:10px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a}.rst{display:flex;gap:6px;margin-top:4px}.rst button{background:none;border:0;font-size:30px;color:#f59e0b;padding:0 2px}
 body{top:0!important}.skiptranslate iframe,.goog-te-banner-frame{display:none!important}#gt_el{display:none}.gtl{width:100%}
 
+.bill .bh{align-items:flex-start}.bill .bh>div:nth-child(2){flex:1;min-width:0}.bill .bqs{flex:none;text-align:center;margin-left:auto}.bill .bqs svg{width:58px;height:58px;display:block;border:1px solid #eee;border-radius:4px}.bill .bqs small{display:block;font-size:9px;color:#888;margin-top:2px}
+
+.fltb{margin:10px 12px;padding:10px 14px;border-radius:14px;background:#ecfeff;border:1px solid #67e8f9;display:flex;align-items:center;justify-content:space-between;gap:8px}.fltb button{border:0;background:#0891b2;color:#fff;border-radius:20px;padding:6px 12px;font-weight:700}
+.lowb{position:absolute;left:6px;bottom:6px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:10px}.lowst{margin:8px 0;padding:8px 12px;border-radius:10px;background:#fef2f2;color:#b91c1c;font-weight:800;font-size:14px}
+.bund .bdr{display:flex;align-items:center;gap:8px;margin:8px 0}.bund .bdr>div{flex:1;text-align:center;cursor:pointer}.bund img{width:100%;max-width:120px;height:110px;object-fit:cover;border-radius:12px}.bund small{display:block;font-size:12px;margin-top:4px}.bund .bdr>b{font-size:26px;color:var(--p)}.bund .bdt{display:flex;justify-content:space-between;align-items:center;margin:6px 0 10px;flex-wrap:wrap;gap:4px}
+
 
 html.dark{color-scheme:dark;--bg:#121316;--t:#ececf0;--m:#a0a0ab;--b:#2c2d34}
 html.dark body{background:#121316;color:#ececf0}
@@ -833,6 +839,9 @@ html.dark .coinbox.gift.on{background:#401a30!important}
 html.dark .cmpb{background:#132f41!important;color:#5cc5ff!important}
 html.dark .cmpt th{color:#ababab!important}
 html.dark .rate{background:#433a13!important;border:1px solid #685a20!important}
+html.dark .bill .bqs svg{border:1px solid #2e2e2e!important}
+html.dark .fltb{background:#134043!important;border:1px solid #266c75!important}
+html.dark .lowst{background:#3d1616!important;color:#ee6d6d!important}
 </style>
 </head>
 <body>
@@ -867,7 +876,7 @@ const STATUS = ['Placed','Shipped','Delivered'];
 const RETURN_OPTS = [0, 3, 7, 10, 15, 30];
 const retDays = p => (p && typeof p.returnDays === 'number') ? p.returnDays : RETURN_DAYS;
 const RETURN_DAYS = 7;                 // delivery ke baad itne din tak return maang sakte hain
-const SUPPORT_WA = '';                 // WhatsApp number country code ke saath, jaise '917362859403'. Khaali ho toh button nahi dikhega.
+const SUPPORT_WA = '917362859403';                 // WhatsApp number country code ke saath, jaise '917362859403'. Khaali ho toh button nahi dikhega.
 const SITE_URL = 'https://adityarajadityaku445-collab.github.io/shopkart/';
 /* QR code generator - Kazuhiko Arase (MIT license), trimmed */
 const makeQR = (() => {
@@ -2239,6 +2248,14 @@ function gtSet(code){
 setTimeout(gtBoot, 0);
 const refUrl = () => SITE_URL + (S.user ? '#ref=' + S.user.uid : '');
 document.addEventListener('input', e => { if (e.target && e.target.id === 'gf_msg') { S.gift = S.gift || { on: true }; S.gift.msg = e.target.value; } });
+const ONESIGNAL_APP_ID = '';   // OneSignal App ID yahan daalo (onesignal.com par free account). Khaali ho to push band rahega.
+function pushBoot(){
+  if (!ONESIGNAL_APP_ID || window.__os) return; window.__os = 1;
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred.push(async OS => { try { await OS.init({ appId: ONESIGNAL_APP_ID, serviceWorkerPath: 'sw.js', serviceWorkerParam: { scope: location.pathname.replace(/[^/]*$/, '') }, allowLocalhostAsSecureOrigin: true, notifyButton: { enable: false } }); if (S.user) OS.login(S.user.uid); } catch (e) {} });
+  const sc = document.createElement('script'); sc.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; sc.defer = true; document.head.appendChild(sc);
+}
+setTimeout(pushBoot, 1500);
 function parseDeep(){
   try { const h = new URLSearchParams(location.hash.replace(/^#/, '')); const id = h.get('p'); if (id) return { id, m: Math.max(0, parseInt(h.get('m'), 10) || 0) }; } catch (e) {}
   return null;
@@ -2591,7 +2608,7 @@ function card(p, i){
       ${off >= 5 ? `<span class="offb">${off}% OFF</span>` : ''}
       ${(Date.now() - (p.createdAt || 0)) < 7 * 864e5 ? '<span class="newb">NEW</span>' : ''}
       ${rr.n ? `<span class="rtp">★ ${rr.avg.toFixed(1)} <i>(${rr.n})</i></span>` : ''}
-      ${p.stock <= 0 ? `<span class="soldo">${T('Out of stock', 'स्टॉक खत्म')}</span>` : ''}</div>
+      ${p.stock <= 0 ? `<span class="soldo">${T('Out of stock', 'स्टॉक खत्म')}</span>` : ''}${p.stock > 0 && p.stock <= 5 ? `<span class="lowb">🔥 ${T('Only ' + p.stock + ' left', 'सिर्फ़ ' + p.stock + ' बचे')}</span>` : ''}</div>
     <div class="bd"><div class="nm">${esc(p.name)}</div>
     <div class="cpr"><span class="price">${rupee(p.price)}</span>${p.mrp > p.price ? `<span class="mrp">${rupee(p.mrp)}</span>` : ''}</div>
     ${p.mrp > p.price ? `<div class="off">${T('You save ', 'आपकी बचत ')}${rupee(p.mrp - p.price)}</div>` : ''}
@@ -2656,11 +2673,22 @@ function whyHtml(){
     <div><span>↩️</span>${T('Easy returns', 'आसान रिटर्न')}</div><div><span>🔒</span>${T('Safe & secure', 'सुरक्षित और भरोसेमंद')}</div></div>
     <div class="sm" style="text-align:center;margin-top:10px">Miskart™ · Shop Smart. Live Better. 🇮🇳<br>© 2026 Miskart. All rights reserved.</div></div>`;
 }
+try {
+  const h = new URLSearchParams(location.hash.replace(/^#/, ''));
+  if (h.get('s')) S.flt = { type: 'store', uid: h.get('s').replace(/[^\w-]/g, ''), name: (h.get('n') || '').slice(0, 40) };
+  else if (h.get('w')) S.flt = { type: 'wl', ids: h.get('w').split(',').map(x => x.replace(/[^\w-]/g, '')).filter(Boolean).slice(0, 30) };
+} catch (e) {}
+function fltBanner(){
+  const f = S.flt; if (!f) return '';
+  const t = f.type === 'store' ? '🏪 ' + T((f.name || 'Seller') + "'s store", (f.name || 'सेलर') + ' का स्टोर') : '💝 ' + T("A friend's wishlist", 'दोस्त की विशलिस्ट');
+  return `<div class="fltb"><b>${esc(t)}</b><button data-action="fltclear">✕ ${T('Show all', 'सब दिखाएं')}</button></div>`;
+}
 function gridHtml(){
   if (!S.productsLoaded) return Array(6).fill('<div class="skel"></div>').join('');
   if (S.photo && !S.q.trim() && S.cat === 'Sab') { const L = S.photo.ids.map(id => getP(id)).filter(Boolean); return L.length ? L.map(card).join('') : `<div class="empty">${T('No similar products found. Try a clearer photo.', 'मिलता-जुलता प्रोडक्ट नहीं मिला। साफ़ फोटो आज़माएँ।')}</div>`; }
   const q = S.q.trim().toLowerCase();
   let list = S.products.filter(p =>
+    (!S.flt || (S.flt.type === 'store' ? p.sellerUid === S.flt.uid : S.flt.ids.includes(p.id))) &&
     (S.cat === 'Sab' || (S.cat === 'Favourite' ? S.wish.includes(p.id) : p.category === S.cat)) &&
     (!q || p.name.toLowerCase().includes(q) || String(p.category).toLowerCase().includes(q)));
   if (S.pr) { const [lo, hi] = S.pr.split('-').map(Number); list = list.filter(p => p.price >= lo && p.price <= hi); }
@@ -2848,6 +2876,7 @@ function homeView(){
   return `<div class="hdr"><div class="logo"><img src="bag-192.png" alt=""><b class="bn">Mis<em>kart</em></b>${langBtn()}${bellBtn()}<button class="hfav ${S.cat === 'Favourite' ? 'on' : ''}" data-action="favtop" aria-label="Favourite"><em>${S.wish.length ? '❤️' : '🤍'}</em><span>Favourite</span>${S.wish.length ? `<i class="badge">${S.wish.length}</i>` : ''}</button></div>
     <div class="sb"><span class="si">🔍</span><input id="q" placeholder="${T('Search for kurtis, sarees, earbuds...', 'कुर्ती, साड़ी, ईयरबड खोजें...')}" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"><button class="sx" id="qx" data-action="qclear" aria-label="Clear" ${S.q ? '' : 'hidden'}>✕</button>${SR ? `<button class="mic ${S.listening ? 'on' : ''}" id="mic" data-action="mic" aria-label="Voice search">🎤</button>` : ''}<button class="mic scan" data-action="photo" aria-label="Search by photo">${svg('<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/>')}</button><input type="file" id="ph_file" accept="image/*" hidden><button class="mic scan" data-action="scan" aria-label="Scan product">${svg('<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M7 12h10"/>')}</button></div><div class="sug" id="sug" hidden></div></div>
     ${newArrivals()}
+    ${fltBanner()}
     ${festHtml()}
     ${cartRemind()}
     ${bannerHtml()}
@@ -2869,6 +2898,15 @@ const rsHas = id => rsList().includes(id);
 function cmpBar(up){
   const n = (S.cmp || []).length; if (!n) return '';
   return `<div class="cmpbar ${up ? 'up' : ''}"><span>⚖️ ${n}/2 ${T('selected', 'चुने')}</span><button class="btn" data-action="cmpshow" ${n < 2 ? 'disabled' : ''}>${n < 2 ? T('Pick 1 more', '1 और चुनें') : T('Compare now', 'तुलना करें')}</button><button class="cx" data-action="cmpclear" aria-label="Clear">✕</button></div>`;
+}
+function bundleHtml(p){
+  if (p.stock <= 0) return '';
+  const c = S.products.filter(x => x.id !== p.id && x.category === p.category && x.stock > 0 && !sizesOf(x).length).sort((a, b) => ratingOf(b.id).avg - ratingOf(a.id).avg)[0];
+  if (!c) return '';
+  const tot = p.price + c.price;
+  return `<div class="box bund"><h3>📦 ${T('Buy together', 'साथ में खरीदें')}</h3><div class="bdr"><div><img src="${esc(p.image)}" alt=""><small>${esc(p.name)}</small></div><b>+</b><div data-action="open" data-id="${esc(c.id)}"><img src="${esc(c.image)}" alt=""><small>${esc(c.name)}</small></div></div>
+    <div class="bdt"><span>${T('Both for', 'दोनों के')} <b>${rupee(tot)}</b></span>${BULK.pct ? `<span class="sm" style="color:var(--g)">${T('Extra ' + BULK.pct + '% off at checkout', 'चेकआउट पर ' + BULK.pct + '% extra छूट')}</span>` : ''}</div>
+    <button class="btn" data-action="bundleadd" data-id2="${esc(c.id)}">🛒 ${T('Add both to cart', 'दोनों कार्ट में डालें')}</button></div>`;
 }
 function qnaHtml(p){
   const rd = retDays(p), szs = sizesOf(p), desc = String(p.description || '').replace(/\s+/g, ' ').trim();
@@ -2893,16 +2931,17 @@ function productView(){
     ${galleryHtml(p)}${p.mrp > p.price ? `<span class="offb big">${Math.round((p.mrp - p.price) / p.mrp * 100)}% OFF</span>` : ''}</div>
     <div class="box"><div style="display:flex;gap:10px;justify-content:space-between"><div style="font-size:18px;font-weight:700;line-height:1.3">${esc(p.name)}</div></div>
       <div style="margin-top:6px"><span class="price" style="font-size:24px">${rupee(p.price + (isSeller() ? 0 : (S.prefM || 0)))}</span><span class="mrp">${rupee(p.mrp)}</span>${p.mrp > p.price ? `<span class="savep">${T('You save ', 'बचत ')}${rupee(p.mrp - p.price)}</span>` : ''}</div>
+      ${p.stock > 0 && p.stock <= 5 ? `<div class="lowst">🔥 ${T('Only ' + p.stock + ' left. Order soon!', 'सिर्फ़ ' + p.stock + ' बचे हैं। जल्दी ऑर्डर करें!')}</div>` : ''}
       <button class="cmpb ${(S.cmp || []).includes(p.id) ? 'on' : ''}" data-action="cmp">⚖️ ${(S.cmp || []).includes(p.id) ? T('Added to compare', 'तुलना में जुड़ा') : T('Compare with another product', 'दूसरे प्रोडक्ट से तुलना करें')}</button>
       <div class="dlrow">🚚 ${T('Free delivery · Get it by ' + dlvRange(), 'फ्री डिलीवरी · ' + dlvRange() + ' तक पहुँचेगा')}</div>
       <div class="pcb"><div class="pcr"><input id="pc_in" inputmode="numeric" maxlength="6" placeholder="${T('Enter pincode', 'पिनकोड डालें')}" value="${esc((S.pc && S.pc.pin) || lastPin())}"><button class="btn" data-action="pccheck">${T('Check', 'जाँचें')}</button></div><div class="pcm ${S.pc ? S.pc.cls : ''}" id="pc_msg">${S.pc ? S.pc.msg : ''}</div></div>
       ${ratingOf(p.id).n ? `<div class="rt" style="margin-top:4px"><span>★ ${ratingOf(p.id).avg.toFixed(1)}</span> (${T(ratingOf(p.id).n + ' reviews', ratingOf(p.id).n + ' रिव्यू')})</div>` : ''}
       <div class="sm" style="margin-top:6px">Category: ${esc(p.category)} | Stock: ${esc(p.stock)}</div>
-      ${sizesOf(p).length ? `<div class="szbox" id="szbox"><div class="szh"><b>${T('Select size', 'साइज़ चुनें')}</b><button class="lnk2" data-action="sizechart">📏 ${T('Size chart', 'साइज़ चार्ट')}</button></div><div class="szs">${sizesOf(p).map(z => `<button class="szb ${S.psz === z ? 'on' : ''}" data-action="psize" data-z="${esc(z)}">${esc(z)}</button>`).join('')}</div></div>` : ''}
+      ${sizesOf(p).length ? `<div class="szbox" id="szbox"><div class="szh"><b>${T('Select size', 'साइज़ चुनें')}</b><span><button class="lnk2" data-action="findsize">🧍 ${T('Find my size', 'मेरा साइज़ खोजें')}</button> <button class="lnk2" data-action="sizechart">📏 ${T('Size chart', 'साइज़ चार्ट')}</button></span></div><div class="szs">${sizesOf(p).map(z => `<button class="szb ${S.psz === z ? 'on' : ''}" data-action="psize" data-z="${esc(z)}">${esc(z)}</button>`).join('')}</div></div>` : ''}
       ${!out ? `<div class="qrow"><b>${T('Quantity', 'मात्रा')}</b><div class="stp"><button data-action="pq" data-d="-1" aria-label="-">−</button><b>${S.pq}</b><button data-action="pq" data-d="1" aria-label="+">+</button></div></div>` : ''}
       ${p.stock > 0 && p.stock <= 5 ? `<div style="color:#C77700;font-weight:700;margin-top:6px">${T('⚡ Hurry! Only ' + p.stock + ' left', '⚡ जल्दी करें! सिर्फ ' + p.stock + ' बचे')}</div>` : ''}</div>
     <div class="box"><h3>Details</h3><div>${esc(p.description)}</div></div>
-    ${qnaHtml(p)}
+    ${bundleHtml(p)}${qnaHtml(p)}
     ${reviewsHtml(p)}
     ${isSeller() ? `<div class="box"><h3>Reselling: apna margin lagao</h3>
       <p class="hint">Jitna margin daloge utna extra kamaoge. Customer ko <b id="sell">${rupee(p.price + (S.prefM || 0))}</b> ka price dikhega.</p>
@@ -3115,14 +3154,13 @@ function billHtml(o){
   const d = new Date(o.createdAt || Date.now()).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
   const pay = o.payMethod === 'UPI' ? 'UPI' : T('Cash on Delivery', 'कैश ऑन डिलीवरी');
   const paid = o.payStatus === 'Paid' ? T('Paid', 'भुगतान हो गया') : o.payMethod === 'UPI' ? T('Verification pending', 'वेरिफिकेशन बाकी') : T('Pay on delivery', 'डिलीवरी पर दें');
-  return `<div class="bill" id="bill"><div class="bh"><img src="icon-192.png" alt=""><div><b class="bt">${esc(BIZ.name)}™</b><div class="sm">${esc(BIZ.tag)}</div>${BIZ.address ? `<div class="sm">${esc(BIZ.address)}</div>` : ''}${BIZ.phone ? `<div class="sm">${T('Phone', 'फ़ोन')}: ${esc(BIZ.phone)}</div>` : ''}${BIZ.gstin ? `<div class="sm">GSTIN: ${esc(BIZ.gstin)}</div>` : ''}</div></div>
+  return `<div class="bill" id="bill"><div class="bh"><img src="icon-192.png" alt=""><div><b class="bt">${esc(BIZ.name)}™</b><div class="sm">${esc(BIZ.tag)}</div>${BIZ.address ? `<div class="sm">${esc(BIZ.address)}</div>` : ''}${BIZ.phone ? `<div class="sm">${T('Phone', 'फ़ोन')}: ${esc(BIZ.phone)}</div>` : ''}${BIZ.gstin ? `<div class="sm">GSTIN: ${esc(BIZ.gstin)}</div>` : ''}</div><div class="bqs">${qrSvg(orderQrUrl(o), 58)}<small>${T('Delivery QR', 'डिलीवरी QR')}</small></div></div>
     <div class="bti">${T('INVOICE / BILL', 'बिल / इनवॉइस')}</div>
     <div class="bm"><div><span>${T('Bill no.', 'बिल नंबर')}</span><b>${esc(o.orderNo)}</b></div><div><span>${T('Date', 'तारीख')}</span><b>${d}</b></div></div>
     <div class="bto"><span>${T('Billed to', 'बिल किसके नाम')}</span><b>${esc(o.name)}</b><div>${esc(o.phone)}</div><div class="sm">${esc(o.address)}</div></div>
     <table><thead><tr><th>#</th><th>${T('Item', 'सामान')}</th><th class="r">${T('Qty', 'मात्रा')}</th><th class="r">${T('Price', 'दाम')}</th><th class="r">${T('Amount', 'रकम')}</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="bsum">${o.subtotal != null ? `<div><span>${T('Items total', 'सामान का कुल')}</span><b>${rupee(o.subtotal)}</b></div>${o.gst > 0 ? `<div><span>${T('GST (tax)', 'जीएसटी (टैक्स)')}</span><b>${rupee(o.gst)}</b></div>` : ''}<div><span>${T('Platform fee', 'प्लेटफ़ॉर्म फीस')}</span><b>${rupee(o.platformFee || 0)}</b></div>${o.discount > 0 ? `<div><span>${T('Coupon', 'कूपन')} ${esc(o.coupon || '')}</span><b>− ${rupee(o.discount)}</b></div>` : ''}${o.giftFee > 0 ? `<div><span>${T('Gift wrap', 'गिफ्ट रैप')}</span><b>+ ${rupee(o.giftFee)}</b></div>` : ''}${o.bulkDiscount > 0 ? `<div><span>${T('Bulk discount', 'बल्क छूट')}</span><b>− ${rupee(o.bulkDiscount)}</b></div>` : ''}${o.upiDiscount > 0 ? `<div><span>${T('Online pay discount', 'ऑनलाइन पेमेंट छूट')}</span><b>− ${rupee(o.upiDiscount)}</b></div>` : ''}${o.coinsUsed > 0 ? `<div><span>${T('Miskart Coins', 'Miskart कॉइन्स')}</span><b>− ${rupee(o.coinsUsed)}</b></div>` : ''}` : ''}<div><span>${T('Delivery', 'डिलीवरी')}</span><b>${T('Free', 'फ्री')}</b></div><div class="bg"><span>${T('Total', 'कुल')}</span><b>${rupee(o.total)}</b></div></div>
     <div class="bpay">${T('Payment', 'पेमेंट')}: <b>${pay}</b> · ${paid}${o.status === 'Cancelled' ? ' · <b>' + T('CANCELLED', 'रद्द') + '</b>' : ''}</div>
-    <div class="bqr">${qrSvg(orderQrUrl(o), 92)}<div><b>${T('Delivery QR', 'डिलीवरी QR')}</b><div class="sm">${T('Delivery partner: scan to open this order', 'डिलीवरी पार्टनर: ऑर्डर खोलने के लिए स्कैन करें')}</div></div></div>
     <div class="bf">${T('Thank you for shopping with Miskart!', 'Miskart से खरीदारी के लिए धन्यवाद!')}</div></div>`;
 }
 const digits10 = ph => String(ph || '').replace(/\D/g, '').slice(-10);
@@ -3138,6 +3176,7 @@ function staffBtns(o){
 function orderCard(o, admin){
   const st = o.status;
   const btns = [];
+  if (st !== 'Cancelled') btns.push(`<button class="btn ghost" data-action="shareorder" data-id="${esc(o.docId)}">📲 ${T('Share order status', 'ऑर्डर स्टेटस शेयर करें')}</button>`);
   if (st !== 'Cancelled') btns.push(`<button class="btn ghost" data-action="bill" data-id="${esc(o.docId)}">🧾 ${T('View / Download bill', 'बिल देखें / डाउनलोड करें')}</button>`);
   if (!admin) {
     if (st === 'Placed') btns.push(`<button class="btn ghost" data-action="cancel" data-id="${esc(o.docId)}">Order cancel karo</button>`);
@@ -3315,6 +3354,8 @@ function accountView(){
   ${coinsCard()}
   ${acctAddrBox()}
   ${partnerBox()}
+  ${S.wish.length ? `<div class="box"><button class="btn ghost" data-action="sharewl">💝 ${T('Share my wishlist (' + S.wish.length + ')', 'मेरी विशलिस्ट शेयर करें (' + S.wish.length + ')')}</button></div>` : ''}
+  ${ONESIGNAL_APP_ID ? `<div class="box"><button class="btn ghost" data-action="pushon">🔔 ${T('Turn on phone notifications', 'फोन नोटिफिकेशन चालू करें')}</button></div>` : ''}
   <div class="box"><button class="btn ghost" data-action="shareapp">📲 ${T('Share Miskart with friends', 'Miskart दोस्तों को भेजें')}</button>
     ${SUPPORT_WA ? `<a class="btn ghost" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="https://wa.me/${SUPPORT_WA}">💬 ${T('Need help? WhatsApp', 'मदद चाहिए? WhatsApp')}</a>` : ''}</div>
   ${settingsBox()}
@@ -3482,6 +3523,7 @@ function sellerView(){
       <button class="btn ghost" data-action="autodesc" style="margin-bottom:10px">✨ Description apne aap likho</button>
       <button class="btn" data-action="${ep ? 'updproduct' : 'addproduct'}" ${S.busy ? 'disabled' : ''}>${ep ? T('Update product', 'प्रोडक्ट अपडेट करें') : 'Product add karo'}</button>
       ${ep ? `<button class="btn ghost" data-action="editcancel">${T('Cancel editing', 'बदलना रद्द करें')}</button>` : ''}
+      <button class="btn ghost" data-action="sharestore" style="margin-top:14px">🏪 ${T('Share my store link', 'मेरे स्टोर का लिंक शेयर करें')}</button>
       <h3 style="margin-top:20px">Mere add kiye hue products</h3>
       ${mine.length ? mine.map(p => `<div class="cpr"><img src="${esc(p.image)}" alt=""><div style="flex:1;min-width:0"><div style="font-weight:600">${esc(p.name)}</div><div class="sm">${rupee(p.price)} | Stock ${esc(p.stock)}</div></div><button class="lnk2" data-action="editprod" data-id="${esc(p.id)}" style="margin-right:10px">${T('Edit', 'बदलें')}</button><button class="lnk" data-action="delproduct" data-id="${esc(p.id)}">Delete</button></div>`).join('') : '<div class="empty" style="padding:20px">Abhi koi nahi</div>'}
     </div>`;
@@ -3824,6 +3866,47 @@ const actions = {
   checkout: () => { S.pin = {}; go('checkout'); },
   pay: t => { S.pay = t.dataset.m; render(); },
   coinstog: () => { S.useCoins = !S.useCoins; render(); },
+  fltclear: () => { S.flt = null; try { history.replaceState(null, '', location.pathname); } catch (e) {} render(true); },
+  bundleadd(t){
+    const c = getP(t.dataset.id2); if (!c || c.stock <= 0) return; if (!addToCart()) return;
+    const m = isSeller() ? Math.max(0, parseInt(val('margin'), 10) || 0) : (S.prefM || 0), f = S.cart.find(x => x.id === c.id && !(x.size || ''));
+    if (f) f.qty = Math.min(f.qty + 1, Math.max(1, c.stock)); else S.cart.push({ id: c.id, qty: 1, margin: m, size: '' });
+    saveCart(); toast(T('Both added to cart', 'दोनों कार्ट में डाल दिए')); go('cart');
+  },
+  shareorder(t){
+    const o = orderOf(t); if (!o) return;
+    const items = (o.items || []).map(i => i.name + ' x' + i.qty).join(', ');
+    const msg = 'Miskart order ' + o.orderNo + '\nStatus: ' + o.status + '\nItems: ' + items + '\nTotal: ' + rupee(o.total) + (o.tracking ? '\nTracking: ' + o.tracking : '') + '\n' + SITE_URL;
+    if (navigator.share) navigator.share({ title: 'Miskart order', text: msg }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  },
+  sharewl(){
+    const ids = S.wish.slice(0, 15); if (!ids.length) return;
+    const url = SITE_URL + '#w=' + ids.join(','), msg = T('See my wishlist on Miskart: ', 'Miskart पर मेरी विशलिस्ट देखें: ') + url;
+    if (navigator.share) navigator.share({ title: 'Miskart wishlist', text: msg }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  },
+  sharestore(){
+    if (!S.user) return; const nm = ((S.profile && S.profile.name) || '').split(' ')[0] || '';
+    const url = SITE_URL + '#s=' + S.user.uid + (nm ? '&n=' + encodeURIComponent(nm) : ''), msg = T('Shop from my store on Miskart: ', 'Miskart पर मेरे स्टोर से खरीदें: ') + url;
+    if (navigator.share) navigator.share({ title: 'Miskart store', text: msg }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  },
+  pushon(){ try { window.OneSignalDeferred.push(async OS => { const ok = await OS.Notifications.requestPermission(); toast(T('Notifications ready', 'नोटिफिकेशन चालू')); if (S.user) OS.login(S.user.uid); }); } catch (e) { toast(T('Could not turn on notifications', 'नोटिफिकेशन चालू नहीं हुए')); } },
+  findsize(){
+    const szs = sizesOf(getP(S.pid) || {}); const ov = document.createElement('div'); ov.className = 'zoomov scov';
+    ov.innerHTML = `<div class="scbox"><b style="font-size:18px">🧍 ${T('Find my size', 'मेरा साइज़ खोजें')}</b><div class="sm" style="margin:4px 0 8px">${T('Approximate guide for regular fit.', 'सामान्य फिट के लिए अनुमानित सलाह।')}</div>
+      <label class="sm">${T('Height (cm)', 'कद (सेमी)')}</label><input id="fs_h" inputmode="numeric" placeholder="165"><label class="sm">${T('Weight (kg)', 'वज़न (किलो)')}</label><input id="fs_w" inputmode="numeric" placeholder="60">
+      <div id="fs_r" class="spres"></div><button class="btn" id="fs_go">${T('Suggest size', 'साइज़ बताएं')}</button><button class="btn ghost" id="fs_x" style="margin-top:6px">${T('Close', 'बंद करें')}</button></div>`;
+    document.body.appendChild(ov);
+    ov.onclick = e => { if (e.target === ov || e.target.id === 'fs_x') ov.remove(); };
+    ov.querySelector('#fs_go').onclick = () => {
+      const h = parseInt(ov.querySelector('#fs_h').value, 10), w = parseInt(ov.querySelector('#fs_w').value, 10), r = ov.querySelector('#fs_r');
+      if (!(h >= 90 && h <= 230) || !(w >= 15 && w <= 200)) { r.textContent = T('Please enter a valid height and weight', 'सही कद और वज़न डालें'); return; }
+      const order = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
+      let i = w < 45 ? 0 : w < 55 ? 1 : w < 67 ? 2 : w < 78 ? 3 : w < 90 ? 4 : w < 102 ? 5 : 6; if (h >= 178) i++; else if (h <= 155) i--; i = Math.max(0, Math.min(order.length - 1, i));
+      let pick = order[i]; if (szs.length && !szs.includes(pick)) { const alt = szs.map(z => [z, Math.abs(order.indexOf(z) - i)]).filter(x => order.includes(x[0])).sort((a, b) => a[1] - b[1])[0]; pick = alt ? alt[0] : pick; }
+      r.innerHTML = '✅ ' + T('Try size ', 'साइज़ लें ') + '<b>' + esc(pick) + '</b>';
+      if (szs.includes(pick)) { S.psz = pick; ov.querySelector('#fs_go').textContent = T('Select this size', 'यह साइज़ चुनें'); ov.querySelector('#fs_go').onclick = () => { ov.remove(); render(); }; }
+    };
+  },
   gifttog: () => { S.gift = { on: !(S.gift && S.gift.on), msg: (S.gift && S.gift.msg) || '' }; render(); },
   rate: t => { const n = Number(t.dataset.n); if (n >= 1 && n <= 5) upd(t.dataset.id, { deliveryRating: n, deliveryRatedAt: Date.now() }, T('Thanks for rating!', 'रेटिंग के लिए धन्यवाद!'), T('Could not save rating', 'रेटिंग सेव नहीं हुई')); },
   sfl: t => { const i = S.cart.findIndex(c => c.id === t.dataset.id && (c.size || '') === (t.dataset.sz || '')); if (i < 0) return; const it = S.cart.splice(i, 1)[0]; const l = sflList().filter(x => !(x.id === it.id && (x.size || '') === (it.size || ''))); l.push({ id: it.id, size: it.size || '', qty: it.qty, margin: it.margin || 0 }); sflSave(l); saveCart(); toast(T('Saved for later', 'बाद के लिए सेव हो गया')); render(); },

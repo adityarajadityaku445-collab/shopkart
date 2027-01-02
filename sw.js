@@ -1,3 +1,5 @@
+// OneSignal push (sirf tab kaam karega jab app me ONESIGNAL_APP_ID bhara ho)
+try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) {}
 // Miskart service worker: sirf notifications ke liye (cache nahi karta)
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
